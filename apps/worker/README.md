@@ -110,5 +110,8 @@ the worker creates and migrates on start. The api sends live event references to
 `domain-events` queue, as it sends them to Queues through `DOMAIN_EVENTS`, and the worker runs them
 through the same consumer, honouring `QUEUE_LIVE_HANDLERS`. The three Cron Triggers become pg-boss
 schedules (`cron-sweeper`, `cron-logo-search`, `cron-daily-import`, UTC) that run once across
-workers, never overlap and are not retried. pg-boss keeps its connections open, so point
+workers, never overlap (a run that is still going holds at most one more queued) and are not
+retried; `SWEEP_INTERVAL_SECONDS` does not apply, the sweep runs every 5 minutes. An api that
+starts before the worker has installed the schema serves without the queue (the sweeper delivers
+what it would have sent) until it restarts. pg-boss keeps its connections open, so point
 `DATABASE_URL` at a session pooler or a direct connection, not a transaction pooler.

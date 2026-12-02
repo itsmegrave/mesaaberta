@@ -62,8 +62,14 @@ if (process.env.PGBOSS_ENABLED === 'true') {
     supervise: false,
   });
   boss.on('error', (error) => console.error('pg-boss error', error));
-  await boss.start();
-  env = { ...process.env, DOMAIN_EVENTS: pgBossBinding(boss) };
+  // The queue is optional delivery (the outbox and the sweeper are the truth): if the worker has
+  // not installed or migrated the schema yet, serve without it rather than not at all.
+  try {
+    await boss.start();
+    env = { ...process.env, DOMAIN_EVENTS: pgBossBinding(boss) };
+  } catch (error) {
+    console.error('pg-boss did not start; serving without the queue', error);
+  }
 }
 
 const server = Bun.serve({

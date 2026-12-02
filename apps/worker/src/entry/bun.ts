@@ -98,7 +98,7 @@ if (process.env.PGBOSS_ENABLED === 'true') {
     pgBossWorkHandler((batch) => worker.queue(batch, env)),
   );
   for (const { name, cron } of SCHEDULES) {
-    await boss.createQueue(name, { policy: 'singleton', retryLimit: 0 });
+    await boss.createQueue(name, { policy: 'stately', retryLimit: 0 });
     await boss.schedule(name, cron);
     await boss.work(name, { batchSize: 1 }, () => run(cron, Date.now()));
   }
