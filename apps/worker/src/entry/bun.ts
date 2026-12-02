@@ -1,18 +1,25 @@
 import { createWorker, type WorkerEnv } from '../index';
 import { connectionStringFrom, createDb } from '@mesaaberta/core/server/db/client';
 import { outboxDepth } from '@mesaaberta/core/server/events/outbox-depth';
-import { SWEEPER_CRON } from '@mesaaberta/core/server/events/scheduled';
+import {
+  DAILY_IMPORT_CRON,
+  LOGO_SEARCH_CRON,
+  SWEEPER_CRON,
+} from '@mesaaberta/core/server/events/scheduled';
 import { setHandlerObserver } from '@mesaaberta/core/server/events/handler-runs';
 import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
 import { setAppName } from '@mesaaberta/core/server/logger';
 import { createJobMetrics } from '@mesaaberta/core/server/metrics';
+import { PGBOSS_QUEUE, PGBOSS_QUEUE_OPTIONS, pgBossWorkHandler } from '@mesaaberta/events';
+import { PgBoss } from 'pg-boss';
 import { createScheduler } from '../scheduler';
 
 // The background worker on Bun, for a self-hosted deployment (Docker): the same handler the Cloudflare
 // Worker runs from its Cron Triggers, called by a small in-process scheduler (see scheduler.ts). It
-// has no public surface and no queue: events are swept from the Postgres outbox, set
-// `EVENT_POLLER=true` to sweep through the poller contract (ADR 0003).
+// has no public surface. Without a queue, events are swept from the Postgres outbox (set
+// `EVENT_POLLER=true` to sweep through the poller contract, ADR 0003). With `PGBOSS_ENABLED=true`
+// pg-boss, in the same database, replaces both the scheduler and Cloudflare Queues.
 setAppName('worker');
 logInstalled();
 enforceLocalOnly(process.env);
@@ -37,27 +44,24 @@ const readOutbox = async () => {
     await close().catch(() => undefined);
   }
 };
-const scheduler = createScheduler(
-  async (cron, scheduledTime) => {
-    const started = performance.now();
-    let ok = true;
-    try {
-      await worker.scheduled({ cron, scheduledTime }, env);
-    } catch (error) {
-      ok = false;
-      throw error;
-    } finally {
-      if (cron === SWEEPER_CRON) await readOutbox();
-      metrics.observe({
-        job: cron,
-        ok,
-        seconds: (performance.now() - started) / 1000,
-        at: new Date(),
-      });
-    }
-  },
-  { sweepEverySeconds },
-);
+const run = async (cron: string, scheduledTime: number) => {
+  const started = performance.now();
+  let ok = true;
+  try {
+    await worker.scheduled({ cron, scheduledTime }, env);
+  } catch (error) {
+    ok = false;
+    throw error;
+  } finally {
+    if (cron === SWEEPER_CRON) await readOutbox();
+    metrics.observe({
+      job: cron,
+      ok,
+      seconds: (performance.now() - started) / 1000,
+      at: new Date(),
+    });
+  }
+};
 
 // The only thing the worker listens on: its numbers, for a scraper on the Docker network.
 Bun.serve({
@@ -70,9 +74,44 @@ Bun.serve({
       : new Response('Not found', { status: 404 }),
 });
 
-console.log(`worker started: sweeping every ${sweepEverySeconds}s, daily import from 04:00 UTC`);
-const loop = () => scheduler.tick().catch((error) => console.error('scheduler tick failed', error));
-void loop();
-setInterval(loop, 5_000);
+// pg-boss runs each schedule once across workers; like Cron Triggers, a failed run is not retried
+// and a run never overlaps itself (`singleton`). Times are UTC.
+const SCHEDULES = [
+  { name: 'cron-sweeper', cron: SWEEPER_CRON },
+  { name: 'cron-logo-search', cron: LOGO_SEARCH_CRON },
+  { name: 'cron-daily-import', cron: DAILY_IMPORT_CRON },
+];
 
-for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => process.exit(0));
+let stop = async () => {};
+if (process.env.PGBOSS_ENABLED === 'true') {
+  if (!connectionString) {
+    console.error('PGBOSS_ENABLED needs DATABASE_URL.');
+    process.exit(1);
+  }
+  const boss = new PgBoss({ connectionString, schema: 'pgboss', max: 3 });
+  boss.on('error', (error) => console.error('pg-boss error', error));
+  await boss.start();
+  await boss.createQueue(PGBOSS_QUEUE, PGBOSS_QUEUE_OPTIONS);
+  await boss.work(
+    PGBOSS_QUEUE,
+    { batchSize: 1 },
+    pgBossWorkHandler((batch) => worker.queue(batch, env)),
+  );
+  for (const { name, cron } of SCHEDULES) {
+    await boss.createQueue(name, { policy: 'singleton', retryLimit: 0 });
+    await boss.schedule(name, cron);
+    await boss.work(name, { batchSize: 1 }, () => run(cron, Date.now()));
+  }
+  stop = () => boss.stop({ graceful: true, timeout: 20_000 });
+  console.log('worker started: pg-boss jobs and schedules');
+} else {
+  const scheduler = createScheduler(run, { sweepEverySeconds });
+  console.log(`worker started: sweeping every ${sweepEverySeconds}s, daily import from 04:00 UTC`);
+  const loop = () =>
+    scheduler.tick().catch((error) => console.error('scheduler tick failed', error));
+  void loop();
+  setInterval(loop, 5_000);
+}
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const)
+  process.on(signal, () => void stop().finally(() => process.exit(0)));

@@ -3,6 +3,8 @@ import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { setAppName } from '@mesaaberta/core/server/logger';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
 import { createHttpMetrics } from '@mesaaberta/core/server/metrics';
+import { pgBossBinding } from '@mesaaberta/events';
+import { PgBoss } from 'pg-boss';
 import { createApi } from '../app';
 import { internalToken } from '../internal-token';
 
@@ -47,9 +49,26 @@ app.use('/healthz', async (c, next) =>
 app.use('/v1/*', internalToken(token));
 app.route('/', createApi());
 
+// With pg-boss on, the routes publish live event references to it, as they do to Cloudflare
+// Queues through `DOMAIN_EVENTS`. The api only sends: the worker migrates, schedules and works.
+let env: Record<string, unknown> = process.env;
+if (process.env.PGBOSS_ENABLED === 'true') {
+  const boss = new PgBoss({
+    connectionString: process.env.DATABASE_URL,
+    schema: 'pgboss',
+    max: 1,
+    migrate: false,
+    schedule: false,
+    supervise: false,
+  });
+  boss.on('error', (error) => console.error('pg-boss error', error));
+  await boss.start();
+  env = { ...process.env, DOMAIN_EVENTS: pgBossBinding(boss) };
+}
+
 const server = Bun.serve({
   port: Number(process.env.PORT ?? 8788),
   // Hono passes this as `c.env`, where the routes read DATABASE_URL and the mail and Auth settings.
-  fetch: (request) => app.fetch(request, process.env),
+  fetch: (request) => app.fetch(request, env),
 });
 console.log(`api listening on :${server.port}`);
