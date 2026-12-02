@@ -3,7 +3,7 @@
 # It listens on :8788 on a private network behind the web app and needs API_INTERNAL_TOKEN (the
 # shared secret the web app sends in x-internal-token), DATABASE_URL and the Auth/mail settings.
 # Never publish its port: over HTTP the actor header is only a claim, guarded by that secret.
-FROM oven/bun:1.4-slim
+FROM oven/bun:1.4.2-slim
 WORKDIR /app
 
 # The workspace manifests first, so the dependency layer is reused when only code changes.

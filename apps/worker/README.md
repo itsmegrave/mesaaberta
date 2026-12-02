@@ -103,3 +103,15 @@ a restart or a second process cannot run it twice). Build from the repository ro
 `docker build -f apps/worker/Dockerfile -t mesaaberta-worker .`. It has no port and no queue; it needs
 `DATABASE_URL` and the settings the handlers use (mail, Auth, Instagram). `EVENT_POLLER=true` sweeps
 through the Postgres poller contract (ADR 0003).
+
+With `PGBOSS_ENABLED=true` (set it on the api too), [pg-boss](https://github.com/timgit/pg-boss)
+replaces the scheduler and Cloudflare Queues, in the same database under the `pgboss` schema, which
+the worker creates and migrates on start. The api sends live event references to the
+`domain-events` queue, as it sends them to Queues through `DOMAIN_EVENTS`, and the worker runs them
+through the same consumer, honouring `QUEUE_LIVE_HANDLERS`. The three Cron Triggers become pg-boss
+schedules (`cron-sweeper`, `cron-logo-search`, `cron-daily-import`, UTC) that run once across
+workers, never overlap (a run that is still going holds at most one more queued) and are not
+retried; `SWEEP_INTERVAL_SECONDS` does not apply, the sweep runs every 5 minutes. An api that
+starts before the worker has installed the schema serves without the queue (the sweeper delivers
+what it would have sent) until it restarts. pg-boss keeps its connections open, so point
+`DATABASE_URL` at a session pooler or a direct connection, not a transaction pooler.
