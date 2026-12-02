@@ -20,6 +20,7 @@
     "fast-png": "*",
     "ical.js": "*",
     "jpeg-js": "*",
+    "pg-boss": "*",
     "postgres": "*",
     "qrcode": "*",
     "temporal-polyfill": "*",

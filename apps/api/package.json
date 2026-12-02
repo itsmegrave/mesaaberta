@@ -21,6 +21,7 @@
     "hono": "^4.13.16",
     "ical.js": "*",
     "jpeg-js": "*",
+    "pg-boss": "*",
     "postgres": "*",
     "qrcode": "*",
     "temporal-polyfill": "*",

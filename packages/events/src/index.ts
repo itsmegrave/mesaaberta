@@ -24,3 +24,10 @@ export {
   type QueueMessage,
   type QueueMetrics,
 } from './cloudflare-queues';
+export {
+  PGBOSS_QUEUE,
+  PGBOSS_QUEUE_OPTIONS,
+  pgBossBinding,
+  pgBossWorkHandler,
+  type BossJob,
+} from './pg-boss';
