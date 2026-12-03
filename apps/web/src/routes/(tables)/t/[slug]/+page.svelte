@@ -572,7 +572,8 @@
             <ActionForm
               action="?/join"
               onfail={(message) => (failed = message)}
-              onsuccess={() => toast.success(m.toast_confirmed())}
+              onsuccess={() =>
+                toast.success(roster ? m.toast_roster_joined() : m.toast_confirmed())}
               label={roster ? m.table_roster_join_now() : m.table_join_now()}
               icon="game-icons:bar-stool"
               buttonClass="btn h-11 w-full gap-2 rounded-lg preset-filled-primary-500 font-semibold"
