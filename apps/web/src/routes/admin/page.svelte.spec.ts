@@ -7,7 +7,18 @@ import Page from './+page.svelte';
 const show = (over = {}) =>
   render(Page, {
     data: {
-      people: { total: 26, active: 20, suspended: 3, banned: 2, closed: 1, new30d: 3 },
+      people: {
+        total: 26,
+        active: 20,
+        suspended: 3,
+        banned: 2,
+        closed: 1,
+        new30d: 3,
+        players: 9,
+        gms: 4,
+        both: 5,
+        unsaid: 2,
+      },
       combinar: { people: 4, matches: 2, playedAfter: 1, alone: 1, groups: 1, largest: 3 },
       ratings: { total: 7, new30d: 2, ofGms: 5, ofPlayers: 2 },
       tables: {
@@ -58,6 +69,19 @@ describe('admin overview', () => {
     await expect.element(page.getByText('Perfis suspensos temporariamente')).toBeVisible();
     await expect.element(page.getByText('Perfis banidos')).toBeVisible();
     await expect.element(page.getByText('Contas encerradas')).toBeVisible();
+  });
+
+  it('splits active profiles by what they do at the table', async () => {
+    show();
+
+    for (const label of [
+      'Perfis ativos que jogam',
+      'Perfis ativos que mestram',
+      'Perfis ativos que jogam e mestram',
+      'Perfis ativos sem tipo informado',
+    ]) {
+      await expect.element(page.getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
   it('lists the tables by every status', async () => {

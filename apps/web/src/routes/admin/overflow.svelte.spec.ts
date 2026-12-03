@@ -223,7 +223,18 @@ describe('admin pages on a phone', () => {
   it('Visão geral does not scroll sideways', async () => {
     render(Overview, {
       data: {
-        people: { total: 26, active: 20, suspended: 3, banned: 2, closed: 1, new30d: 3 },
+        people: {
+          total: 26,
+          active: 20,
+          suspended: 3,
+          banned: 2,
+          closed: 1,
+          new30d: 3,
+          players: 9,
+          gms: 4,
+          both: 5,
+          unsaid: 2,
+        },
         combinar: { people: 4, matches: 2, playedAfter: 1, alone: 1, groups: 1, largest: 3 },
         ratings: { total: 7, new30d: 2, ofGms: 5, ofPlayers: 2 },
         tables: {

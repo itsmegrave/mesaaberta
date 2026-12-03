@@ -30,6 +30,10 @@ it('returns zero counts on an empty platform', async () => {
     banned: 0,
     closed: 0,
     new30d: 0,
+    players: 0,
+    gms: 0,
+    both: 0,
+    unsaid: 0,
   });
   expect(data.tables).toEqual({
     total: 0,
@@ -50,9 +54,14 @@ it('returns zero counts on an empty platform', async () => {
 
 it('aggregates statuses independently, counts distinct GMs, omits private fields', async () => {
   await test.db.insert(profiles).values([
-    { id: id(1), createdAt: new Date('2026-08-01') },
-    // An old closed account: suspended with no ban on it.
-    { id: id(2), status: 'suspended', createdAt: new Date('2026-09-01T12:00:00Z') },
+    { id: id(1), tableRole: 'gm', createdAt: new Date('2026-08-01') },
+    // An old closed account: suspended with no ban on it. Its role isn't counted.
+    {
+      id: id(2),
+      status: 'suspended',
+      tableRole: 'both',
+      createdAt: new Date('2026-09-01T12:00:00Z'),
+    },
     { id: id(7), status: 'closed', createdAt: new Date('2026-07-01') },
     {
       id: id(8),
@@ -60,7 +69,7 @@ it('aggregates statuses independently, counts distinct GMs, omits private fields
       bannedAt: new Date('2026-09-02'),
       createdAt: new Date('2026-07-01'),
     },
-    { id: id(3), createdAt: new Date('2026-09-30') },
+    { id: id(3), tableRole: 'player', createdAt: new Date('2026-09-30') },
     { id: id(4), createdAt: new Date('2026-10-01') },
     // A ban that never ends is "banned", not "suspended".
     {
@@ -130,6 +139,11 @@ it('aggregates statuses independently, counts distinct GMs, omits private fields
     banned: 2,
     closed: 2,
     new30d: 2,
+    // Active profiles only, by what they said they do at the table.
+    players: 1,
+    gms: 1,
+    both: 0,
+    unsaid: 1,
   });
   expect(data.tables).toEqual({
     total: 6,

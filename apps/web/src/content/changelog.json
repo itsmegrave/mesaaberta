@@ -18,6 +18,11 @@
         "kind": "improved",
         "title": "Vagas reais na hora de abrir a mesa",
         "description": "O formulário da mesa agora lembra que a lista de espera cuida de quem chega depois de lotar, então dá para colocar só as vagas que você tem."
+      },
+      {
+        "kind": "improved",
+        "title": "Tipos de perfil no painel",
+        "description": "Para a administração: o quadro Comunidade da visão geral agora conta os perfis ativos por tipo: quem joga, quem mestra, quem joga e mestra e quem não informou."
       }
     ]
   },

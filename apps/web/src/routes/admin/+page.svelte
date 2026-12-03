@@ -64,6 +64,10 @@
         [m.admin_suspended(), data.people.suspended],
         [m.admin_banned(), data.people.banned],
         [m.admin_closed(), data.people.closed],
+        [m.admin_role_players(), data.people.players],
+        [m.admin_role_gms(), data.people.gms],
+        [m.admin_role_both(), data.people.both],
+        [m.admin_role_unsaid(), data.people.unsaid],
       ],
     },
     {

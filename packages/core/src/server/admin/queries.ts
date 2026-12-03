@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import { OPEN_REPORT_STATUSES } from '../../moderation/reports';
 import type { AnyDb } from '@mesaaberta/core/server/db/client';
 import {
@@ -46,6 +46,11 @@ export async function adminOverview(db: AnyDb, now = new Date()) {
         suspended: countWhere(standingWhere.suspended),
         banned: countWhere(standingWhere.banned),
         closed: countWhere(standingWhere.closed),
+        // What active profiles say they do at the table (profiles.table_role).
+        players: countWhere(and(standingWhere.active, eq(profiles.tableRole, 'player'))!),
+        gms: countWhere(and(standingWhere.active, eq(profiles.tableRole, 'gm'))!),
+        both: countWhere(and(standingWhere.active, eq(profiles.tableRole, 'both'))!),
+        unsaid: countWhere(and(standingWhere.active, isNull(profiles.tableRole))!),
         new30d: countWhere(
           sql`${profiles.createdAt} >= ${since.toISOString()}::timestamptz and ${profiles.createdAt} <= ${now.toISOString()}::timestamptz`,
         ),
