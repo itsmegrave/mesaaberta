@@ -556,13 +556,25 @@ describe('auditLog', () => {
     const change = { tableId: table.id, slug: table.slug, title: table.title };
     await test.db.insert(events).values([
       { type: 'TableUpdated', actorId: gm.id, payload: { ...change, changes: {} } },
-      { type: 'TableEdited', actorId: gm.id, payload: change },
+      {
+        type: 'TableEdited',
+        actorId: gm.id,
+        payload: {
+          ...change,
+          changes: { capacity: { from: 4, to: 5 }, joinDetails: { redacted: true } },
+        },
+      },
     ]);
 
     const tables = await auditLog(test.db, admin, new URLSearchParams('kind=tables'));
     const edits = tables!.rows.filter((row) => row.title === table.title);
     expect(edits.map((row) => row.type).sort()).toEqual(['TableEdited', 'TableUpdated']);
     expect(edits.every((row) => row.by === 'm1')).toBe(true);
+    // What changed comes along, private fields only as changed.
+    expect(edits.find((row) => row.type === 'TableEdited')?.changes).toEqual({
+      capacity: { from: 4, to: 5 },
+      joinDetails: { redacted: true },
+    });
   });
 
   it('narrows the log to one kind of decision and to what the admin typed', async () => {

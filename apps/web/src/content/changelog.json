@@ -18,6 +18,11 @@
         "kind": "improved",
         "title": "Vagas reais na hora de abrir a mesa",
         "description": "O formulário da mesa agora lembra que a lista de espera cuida de quem chega depois de lotar, então dá para colocar só as vagas que você tem."
+      },
+      {
+        "kind": "improved",
+        "title": "Auditoria mostra o que mudou",
+        "description": "Para a equipe: na Auditoria, cada edição de mesa mostra os campos alterados, de antes para depois. Campos privados aparecem só como alterados."
       }
     ]
   },
