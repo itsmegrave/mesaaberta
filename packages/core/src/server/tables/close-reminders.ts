@@ -15,6 +15,7 @@ import { tableLifecycle } from '../../tables/lifecycle-machine';
 import { cancelPendingInvitations } from '../invitations/service';
 import { sessionEndedBy } from './lifecycle';
 import { closeSession, nextScheduledAfter, syncTableSessions } from './sessions';
+import { playersOfSession } from './session-signups';
 import { nextWeeklySession, weeklyInterval } from './schedule';
 import {
   assertTableSchedule,
@@ -276,6 +277,8 @@ async function autoHold(db: AnyDb, table: DueTable, now: Date): Promise<string[]
       'table_changed',
       now,
     );
+    // A Campanha aberta lets only who played this session rate, not its whole roster.
+    const played = await playersOfSession(executor, current, current.startsAt);
     const opened = await tx
       .update(registrations)
       .set({ ratingOpenedAt: now })
@@ -285,6 +288,7 @@ async function autoHold(db: AnyDb, table: DueTable, now: Date): Promise<string[]
           eq(registrations.status, 'confirmed'),
           or(isNull(registrations.attended), eq(registrations.attended, true)),
           isNull(registrations.ratingOpenedAt),
+          played ? inArray(registrations.playerId, played) : undefined,
         ),
       )
       .returning({ id: registrations.playerId });

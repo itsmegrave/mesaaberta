@@ -10,6 +10,8 @@ import {
   registrations,
   sessionCloseReminders,
   systems,
+  tableSessionSignups,
+  tableSessions,
 } from '@mesaaberta/core/server/db/schema';
 import type { Mail } from '@mesaaberta/core/server/mail/mailer';
 import type { StoredEvent } from '@mesaaberta/core/server/events/types';
@@ -204,6 +206,31 @@ describe('remindToClose', () => {
       ],
       ['RatingsOpened', expect.objectContaining({ playerIds: [id(2)], autoClosed: true })],
     ]);
+  });
+
+  it('lets only who played the session rate a Campanha aberta, not its whole roster', async () => {
+    const table = await overdue({ kind: 'open', recurrence: 'FREQ=WEEKLY', sessionSize: 2 });
+    await test.db.insert(registrations).values([
+      { tableId: table.id, playerId: id(2), status: 'confirmed' },
+      { tableId: table.id, playerId: id(3), status: 'confirmed' },
+      { tableId: table.id, playerId: id(4), status: 'confirmed' },
+    ]);
+    const [session] = await test.db
+      .insert(tableSessions)
+      .values({ tableId: table.id, startsAt: table.startsAt, durationMinutes: 180 })
+      .returning();
+    await test.db.insert(tableSessionSignups).values([
+      { sessionId: session.id, tableId: table.id, playerId: id(2), status: 'going' },
+      { sessionId: session.id, tableId: table.id, playerId: id(3), status: 'waiting' },
+    ]);
+
+    await remindToClose(test.db, now, everyone);
+
+    const opened = await test.db
+      .select({ id: registrations.playerId, at: registrations.ratingOpenedAt })
+      .from(registrations)
+      .where(eq(registrations.tableId, table.id));
+    expect(opened.filter((row) => row.at).map((row) => row.id)).toEqual([id(2)]);
   });
 
   it('moves an adventure, which has no repeat, a week on', async () => {

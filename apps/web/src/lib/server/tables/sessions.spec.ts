@@ -7,6 +7,7 @@ import {
   registrations,
   systems,
   tableSessionAttendance,
+  tableSessionSignups,
   tableSessions,
 } from '@mesaaberta/core/server/db/schema';
 import { createTestDb } from '../db/test-db';
@@ -29,6 +30,7 @@ const person = (n: number): Actor => ({ id: id(n), role: 'member', status: 'acti
 const gm = person(1);
 const ana = person(2);
 const bia = person(3);
+const caio = person(4);
 const now = new Date('2026-10-01T12:00:00Z');
 let counter = 0;
 
@@ -38,6 +40,7 @@ beforeAll(async () => {
     { id: gm.id, username: 'mestra-sessoes' },
     { id: ana.id, username: 'ana-sessoes' },
     { id: bia.id, username: 'bia-sessoes' },
+    { id: caio.id, username: 'caio-sessoes' },
   ]);
 });
 afterAll(() => test.close());
@@ -199,6 +202,43 @@ describe('table sessions follow the table', () => {
       ]),
     );
     expect(attendance).toHaveLength(2);
+  });
+
+  it('a Campanha aberta asks only about who signed up for the session, not the roster', async () => {
+    const table = await awaitingTable({ kind: 'open', sessionSize: 2 });
+    await test.db
+      .insert(registrations)
+      .values({ tableId: table.id, playerId: caio.id, status: 'confirmed' });
+    const [session] = await sessionsOf(table.id);
+    // Ana and Bia signed up to play; Caio is on the roster but did not.
+    await test.db.insert(tableSessionSignups).values([
+      { sessionId: session.id, tableId: table.id, playerId: ana.id, status: 'going' },
+      { sessionId: session.id, tableId: table.id, playerId: bia.id, status: 'going' },
+    ]);
+
+    await holdSession(
+      test.db,
+      gm,
+      table.slug,
+      { presentPlayerIds: [ana.id], nextStartsAtLocal: '2026-10-08T19:00' },
+      now,
+    );
+
+    const seats = await test.db
+      .select({ id: registrations.playerId, attended: registrations.attended })
+      .from(registrations)
+      .where(eq(registrations.tableId, table.id));
+    expect(Object.fromEntries(seats.map((seat) => [seat.id, seat.attended]))).toEqual({
+      [ana.id]: true,
+      [bia.id]: false,
+      // Neither present nor absent: Caio was not playing this session.
+      [caio.id]: null,
+    });
+    const attendance = await test.db
+      .select({ playerId: tableSessionAttendance.playerId })
+      .from(tableSessionAttendance)
+      .where(eq(tableSessionAttendance.sessionId, session.id));
+    expect(attendance.map((row) => row.playerId).sort()).toEqual([ana.id, bia.id].sort());
   });
 
   it('a session skipped: not held, and the next one scheduled', async () => {

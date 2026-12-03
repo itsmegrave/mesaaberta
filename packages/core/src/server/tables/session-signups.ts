@@ -346,6 +346,32 @@ export async function releaseSessionSeats(
   return eventIds;
 }
 
+/**
+ * Who plays the Campanha aberta's session at `startsAt` (signed up and not waiting), or null when
+ * nobody signed up for it (the GM ran it without sign-ups): then the whole roster stands for it.
+ * Attendance and ratings take these people, not the roster, so nobody who did not play can rate.
+ */
+export async function playersOfSession(
+  db: AnyDb,
+  table: Pick<Table, 'id' | 'kind'>,
+  startsAt: Date,
+): Promise<string[] | null> {
+  if (table.kind !== 'open') return null;
+  const rows = await db
+    .select({ playerId: tableSessionSignups.playerId })
+    .from(tableSessionSignups)
+    .innerJoin(tableSessions, eq(tableSessions.id, tableSessionSignups.sessionId))
+    .where(
+      and(
+        eq(tableSessionSignups.tableId, table.id),
+        eq(tableSessionSignups.status, 'going'),
+        eq(tableSessions.startsAt, startsAt),
+        inArray(tableSessions.status, ['scheduled', 'held']),
+      ),
+    );
+  return rows.length > 0 ? rows.map(({ playerId }) => playerId) : null;
+}
+
 /** One session's places, as a viewer of the table may see them. */
 export type SessionSeats = {
   /** How many play it. */

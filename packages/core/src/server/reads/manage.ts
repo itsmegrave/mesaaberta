@@ -83,6 +83,8 @@ export async function readManage(db: AnyDb, actor: Actor | null, slug: string, n
     gmRating: manage.gmRating,
     requests: manage.requests,
     players: manage.players,
+    // A Campanha aberta's "Quem apareceu?" lists only who signed up to play this session.
+    sessionPlayers: manage.sessionPlayers,
     // The lista de espera in order (`use_waitlist`; the web drops it while the flag is off).
     waitlist: await listWaitlist(db, actor, { id, gmId }),
     activity: manage.activity,
