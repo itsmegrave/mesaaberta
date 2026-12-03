@@ -575,7 +575,7 @@
               onsuccess={() =>
                 toast.success(roster ? m.toast_roster_joined() : m.toast_confirmed())}
               label={roster ? m.table_roster_join_now() : m.table_join_now()}
-              icon={roster ? 'game-icons:meeple' : 'game-icons:bar-stool'}
+              icon={roster ? 'game-icons:drama-masks' : 'game-icons:bar-stool'}
               buttonClass="btn h-11 w-full gap-2 rounded-lg preset-filled-primary-500 font-semibold"
             />
             {#if roster}<p class="mt-2 text-sm text-muted">{m.table_roster_hint()}</p>{/if}

@@ -62,7 +62,7 @@
   description={m.join_request_lede()}
 >
   {#snippet trigger()}
-    <Icon name={roster ? 'game-icons:meeple' : 'game-icons:bar-stool'} size={20} />
+    <Icon name={roster ? 'game-icons:drama-masks' : 'game-icons:bar-stool'} size={20} />
     {roster ? m.table_roster_join_request() : m.table_join_request()}
   {/snippet}
   <MAForm {action} onsubmit={form.submit} class="mt-4 grid gap-4">
