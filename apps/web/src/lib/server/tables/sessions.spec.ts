@@ -241,6 +241,51 @@ describe('table sessions follow the table', () => {
     expect(attendance.map((row) => row.playerId).sort()).toEqual([ana.id, bia.id].sort());
   });
 
+  it('a Campanha aberta that ends marks the roster who never played absent', async () => {
+    const table = await awaitingTable({ kind: 'open', sessionSize: 2 });
+    await test.db
+      .insert(registrations)
+      .values({ tableId: table.id, playerId: caio.id, status: 'confirmed' });
+    const [session] = await sessionsOf(table.id);
+    await test.db.insert(tableSessionSignups).values([
+      { sessionId: session.id, tableId: table.id, playerId: ana.id, status: 'going' },
+      { sessionId: session.id, tableId: table.id, playerId: bia.id, status: 'going' },
+    ]);
+
+    await concludeTable(test.db, gm, table.slug, [ana.id, bia.id]);
+
+    const seats = await test.db
+      .select({ id: registrations.playerId, attended: registrations.attended })
+      .from(registrations)
+      .where(eq(registrations.tableId, table.id));
+    expect(Object.fromEntries(seats.map((seat) => [seat.id, seat.attended]))).toEqual({
+      [ana.id]: true,
+      [bia.id]: true,
+      [caio.id]: false,
+    });
+  });
+
+  it('a Campanha aberta without sign-ups asks about its whole roster, as before', async () => {
+    const table = await awaitingTable({ kind: 'open', sessionSize: 2 });
+
+    await holdSession(
+      test.db,
+      gm,
+      table.slug,
+      { presentPlayerIds: [ana.id], nextStartsAtLocal: '2026-10-08T19:00' },
+      now,
+    );
+
+    const seats = await test.db
+      .select({ id: registrations.playerId, attended: registrations.attended })
+      .from(registrations)
+      .where(eq(registrations.tableId, table.id));
+    expect(Object.fromEntries(seats.map((seat) => [seat.id, seat.attended]))).toEqual({
+      [ana.id]: true,
+      [bia.id]: false,
+    });
+  });
+
   it('a session skipped: not held, and the next one scheduled', async () => {
     const table = await awaitingTable();
 

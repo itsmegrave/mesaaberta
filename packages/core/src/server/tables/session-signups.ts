@@ -1,5 +1,5 @@
 // Relative imports only: the api Worker bundles this file next to the delivery graph.
-import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, isNull, lte, notExists, sql } from 'drizzle-orm';
 import type { AnyDb } from '../db/client';
 import {
   gameTables,
@@ -370,6 +370,52 @@ export async function playersOfSession(
       ),
     );
   return rows.length > 0 ? rows.map(({ playerId }) => playerId) : null;
+}
+
+/**
+ * When a Campanha aberta that used sign-ups ends: whoever on the roster was never going to a
+ * session that took place (held, or the one that just passed) did not play it, so they are marked
+ * absent and can neither rate nor be asked to. Someone the GM already marked stays as marked.
+ * Answers their ids. A table without any sign-up is left alone (its roster played as a whole).
+ */
+export async function markNeverPlayedAbsent(
+  db: AnyDb,
+  table: Pick<Table, 'id' | 'kind'>,
+  now: Date,
+): Promise<string[]> {
+  if (table.kind !== 'open') return [];
+  const [any] = await db
+    .select({ one: sql`1` })
+    .from(tableSessionSignups)
+    .where(eq(tableSessionSignups.tableId, table.id))
+    .limit(1);
+  if (!any) return [];
+  const played = db
+    .select({ one: sql`1` })
+    .from(tableSessionSignups)
+    .innerJoin(tableSessions, eq(tableSessions.id, tableSessionSignups.sessionId))
+    .where(
+      and(
+        eq(tableSessionSignups.tableId, registrations.tableId),
+        eq(tableSessionSignups.playerId, registrations.playerId),
+        eq(tableSessionSignups.status, 'going'),
+        inArray(tableSessions.status, ['scheduled', 'held']),
+        lte(tableSessions.startsAt, now),
+      ),
+    );
+  const rows = await db
+    .update(registrations)
+    .set({ attended: false })
+    .where(
+      and(
+        eq(registrations.tableId, table.id),
+        eq(registrations.status, 'confirmed'),
+        isNull(registrations.attended),
+        notExists(played),
+      ),
+    )
+    .returning({ id: registrations.playerId });
+  return rows.map(({ id }) => id);
 }
 
 /** One session's places, as a viewer of the table may see them. */

@@ -233,6 +233,27 @@ describe('remindToClose', () => {
     expect(opened.filter((row) => row.at).map((row) => row.id)).toEqual([id(2)]);
   });
 
+  it('lets the whole roster of a Campanha aberta without sign-ups rate, as before', async () => {
+    const table = await overdue({ kind: 'open', recurrence: 'FREQ=WEEKLY', sessionSize: 2 });
+    await test.db.insert(registrations).values([
+      { tableId: table.id, playerId: id(2), status: 'confirmed' },
+      { tableId: table.id, playerId: id(3), status: 'confirmed' },
+    ]);
+
+    await remindToClose(test.db, now, everyone);
+
+    const opened = await test.db
+      .select({ id: registrations.playerId, at: registrations.ratingOpenedAt })
+      .from(registrations)
+      .where(eq(registrations.tableId, table.id));
+    expect(
+      opened
+        .filter((row) => row.at)
+        .map((row) => row.id)
+        .sort(),
+    ).toEqual([id(2), id(3)]);
+  });
+
   it('moves an adventure, which has no repeat, a week on', async () => {
     const table = await overdue({ kind: 'adventure' });
     await remindToClose(test.db, now, everyone);

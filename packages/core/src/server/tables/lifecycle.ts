@@ -13,7 +13,7 @@ import { tableLifecycle, type LifecycleEvent } from '../../tables/lifecycle-mach
 import { cancelPendingInvitations } from '../invitations/service';
 import { markedPresentAt } from './attendance';
 import { closeSession, nextScheduledAfter, syncTableSessions, type Attendance } from './sessions';
-import { playersOfSession } from './session-signups';
+import { markNeverPlayedAbsent, playersOfSession } from './session-signups';
 import { localToInstant, nextWeeklySession, weeklyInterval } from './schedule';
 import {
   lockTableSchedule,
@@ -139,9 +139,14 @@ async function answer(
           only: await playersOfSession(tx as unknown as AnyDb, table, passed.startsAt),
         })
       : undefined;
-    const absentPlayerIds = attendance?.absent;
+    let absentPlayerIds = attendance?.absent;
     if (outcome) {
       await closeSession(tx as unknown as AnyDb, passed, outcome, attendance?.session);
+    }
+    // A Campanha aberta that ends: the roster who never played cannot rate it.
+    if (move === 'HAPPENED') {
+      const never = await markNeverPlayedAbsent(tx as unknown as AnyDb, table, new Date());
+      if (never.length > 0) absentPlayerIds = [...(absentPlayerIds ?? []), ...never];
     }
     await syncTableSessions(tx as unknown as AnyDb, [table.id]);
 
@@ -327,6 +332,8 @@ export async function finishTable(
       event: 'FINISH',
     });
     if (!updated) throw new Forbidden('table:finish');
+    // A Campanha aberta: the roster who never played a session that took place cannot rate it.
+    await markNeverPlayedAbsent(tx as unknown as AnyDb, found, new Date());
     // The session that was next will not happen: the table ends without it.
     await syncTableSessions(tx as unknown as AnyDb, [found.id]);
     const absent = await tx
