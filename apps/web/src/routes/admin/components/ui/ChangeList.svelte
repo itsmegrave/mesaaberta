@@ -64,9 +64,13 @@
     joinMode: { auto: m.history_value_join_auto, approval: m.history_value_join_approval },
   };
 
-  function show(field: string, value: string | number | boolean | null) {
+  // The page loaders revive ISO strings into Dates, so a date arrives as either.
+  function show(field: string, value: string | number | boolean | Date | null) {
     if (value === null) return m.history_value_empty();
-    if ((field === 'startsAt' || field === 'until') && typeof value === 'string') {
+    if (
+      (field === 'startsAt' || field === 'until') &&
+      (typeof value === 'string' || value instanceof Date)
+    ) {
       const date = new Date(value);
       return `${dayLabel(date, locale, zone)}, ${timeLabel(date, locale, zone)}`;
     }

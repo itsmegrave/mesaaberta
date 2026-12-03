@@ -39,6 +39,27 @@ describe('admin audit log', () => {
     await expect.element(page.getByText('alterado (o valor não é guardado)')).toBeVisible();
   });
 
+  it('shows a new date in the viewer zone, as the loader revives it', async () => {
+    show([
+      row({
+        type: 'TableUpdated',
+        changes: {
+          startsAt: {
+            from: new Date('2026-12-05T22:00:00Z'),
+            to: new Date('2026-12-06T22:00:00Z'),
+          },
+        },
+      }),
+    ]);
+    expect(document.body.textContent).not.toMatch(/Coordinated Universal Time|GMT\+0000/);
+    await expect.element(page.getByText(/19:00.*→.*19:00/)).toBeVisible();
+  });
+
+  it('gives a decision that is not an edit no change list', async () => {
+    show([row({ type: 'AccountBanned', table: null, title: null })]);
+    expect(document.body.textContent).not.toMatch(/sem detalhes/);
+  });
+
   it('says an edit recorded before the log kept changes has no details', async () => {
     show([row()]);
     await expect.element(page.getByText('sem detalhes (registro anterior)')).toBeVisible();
