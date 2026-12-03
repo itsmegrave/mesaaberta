@@ -18,6 +18,11 @@
         "kind": "improved",
         "title": "Vagas reais na hora de abrir a mesa",
         "description": "O formulário da mesa agora lembra que a lista de espera cuida de quem chega depois de lotar, então dá para colocar só as vagas que você tem."
+      },
+      {
+        "kind": "fixed",
+        "title": "Avaliações da Campanha aberta",
+        "description": "Numa Campanha aberta, só quem se inscreveu na sessão é avaliado quando ela acontece, e quem nunca jogou nenhuma sessão não entra na avaliação do fim da campanha."
       }
     ]
   },
