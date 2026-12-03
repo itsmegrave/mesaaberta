@@ -22,6 +22,7 @@ import {
   profiles,
   registrations,
   systems,
+  tableWaitlist,
 } from '../db/schema';
 import { publicName } from '../db/public-name';
 import { reservedSeatsSql } from '../invitations/seats';
@@ -176,7 +177,8 @@ export async function listNewTables(db: AnyDb, now: Date, limit: number): Promis
  * The candidates for the three table rows of a signed-in Início in one query: open tables that
  * have not started, by someone the person follows, in one of their favorite systems, or published
  * in the last `NEW_TABLE_DAYS`. Their own tables and the ones they already joined or asked to join
- * are left out; full tables stay, for their lista de espera. Soonest first, without the platforms, tags and
+ * are left out, and so are the full ones they wait for; other full tables stay, for their lista de
+ * espera. Soonest first, without the platforms, tags and
  * GM score: the caller sorts them into rows and adds those (`withExtras`) only for what it shows.
  */
 export async function listHomeCandidates(
@@ -206,6 +208,15 @@ export async function listHomeCandidates(
           .from(registrations)
           .where(
             and(eq(registrations.tableId, gameTables.id), eq(registrations.playerId, personId)),
+          ),
+      ),
+      // Nor the full ones they already wait for.
+      notExists(
+        db
+          .select({ one: sql`1` })
+          .from(tableWaitlist)
+          .where(
+            and(eq(tableWaitlist.tableId, gameTables.id), eq(tableWaitlist.playerId, personId)),
           ),
       ),
       or(

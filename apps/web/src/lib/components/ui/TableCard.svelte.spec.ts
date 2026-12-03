@@ -93,6 +93,14 @@ describe('TableCard', () => {
     await expect.element(page.getByText(text)).toBeVisible();
   });
 
+  it('points a full table that has not started to its lista de espera', async () => {
+    render(TableCard, {
+      table: { ...base, seatsLeft: 0, startsAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+    });
+
+    await expect.element(page.getByText('Mesa cheia · lista de espera')).toBeVisible();
+  });
+
   it('renders cover image with decorative alt="" and overlay chips', async () => {
     render(TableCard, {
       table: {

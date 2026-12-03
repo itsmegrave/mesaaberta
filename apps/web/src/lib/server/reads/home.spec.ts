@@ -7,6 +7,7 @@ import {
   profiles,
   registrations,
   systems,
+  tableWaitlist,
   userBadges,
 } from '@mesaaberta/core/server/db/schema';
 import { readHome } from '@mesaaberta/core/server/reads/home';
@@ -65,7 +66,10 @@ beforeAll(async () => {
     table('s2', other, favorite, { starts: 5 }),
     table('n4', other, plain, { published: -1 }),
     table('o5', other, plain),
-    table('x6', other, favorite, { capacity: 1 }),
+    // Full and sooner than s2: it comes after s2 only because tables with a seat go first.
+    table('x6', other, favorite, { capacity: 1, starts: 3 }),
+    // Full, and the person already waits for it.
+    table('w10', fan, favorite, { capacity: 1 }),
     table('p7', other, favorite),
     table('m8', me, favorite, { starts: 2 }),
     table('j9', other, plain, { starts: 1 }),
@@ -74,10 +78,12 @@ beforeAll(async () => {
   const id = (slug: string) => rows.find((row) => row.slug === slug)!.id;
   await test.db.insert(registrations).values([
     { tableId: id('x6'), playerId: fan, status: 'confirmed' },
+    { tableId: id('w10'), playerId: followed, status: 'confirmed' },
     { tableId: id('p7'), playerId: me, status: 'pending' },
     { tableId: id('m8'), playerId: fan, status: 'pending' },
     { tableId: id('j9'), playerId: me, status: 'confirmed' },
   ]);
+  await test.db.insert(tableWaitlist).values({ tableId: id('w10'), playerId: me, createdAt: now });
   await test.db.insert(playerInvitations).values({
     tableId: id('o5'),
     gmId: other,
@@ -103,7 +109,7 @@ describe('readHome', () => {
 
     expect(slugs(home.rows.followed)).toEqual(['f1', 'f3']);
     // Already asked for, the person's own and joined tables are left out; a full one (x6) stays
-    // for its lista de espera, after the ones with a seat.
+    // for its lista de espera, after the ones with a seat; one they already wait for (w10) does not.
     expect(slugs(home.rows.systems)).toEqual(['s2', 'x6']);
     expect(slugs(home.rows.fresh)).toEqual(['n4']);
     expect(home.rows.systems![0]).toMatchObject({ gmRating: expect.any(Object), tags: [] });
