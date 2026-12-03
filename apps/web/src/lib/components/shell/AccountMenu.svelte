@@ -30,7 +30,7 @@
     messagesUnread?: number;
     /** Admins find the admin area here, not in the nav. */
     isAdmin?: boolean;
-    /** Suggestions waiting for an admin, on the Admin item and in the button's count. */
+    /** Everything waiting on an admin (the admin sections' total), on the Admin item and in the button's count. */
     adminPending?: number;
     /** Where the menu opens: under the header's button, beside the side rail's, above the open side nav's. */
     placement?: 'bottom-end' | 'right-end' | 'top-start';

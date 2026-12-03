@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { notifications, profiles } from '@mesaaberta/db/schema';
+import { notifications, partners, profiles } from '@mesaaberta/db/schema';
 import { createTestDb } from '../../web/src/lib/server/db/test-db';
 import { ACTOR_HEADER } from './admin-guard';
 import { meRoutes } from './me';
@@ -58,9 +58,15 @@ describe('api me routes over a database', () => {
     expect((await get('/shell', nobody)).status).toBe(403);
   });
 
-  it('counts the waiting suggestions only for an admin', async () => {
-    const shell = await (await get('/shell', admin)).json();
-    expect(typeof shell.pendingSuggestions).toBe('number');
+  it('counts for an admin everything the admin sections wait on, such as a partner in review', async () => {
+    await test.db.insert(partners).values({
+      name: 'Loja Teste',
+      description: 'Uma loja',
+      logoPath: 'partners/ana/logo.png',
+      submitterId: ana,
+    } as never);
+    expect(await (await get('/shell', admin)).json()).toMatchObject({ pendingSuggestions: 1 });
+    expect(await (await get('/shell', ana)).json()).toMatchObject({ pendingSuggestions: 0 });
   });
 
   it("answers the actor's own profile form, username availability and export", async () => {

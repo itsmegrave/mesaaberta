@@ -3,7 +3,8 @@ import { Hono } from 'hono';
 import { profiles } from '@mesaaberta/db/schema';
 import { NOTIFICATION_CATEGORIES } from '@mesaaberta/core/notifications/kinds';
 import { pageNumber } from '@mesaaberta/core/admin/catalog';
-import { pendingCount } from '@mesaaberta/core/server/admin/catalog';
+import { adminCounts } from '@mesaaberta/core/server/admin/counts';
+import { waitingOnAdmin } from '@mesaaberta/core/admin/waiting';
 import { can } from '@mesaaberta/core/server/auth/policy';
 import {
   CROWDFUNDING_LIMIT,
@@ -96,7 +97,7 @@ export function meRoutes(open: Open = openDb) {
   const withAchievements = (value: string | undefined) => value === '1';
 
   // The header on every page: the bell's number and latest few, the conversations with something
-  // unread, and for an admin the catalog suggestions waiting.
+  // unread, and for an admin everything the admin sections wait on (the same total as their menu).
   app.get('/shell', async (c) => {
     const db = c.get('db');
     const actor = c.get('actor');
@@ -105,7 +106,7 @@ export function meRoutes(open: Open = openDb) {
       unreadCount(db, actor.id, options),
       listNotifications(db, actor.id, { limit: BELL_LIMIT, ...options }),
       unreadConversations(db, actor.id),
-      can(actor, 'admin:access') ? pendingCount(db) : 0,
+      can(actor, 'admin:access') ? adminCounts(db).then(waitingOnAdmin) : 0,
     ]);
     return c.json({ unread, latest, messagesUnread, pendingSuggestions });
   });

@@ -8,6 +8,7 @@
   import Icon from '#lib/components/ui/Icon.svelte';
   import { adminCounts } from '#lib/admin/counts.svelte.js';
   import { adminGroups, sectionOf } from '#lib/admin/sections.js';
+  import { waitingOnAdmin } from '@mesaaberta/core/admin/waiting';
   import { m } from '#lib/paraglide/messages.js';
 
   const live = adminCounts(() => page.data.adminCounts);
@@ -18,15 +19,7 @@
     }),
   );
   const current = $derived(sectionOf(groups, page.route.id, page.url.pathname));
-  const waiting = $derived(
-    counts.reports +
-      counts.queue +
-      counts.connections +
-      counts.partners +
-      counts.tools +
-      counts.places +
-      counts.hiddenPlaces,
-  );
+  const waiting = $derived(waitingOnAdmin(counts));
 
   // The menu is built when it opens: a closed one would put an inline `style` on the page, which
   // the CSP refuses.

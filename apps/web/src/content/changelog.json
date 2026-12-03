@@ -18,6 +18,11 @@
         "kind": "improved",
         "title": "Vagas reais na hora de abrir a mesa",
         "description": "O formulário da mesa agora lembra que a lista de espera cuida de quem chega depois de lotar, então dá para colocar só as vagas que você tem."
+      },
+      {
+        "kind": "fixed",
+        "title": "Admin: parceiros para revisar",
+        "description": "No celular, o cartão do parceiro em Admin › Parceiros mostra a descrição inteira, os links e o cupom. E o item Admin do menu da conta conta tudo o que espera a equipe, inclusive parceiros em análise."
       }
     ]
   },
