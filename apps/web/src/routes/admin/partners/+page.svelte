@@ -159,6 +159,30 @@
   );
 </script>
 
+{#snippet links(row: Row)}
+  <ul class="flex flex-wrap gap-2">
+    {#each icons(row) as link (link.network + link.url)}
+      <li>
+        <!-- eslint-disable svelte/no-navigation-without-resolve -- the partner's own link on another site, not an app route -->
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-muted hover:text-surface-950-50"
+          aria-label={m.partner_link_label({
+            network: networkLabels[link.network](),
+            name: row.name,
+          })}
+          title={networkLabels[link.network]()}
+        >
+          <Icon name={networkIcons[link.network]} size={18} />
+        </a>
+        <!-- eslint-enable svelte/no-navigation-without-resolve -->
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
 <AdminPage title={m.admin_nav_partners()} lede={m.admin_partners_lede()}>
   <DataTable
     rows={list.rows}
@@ -217,7 +241,7 @@
           <Media kind="avatar" src={row.logo} name={row.name} />
           <div class="min-w-0">
             <p class="truncate font-semibold">{row.name}</p>
-            {#if row.description}<p class="truncate text-muted">{row.description}</p>{/if}
+            {#if row.description}<p class="wrap-break-word text-muted">{row.description}</p>{/if}
             <div class="mt-1 flex flex-wrap items-center gap-2">
               <StatusBadge status={badge(row)} />
               {#if row.couponCode}
@@ -241,27 +265,7 @@
           <span class="text-muted">{m.admin_partners_no_type()}</span>
         {/if}
       {:else if id === 'links'}
-        <ul class="flex flex-wrap gap-2">
-          {#each icons(row) as link (link.network + link.url)}
-            <li>
-              <!-- eslint-disable svelte/no-navigation-without-resolve -- the partner's own link on another site, not an app route -->
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-muted hover:text-surface-950-50"
-                aria-label={m.partner_link_label({
-                  network: networkLabels[link.network](),
-                  name: row.name,
-                })}
-                title={networkLabels[link.network]()}
-              >
-                <Icon name={networkIcons[link.network]} size={18} />
-              </a>
-              <!-- eslint-enable svelte/no-navigation-without-resolve -->
-            </li>
-          {/each}
-        </ul>
+        {@render links(row)}
       {:else if id === 'backlink'}
         {#if row.backlinkUrl}
           <!-- eslint-disable svelte/no-navigation-without-resolve -- where the partner put our link, on another site -->
@@ -305,13 +309,16 @@
         {#snippet media()}<Media kind="avatar" src={row.logo} name={row.name} />{/snippet}
         {#snippet title()}{row.name}{/snippet}
         {#snippet meta()}
-          {#if row.description}<p class="truncate">{row.description}</p>{/if}
+          <!-- The whole description: the phone has no other place to read it before approving. -->
+          {#if row.description}<p class="wrap-break-word">
+              {row.description}
+            </p>{/if}
           <p>
             {row.types.length > 0
               ? row.types.map((type) => partnerTypeLabels[type]()).join(' · ')
               : m.admin_partners_no_type()}
           </p>
-          <p>
+          <p class="wrap-break-word">
             {row.owners.map((owner) => `@${owner}`).join(', ')}{row.contactEmail
               ? ` · ${row.contactEmail}`
               : ''} · {row.backlinkUrl
@@ -321,6 +328,18 @@
         {/snippet}
         {#snippet badges()}
           <StatusBadge status={badge(row)} />
+          {#if row.couponCode}
+            <span class="inline-flex items-center gap-1 text-sm text-muted">
+              <Icon name="ticket-percent" size={16} /><code class="font-mono">{row.couponCode}</code
+              >
+            </span>
+          {/if}
+          {#if icons(row).length > 0}{@render links(row)}{/if}
+          {#if row.pendingInvites > 0}
+            <span class="text-sm text-muted"
+              >{m.admin_partners_pending_invites({ count: row.pendingInvites })}</span
+            >
+          {/if}
           {#if row.reports > 0}
             <span class="text-sm text-muted"
               >{m.admin_partners_reports_phone({ count: row.reports })}</span
