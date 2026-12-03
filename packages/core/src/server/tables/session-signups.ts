@@ -376,7 +376,8 @@ export async function playersOfSession(
  * When a Campanha aberta that used sign-ups ends: whoever on the roster was never going to a
  * session that took place (held, or the one that just passed) did not play it, so they are marked
  * absent and can neither rate nor be asked to. Someone the GM already marked stays as marked.
- * Answers their ids. A table without any sign-up is left alone (its roster played as a whole).
+ * Answers their ids. A table without any sign-up, or with a session that took place without
+ * sign-ups, is left alone (its roster played that session as a whole).
  */
 export async function markNeverPlayedAbsent(
   db: AnyDb,
@@ -390,6 +391,30 @@ export async function markNeverPlayedAbsent(
     .where(eq(tableSessionSignups.tableId, table.id))
     .limit(1);
   if (!any) return [];
+  // A session that took place with nobody signed up stands for the whole roster: all of it played.
+  const [heldForAll] = await db
+    .select({ one: sql`1` })
+    .from(tableSessions)
+    .where(
+      and(
+        eq(tableSessions.tableId, table.id),
+        inArray(tableSessions.status, ['scheduled', 'held']),
+        lte(tableSessions.startsAt, now),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(tableSessionSignups)
+            .where(
+              and(
+                eq(tableSessionSignups.sessionId, tableSessions.id),
+                eq(tableSessionSignups.status, 'going'),
+              ),
+            ),
+        ),
+      ),
+    )
+    .limit(1);
+  if (heldForAll) return [];
   const played = db
     .select({ one: sql`1` })
     .from(tableSessionSignups)

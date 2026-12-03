@@ -265,6 +265,70 @@ describe('table sessions follow the table', () => {
     });
   });
 
+  it('a Campanha aberta that ends after a session held without sign-ups marks nobody absent', async () => {
+    const table = await awaitingTable({
+      kind: 'open',
+      sessionSize: 2,
+      startsAt: new Date('2026-10-08T22:00:00Z'),
+    });
+    await test.db
+      .insert(registrations)
+      .values({ tableId: table.id, playerId: caio.id, status: 'confirmed' });
+    // The first session closed by itself with nobody signed up: the whole roster played it.
+    await test.db.insert(tableSessions).values({
+      tableId: table.id,
+      startsAt: new Date('2026-10-01T22:00:00Z'),
+      durationMinutes: table.durationMinutes,
+      status: 'held',
+    });
+    const [, second] = await sessionsOf(table.id);
+    await test.db
+      .insert(tableSessionSignups)
+      .values({ sessionId: second.id, tableId: table.id, playerId: ana.id, status: 'going' });
+
+    await concludeTable(test.db, gm, table.slug, [ana.id]);
+
+    const seats = await test.db
+      .select({ id: registrations.playerId, attended: registrations.attended })
+      .from(registrations)
+      .where(eq(registrations.tableId, table.id));
+    expect(Object.fromEntries(seats.map((seat) => [seat.id, seat.attended]))).toEqual({
+      [ana.id]: true,
+      [bia.id]: null,
+      [caio.id]: null,
+    });
+  });
+
+  it('a Campanha aberta the GM ends early marks the roster who never played absent', async () => {
+    const table = await awaitingTable({
+      kind: 'open',
+      sessionSize: 2,
+      status: 'active',
+      startsAt: new Date('2099-01-01T22:00:00Z'),
+    });
+    await test.db.insert(tableSessions).values({
+      tableId: table.id,
+      startsAt: new Date('2026-10-01T22:00:00Z'),
+      durationMinutes: table.durationMinutes,
+      status: 'held',
+    });
+    const [held] = await sessionsOf(table.id);
+    await test.db
+      .insert(tableSessionSignups)
+      .values({ sessionId: held.id, tableId: table.id, playerId: ana.id, status: 'going' });
+
+    await finishTable(test.db, gm, table.slug);
+
+    const seats = await test.db
+      .select({ id: registrations.playerId, attended: registrations.attended })
+      .from(registrations)
+      .where(eq(registrations.tableId, table.id));
+    expect(Object.fromEntries(seats.map((seat) => [seat.id, seat.attended]))).toEqual({
+      [ana.id]: null,
+      [bia.id]: false,
+    });
+  });
+
   it('a Campanha aberta without sign-ups asks about its whole roster, as before', async () => {
     const table = await awaitingTable({ kind: 'open', sessionSize: 2 });
 
