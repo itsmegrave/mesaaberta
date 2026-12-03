@@ -40,6 +40,17 @@ describe('seatsLeftLabel', () => {
     expect(seatsLeftLabel(0)).toBe('Mesa cheia');
     expect(seatsLeftLabel(2)).toBe(m.table_seats_left({ count: 2 }));
   });
+
+  it('counts a Campanha aberta in places on its roster', () => {
+    expect(seatsLeftLabel(0, 'open')).toBe('Elenco completo');
+    expect(seatsLeftLabel(3, 'open')).toBe('3 vagas no elenco');
+  });
+
+  it('points a full table to its lista de espera when asked', () => {
+    expect(seatsLeftLabel(0, 'campaign', { waitlist: true })).toBe('Mesa cheia · lista de espera');
+    expect(seatsLeftLabel(0, 'open', { waitlist: true })).toBe('Elenco completo · lista de espera');
+    expect(seatsLeftLabel(1, 'one_shot', { waitlist: true })).toBe('1 vaga restante');
+  });
 });
 
 describe('dateBox', () => {

@@ -429,6 +429,19 @@
     }
   ],
   "table_full": "Mesa cheia",
+  "table_full_waitlist": "Mesa cheia · lista de espera",
+  "table_roster_full": "Elenco completo",
+  "table_roster_full_waitlist": "Elenco completo · lista de espera",
+  "table_roster_left": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 vaga no elenco",
+        "count=*": "{count} vagas no elenco"
+      }
+    }
+  ],
   "table_opened_now": "Aberta agora",
   "table_opened_minutes": "Aberta há {count} min",
   "table_opened_hours": "Aberta há {count} h",
@@ -611,9 +624,11 @@
   "form_kind_adventure": "Aventura (várias sessões, sem recorrência fixa)",
   "form_kind_open": "Campanha aberta (elenco grande, cada sessão com parte dele)",
   "form_capacity": "Vagas",
+  "form_capacity_hint": "Coloque só as vagas reais. Quando lotar, quem chegar entra na lista de espera, e a primeira pessoa da fila fica com a próxima vaga que abrir.",
+  "form_roster_hint": "Quantas pessoas podem fazer parte do elenco. Quando lotar, quem chegar entra na lista de espera.",
   "form_roster": "Tamanho do elenco",
   "form_session_size": "Pessoas por sessão",
-  "form_session_size_hint": "Quantas pessoas do elenco jogam cada sessão. Quem mestra escolhe quem joga em cada uma.",
+  "form_session_size_hint": "Quantas pessoas do elenco jogam cada sessão. Cada pessoa escolhe as sessões que quer jogar, por ordem de chegada; quem chega depois de lotar entra na espera. Você ainda pode pôr ou tirar alguém.",
   "form_error_session_size_above": "Não pode ser maior que o elenco.",
   "form_error_session_size_invalid": "Use um número de 1 a 30.",
   "date_picker_open": "Abrir o calendário de {label}",
@@ -705,6 +720,9 @@
   "table_edit": "Editar mesa",
   "table_join_now": "Pegar vaga",
   "table_join_request": "Pedir vaga",
+  "table_roster_join_now": "Entrar no elenco",
+  "table_roster_join_request": "Pedir para entrar no elenco",
+  "table_roster_hint": "No elenco, você escolhe as sessões que quer jogar. Cada sessão é por ordem de chegada; se lotar, você entra na espera dela.",
   "form_chars_left": "{count} restantes",
   "join_request_title": "Pedir vaga",
   "join_request_lede": "Quem mestra aprova cada pessoa. Se quiser, apresente-se: a sua mensagem é lida antes da decisão.",
@@ -717,6 +735,11 @@
   "table_you_are_in": "Você está nesta mesa.",
   "table_request_pending": "Seu pedido foi enviado. Você recebe um aviso quando ele for respondido.",
   "table_leave": "Sair da mesa",
+  "table_roster_leave": "Sair do elenco",
+  "table_roster_you_are_in": "Você está no elenco. Escolha abaixo as sessões que quer jogar.",
+  "table_roster_taken": "{taken} de {total} no elenco",
+  "table_roster_sign_in": "Entre para fazer parte do elenco",
+  "table_sign_in_to_waitlist": "Entre para ficar na lista de espera",
   "table_cancel_request": "Cancelar pedido",
   "table_waitlist_join": "Entrar na lista de espera",
   "table_waitlist_leave": "Sair da lista de espera",

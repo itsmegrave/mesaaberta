@@ -55,12 +55,17 @@ afterAll(() => test.close());
 describe('listNewTables', () => {
   it('lists the tables published in the last two weeks, the newest first', async () => {
     const slugs = (await listNewTables(test.db, now, 10)).map((t) => t.slug);
-    expect(slugs).toEqual(['an-hour-ago', 'yesterday', 'last-week']);
+    expect(slugs).toEqual(['an-hour-ago', 'yesterday', 'last-week', 'full']);
   });
 
-  it('leaves out drafts, full tables, tables that already started and older ones', async () => {
+  it('keeps a full table, after the ones with a seat, for its lista de espera', async () => {
+    const list = await listNewTables(test.db, now, 10);
+    expect(list.at(-1)).toMatchObject({ slug: 'full', seatsLeft: 0 });
+  });
+
+  it('leaves out drafts, tables that already started and older ones', async () => {
     const slugs = (await listNewTables(test.db, now, 10)).map((t) => t.slug);
-    for (const slug of ['draft', 'full', 'over', 'too-old']) expect(slugs).not.toContain(slug);
+    for (const slug of ['draft', 'over', 'too-old']) expect(slugs).not.toContain(slug);
   });
 
   it('keeps to the limit', async () => {

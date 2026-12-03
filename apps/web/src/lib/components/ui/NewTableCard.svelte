@@ -96,7 +96,9 @@
       class="mt-auto flex min-w-0 items-center justify-between gap-3 border-t border-surface-200-800 pt-3"
     >
       <span class="text-base font-semibold whitespace-nowrap text-lamp">
-        {seatsLeftLabel(table.seatsLeft)}
+        {seatsLeftLabel(table.seatsLeft, table.kind, {
+          waitlist: table.startsAt.getTime() > now.getTime(),
+        })}
       </span>
       <span class="flex min-w-0 items-center gap-1 text-xs font-semibold text-muted">
         {#if table.modality === 'in_person'}<Icon name="map-pin" size={14} />{/if}

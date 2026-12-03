@@ -17,7 +17,7 @@ import { playerRatingOpen } from '../auth/policy';
 import { listPlaying, listRunning } from '../dashboard/queries';
 import { gmRatings, publicGmReviews } from '../ratings/service';
 import { participantRatingOf } from '../ratings/players';
-import { listHomeCandidates, withExtras, NEW_TABLE_DAYS } from '../tables/queries';
+import { listHomeCandidates, seatsFirst, withExtras, NEW_TABLE_DAYS } from '../tables/queries';
 import { hasStarted } from '../tables/schedule';
 import { listSystems } from '../systems';
 import type { TableStatus } from '../../tables/status-values';
@@ -272,10 +272,11 @@ export async function readHome(
     else if (table.publishedAt && table.publishedAt >= candidates.since) rows.fresh.push(table);
   }
   rows.fresh.sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0));
+  // Full tables stay for their lista de espera, after the ones with a seat left.
   const shown = {
-    followed: rows.followed.slice(0, HOME_ROW_COUNT),
-    systems: rows.systems.slice(0, HOME_ROW_COUNT),
-    fresh: rows.fresh.slice(0, HOME_ROW_COUNT),
+    followed: seatsFirst(rows.followed).slice(0, HOME_ROW_COUNT),
+    systems: seatsFirst(rows.systems).slice(0, HOME_ROW_COUNT),
+    fresh: seatsFirst(rows.fresh).slice(0, HOME_ROW_COUNT),
   };
 
   // Someone new follows nobody and has no favorites: the follow row suggests people and the

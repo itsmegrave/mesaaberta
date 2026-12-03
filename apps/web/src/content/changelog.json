@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-03",
+    "title": "Lista de espera mais à vista",
+    "summary": "Mesa cheia não some mais: ela continua aparecendo, com a lista de espera. E a Campanha aberta explica melhor como funciona o elenco.",
+    "changes": [
+      {
+        "kind": "improved",
+        "title": "Mesas cheias com lista de espera",
+        "description": "Os cartões de uma mesa cheia que ainda não começou mostram “Mesa cheia · lista de espera”, e ela continua nas fileiras do Início, depois das que têm vaga. Quem ainda não entrou na conta também vê como entrar na fila."
+      },
+      {
+        "kind": "improved",
+        "title": "Campanha aberta: entre no elenco",
+        "description": "Numa Campanha aberta você entra no elenco e depois escolhe as sessões que quer jogar. Cada sessão é por ordem de chegada e, se lotar, tem a própria espera."
+      },
+      {
+        "kind": "improved",
+        "title": "Vagas reais na hora de abrir a mesa",
+        "description": "O formulário da mesa agora lembra que a lista de espera cuida de quem chega depois de lotar, então dá para colocar só as vagas que você tem."
+      }
+    ]
+  },
+  {
     "date": "2026-11-23",
     "title": "Avisos em popup",
     "summary": "A equipe agora pode mostrar avisos curtos em popup, com imagem e um botão. O primeiro convida quem ainda não tem passkey a criar uma.",

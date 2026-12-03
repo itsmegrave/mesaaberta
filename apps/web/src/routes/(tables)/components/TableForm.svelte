@@ -581,12 +581,17 @@
         max={$draft.kind === 'open' ? TABLE_LIMITS.roster.max : TABLE_LIMITS.capacity.max}
         invalid={!!invalid('capacity')}
         describedby={[
+          'capacity-hint',
           minCapacity > 1 ? 'capacity-taken' : '',
           err('capacity') ? 'capacity-error' : '',
         ]
           .join(' ')
           .trim() || undefined}
       />
+      <!-- Only the real seats: the lista de espera takes the rest, so nobody needs spare seats. -->
+      <p id="capacity-hint" class="mt-1 text-sm text-surface-700-300">
+        {$draft.kind === 'open' ? m.form_roster_hint() : m.form_capacity_hint()}
+      </p>
       {#if minCapacity > 1}<p id="capacity-taken" class="mt-1 text-sm text-surface-700-300">
           {m.form_capacity_taken({ count: minCapacity })}
           {#if manageHref}

@@ -17,10 +17,13 @@
   let {
     action = '?/join',
     triggerClass = '',
+    roster = false,
     onfail,
   }: {
     action?: string;
     triggerClass?: string;
+    /** A Campanha aberta: the player asks to join its roster, not for a seat. */
+    roster?: boolean;
     /** Runs when the server refused, after the error is shown as a toast. */
     onfail?: (message: FormMessage) => void;
   } = $props();
@@ -55,12 +58,12 @@
   size="lg"
   scroll
   {triggerClass}
-  title={m.join_request_title()}
+  title={roster ? m.table_roster_join_request() : m.join_request_title()}
   description={m.join_request_lede()}
 >
   {#snippet trigger()}
     <Icon name="game-icons:bar-stool" size={20} />
-    {m.table_join_request()}
+    {roster ? m.table_roster_join_request() : m.table_join_request()}
   {/snippet}
   <MAForm {action} onsubmit={form.submit} class="mt-4 grid gap-4">
     <FormField

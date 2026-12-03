@@ -102,8 +102,9 @@ describe('readHome', () => {
     const home = (await readHome(test.db, me, now, { follows: true }))!;
 
     expect(slugs(home.rows.followed)).toEqual(['f1', 'f3']);
-    // Full, already asked for, the person's own and joined tables are left out.
-    expect(slugs(home.rows.systems)).toEqual(['s2']);
+    // Already asked for, the person's own and joined tables are left out; a full one (x6) stays
+    // for its lista de espera, after the ones with a seat.
+    expect(slugs(home.rows.systems)).toEqual(['s2', 'x6']);
     expect(slugs(home.rows.fresh)).toEqual(['n4']);
     expect(home.rows.systems![0]).toMatchObject({ gmRating: expect.any(Object), tags: [] });
     expect(home.rows.systems![0]).not.toHaveProperty('gmId');
@@ -140,7 +141,7 @@ describe('readHome', () => {
 
     expect(home.rows.followed).toBeNull();
     // f3 is in a favorite system, so it moves there; f1 is neither new nor a favorite.
-    expect(slugs(home.rows.systems)).toEqual(['s2', 'f3']);
+    expect(slugs(home.rows.systems)).toEqual(['s2', 'f3', 'x6']);
     expect(home.feed).toEqual([]);
     expect(home.account.followers).toBeNull();
     expect(home.following).toBeNull();
