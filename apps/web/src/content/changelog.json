@@ -28,6 +28,11 @@
         "kind": "fixed",
         "title": "Admin: parceiros para revisar",
         "description": "No celular, o cartão do parceiro em Admin › Parceiros mostra a descrição inteira, os links e o cupom. E o item Admin do menu da conta conta tudo o que espera a equipe, inclusive parceiros em análise."
+      },
+      {
+        "kind": "improved",
+        "title": "Auditoria mostra o que mudou",
+        "description": "Para a equipe: na Auditoria, cada edição de mesa mostra os campos alterados, de antes para depois. Campos privados aparecem só como alterados."
       }
     ]
   },

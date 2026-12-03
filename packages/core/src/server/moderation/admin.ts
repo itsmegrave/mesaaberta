@@ -32,7 +32,7 @@ import { removeTableMember } from '@mesaaberta/core/server/messages/service';
 import { reportSubject } from './reports';
 import type { PlaceKind } from '../../places/types';
 export { liftExpiredBans } from '@mesaaberta/core/server/moderation/bans';
-import type { EventType } from '@mesaaberta/core/server/events/types';
+import type { Changes, EventType } from '@mesaaberta/core/server/events/types';
 import { releaseSessionSeats } from '../tables/session-signups';
 import { syncTableSessions } from '../tables/sessions';
 
@@ -824,6 +824,11 @@ export async function auditLog(db: AnyDb, actor: Actor | null, params: URLSearch
         eventType: typeof facts.eventType === 'string' ? facts.eventType : null,
         section: typeof facts.section === 'string' ? facts.section : null,
         badgeId: typeof facts.badgeId === 'string' ? facts.badgeId : null,
+        // A table edit says what it changed; private fields were stored only as changed.
+        changes:
+          (row.type === 'TableUpdated' || row.type === 'TableEdited') && facts.changes
+            ? (facts.changes as Changes)
+            : null,
       };
     }),
     total,

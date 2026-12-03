@@ -4,6 +4,7 @@
   import ListSearch from '#lib/components/admin/ListSearch.svelte';
   import SegmentedFilter from '#lib/components/admin/SegmentedFilter.svelte';
   import UserText from '#lib/components/ui/UserText.svelte';
+  import ChangeList from '../components/ui/ChangeList.svelte';
   import { dayLabel, timeLabel } from '#lib/admin/format.js';
   import { AUDIT_KINDS, type AuditKind } from '@mesaaberta/core/admin/report-filters';
   import { atHandle } from '@mesaaberta/core/profile/handle';
@@ -154,6 +155,11 @@
                     username={entry.by}
                   />{:else}{m.admin_decision_by_gone()}{/if}
               </p>
+              {#if entry.changes && Object.keys(entry.changes).length > 0}
+                <ChangeList changes={entry.changes} {zone} class="mt-2" />
+              {:else if entry.type === 'TableUpdated' || entry.type === 'TableEdited'}
+                <p class="mt-1 text-sm text-muted">{m.history_changed_none()}</p>
+              {/if}
             </div>
           </li>
         {/each}
