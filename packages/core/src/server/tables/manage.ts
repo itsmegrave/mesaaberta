@@ -15,6 +15,7 @@ import { participantRatings, playerRatingsAt } from '@mesaaberta/core/server/rat
 import { findTableBySlug } from '@mesaaberta/core/server/tables/queries';
 import { systemWaitingOf } from '../systems';
 import { markedPresent } from './attendance';
+import { playersOfSession } from './session-signups';
 import { tablesPlayed } from '../profile/public';
 
 /** The events a GM sees in "Atividade recente": what people did at the table, newest first. */
@@ -152,6 +153,9 @@ export async function loadManage(db: AnyDb, actor: Actor | null, slug: string, n
     systemWaiting: table.status === 'draft' ? await systemWaitingOf(db, table.system.slug) : null,
     gm: gm as Person,
     gmRating: rating,
+    // A Campanha aberta's current session asks about who signed up to play it, not the whole
+    // roster ("Quem apareceu?"); null for other tables, or when nobody signed up.
+    sessionPlayers: await playersOfSession(db, table, table.startsAt),
     // Which session the current date is: "sessão 3 (de 4)". A one-shot has only the one.
     session: table.kind === 'one_shot' ? null : (held?.count ?? 0) + 1,
     requests: requests.map((row) => ({

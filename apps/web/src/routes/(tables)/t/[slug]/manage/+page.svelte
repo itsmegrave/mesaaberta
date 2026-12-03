@@ -195,7 +195,9 @@
   {#if table.status === 'awaiting_confirmation'}
     <SessionConfirmation
       next={here}
-      players={data.players}
+      players={data.sessionPlayers
+        ? data.players.filter((player) => data.sessionPlayers?.includes(player.playerId))
+        : data.players}
       multi={table.kind !== 'one_shot'}
       kind={table.kind}
       session={data.session}
