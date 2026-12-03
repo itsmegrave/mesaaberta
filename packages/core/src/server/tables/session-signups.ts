@@ -1,5 +1,5 @@
 // Relative imports only: the api Worker bundles this file next to the delivery graph.
-import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, isNull, lte, notExists, sql } from 'drizzle-orm';
 import type { AnyDb } from '../db/client';
 import {
   gameTables,
@@ -344,6 +344,103 @@ export async function releaseSessionSeats(
     eventIds.push(...(await takeOff(tx, actorId, table, session, playerId, status, null)));
   }
   return eventIds;
+}
+
+/**
+ * Who plays the Campanha aberta's session at `startsAt` (signed up and not waiting), or null when
+ * nobody signed up for it (the GM ran it without sign-ups): then the whole roster stands for it.
+ * Attendance and ratings take these people, not the roster, so nobody who did not play can rate.
+ */
+export async function playersOfSession(
+  db: AnyDb,
+  table: Pick<Table, 'id' | 'kind'>,
+  startsAt: Date,
+): Promise<string[] | null> {
+  if (table.kind !== 'open') return null;
+  const rows = await db
+    .select({ playerId: tableSessionSignups.playerId })
+    .from(tableSessionSignups)
+    .innerJoin(tableSessions, eq(tableSessions.id, tableSessionSignups.sessionId))
+    .where(
+      and(
+        eq(tableSessionSignups.tableId, table.id),
+        eq(tableSessionSignups.status, 'going'),
+        eq(tableSessions.startsAt, startsAt),
+        inArray(tableSessions.status, ['scheduled', 'held']),
+      ),
+    );
+  return rows.length > 0 ? rows.map(({ playerId }) => playerId) : null;
+}
+
+/**
+ * When a Campanha aberta that used sign-ups ends: whoever on the roster was never going to a
+ * session that took place (held, or the one that just passed) did not play it, so they are marked
+ * absent and can neither rate nor be asked to. Someone the GM already marked stays as marked.
+ * Answers their ids. A table without any sign-up, or with a session that took place without
+ * sign-ups, is left alone (its roster played that session as a whole).
+ */
+export async function markNeverPlayedAbsent(
+  db: AnyDb,
+  table: Pick<Table, 'id' | 'kind'>,
+  now: Date,
+): Promise<string[]> {
+  if (table.kind !== 'open') return [];
+  const [any] = await db
+    .select({ one: sql`1` })
+    .from(tableSessionSignups)
+    .where(eq(tableSessionSignups.tableId, table.id))
+    .limit(1);
+  if (!any) return [];
+  // A session that took place with nobody signed up stands for the whole roster: all of it played.
+  const [heldForAll] = await db
+    .select({ one: sql`1` })
+    .from(tableSessions)
+    .where(
+      and(
+        eq(tableSessions.tableId, table.id),
+        inArray(tableSessions.status, ['scheduled', 'held']),
+        lte(tableSessions.startsAt, now),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(tableSessionSignups)
+            .where(
+              and(
+                eq(tableSessionSignups.sessionId, tableSessions.id),
+                eq(tableSessionSignups.status, 'going'),
+              ),
+            ),
+        ),
+      ),
+    )
+    .limit(1);
+  if (heldForAll) return [];
+  const played = db
+    .select({ one: sql`1` })
+    .from(tableSessionSignups)
+    .innerJoin(tableSessions, eq(tableSessions.id, tableSessionSignups.sessionId))
+    .where(
+      and(
+        eq(tableSessionSignups.tableId, registrations.tableId),
+        eq(tableSessionSignups.playerId, registrations.playerId),
+        eq(tableSessionSignups.status, 'going'),
+        inArray(tableSessions.status, ['scheduled', 'held']),
+        lte(tableSessions.startsAt, now),
+      ),
+    );
+  const rows = await db
+    .update(registrations)
+    .set({ attended: false })
+    .where(
+      and(
+        eq(registrations.tableId, table.id),
+        eq(registrations.status, 'confirmed'),
+        isNull(registrations.attended),
+        notExists(played),
+      ),
+    )
+    .returning({ id: registrations.playerId });
+  return rows.map(({ id }) => id);
 }
 
 /** One session's places, as a viewer of the table may see them. */

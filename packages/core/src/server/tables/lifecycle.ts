@@ -13,6 +13,7 @@ import { tableLifecycle, type LifecycleEvent } from '../../tables/lifecycle-mach
 import { cancelPendingInvitations } from '../invitations/service';
 import { markedPresentAt } from './attendance';
 import { closeSession, nextScheduledAfter, syncTableSessions, type Attendance } from './sessions';
+import { markNeverPlayedAbsent, playersOfSession } from './session-signups';
 import { localToInstant, nextWeeklySession, weeklyInterval } from './schedule';
 import {
   lockTableSchedule,
@@ -134,11 +135,18 @@ async function answer(
     const attendance = presentPlayerIds
       ? await markAttendance(tx as unknown as AnyDb, table.id, presentPlayerIds, {
           keepPresent: table.kind !== 'one_shot',
+          // A Campanha aberta asks only about who played this session, not its whole roster.
+          only: await playersOfSession(tx as unknown as AnyDb, table, passed.startsAt),
         })
       : undefined;
-    const absentPlayerIds = attendance?.absent;
+    let absentPlayerIds = attendance?.absent;
     if (outcome) {
       await closeSession(tx as unknown as AnyDb, passed, outcome, attendance?.session);
+    }
+    // A Campanha aberta that ends: the roster who never played cannot rate it.
+    if (move === 'HAPPENED') {
+      const never = await markNeverPlayedAbsent(tx as unknown as AnyDb, table, new Date());
+      if (never.length > 0) absentPlayerIds = [...(absentPlayerIds ?? []), ...never];
     }
     await syncTableSessions(tx as unknown as AnyDb, [table.id]);
 
@@ -171,6 +179,8 @@ async function answer(
  * Records who showed up: the confirmed players in `presentPlayerIds` attended and every other
  * confirmed player did not. Ids that hold no confirmed seat are ignored. Answers the absent ids.
  * A player who already rated the table played it, so they stay present whatever the list says.
+ * `only`: the players this session was for (a Campanha aberta's sign-ups); the rest of the roster is
+ * left as it was, neither present nor absent.
  * `keepPresent`: a session of a table that goes on never takes back what an earlier one recorded,
  * so someone who showed up once stays present. `session` is who was or was not at this session
  * alone, for its own attendance rows.
@@ -179,12 +189,15 @@ async function markAttendance(
   tx: AnyDb,
   tableId: string,
   presentPlayerIds: string[],
-  { keepPresent = false }: { keepPresent?: boolean } = {},
+  { keepPresent = false, only = null }: { keepPresent?: boolean; only?: string[] | null } = {},
 ): Promise<{ absent: string[]; session: Attendance }> {
-  const seated = await tx
-    .select({ id: registrations.playerId, attended: registrations.attended })
-    .from(registrations)
-    .where(and(eq(registrations.tableId, tableId), eq(registrations.status, 'confirmed')));
+  const asked = only ? new Set([...only, ...presentPlayerIds]) : null;
+  const seated = (
+    await tx
+      .select({ id: registrations.playerId, attended: registrations.attended })
+      .from(registrations)
+      .where(and(eq(registrations.tableId, tableId), eq(registrations.status, 'confirmed')))
+  ).filter(({ id }) => !asked || asked.has(id));
   const rated = await tx
     .select({ id: ratings.playerId })
     .from(ratings)
@@ -319,6 +332,8 @@ export async function finishTable(
       event: 'FINISH',
     });
     if (!updated) throw new Forbidden('table:finish');
+    // A Campanha aberta: the roster who never played a session that took place cannot rate it.
+    await markNeverPlayedAbsent(tx as unknown as AnyDb, found, new Date());
     // The session that was next will not happen: the table ends without it.
     await syncTableSessions(tx as unknown as AnyDb, [found.id]);
     const absent = await tx
