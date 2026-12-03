@@ -48,9 +48,23 @@ export const seatSummary = (confirmed: number, reserved: number, free: number): 
     m.seats_free({ count: free }),
   ].join(' · ');
 
-/** "Mesa cheia" or how many seats are left. */
-export const seatsLeftLabel = (seatsLeft: number): string =>
-  seatsLeft === 0 ? m.table_full() : m.table_seats_left({ count: seatsLeft });
+/**
+ * "Mesa cheia" or how many seats are left; a Campanha aberta counts places on its roster. With
+ * `waitlist` (a card of a table that has not started) a full one says it takes a lista de espera.
+ */
+export function seatsLeftLabel(
+  seatsLeft: number,
+  kind?: TableKind,
+  { waitlist = false }: { waitlist?: boolean } = {},
+): string {
+  const roster = kind === 'open';
+  if (seatsLeft > 0)
+    return roster
+      ? m.table_roster_left({ count: seatsLeft })
+      : m.table_seats_left({ count: seatsLeft });
+  if (waitlist) return roster ? m.table_roster_full_waitlist() : m.table_full_waitlist();
+  return roster ? m.table_roster_full() : m.table_full();
+}
 
 /** The calendar tile next to the session: "SÁB / 26 / SET" (shown upper case), in `timeZone`. */
 export function dateBox(startsAt: Date, timeZone: string, locale: string) {

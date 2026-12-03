@@ -65,7 +65,11 @@
   const beginner = $derived(markBeginners && isBeginnerTable(table.tags));
 
   const locale = getLocale();
-  const seats = $derived(seatsLeftLabel(table.seatsLeft));
+  // A full table that has not started still takes people in its lista de espera, so its card says so.
+  const waitlist = $derived(
+    table.seatsLeft === 0 && !!table.startsAt && table.startsAt.getTime() > Date.now(),
+  );
+  const seats = $derived(seatsLeftLabel(table.seatsLeft, table.kind, { waitlist }));
 
   // With seats reserved for invitations, how many are confirmed, reserved and still free: the seat
   // ring's label and the line under the footer's count.
@@ -294,7 +298,11 @@
     <div
       class="mt-auto flex items-center justify-between gap-3 border-t border-surface-200-800 pt-3"
     >
-      <span class="text-base font-semibold {table.seatsLeft === 0 ? 'text-muted' : 'text-lamp'}">
+      <span
+        class="text-base font-semibold {table.seatsLeft === 0 && !waitlist
+          ? 'text-muted'
+          : 'text-lamp'}"
+      >
         {seats}
         {#if seatSummary}
           <span class="mt-1 block text-xs font-normal text-muted">{seatSummary}</span>

@@ -22,6 +22,7 @@ import {
   profiles,
   registrations,
   systems,
+  tableWaitlist,
 } from '../db/schema';
 import { publicName } from '../db/public-name';
 import { reservedSeatsSql } from '../invitations/seats';
@@ -144,8 +145,17 @@ export const NEW_TABLE_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Tables published in the last `NEW_TABLE_DAYS` that have not started and still have a seat,
- * most recently published first, at most `limit`. The window starts from `now`, so a caller
+ * The tables with a seat left first, then the full ones (which still take a lista de espera), each
+ * group in the order it came.
+ */
+export const seatsFirst = <T extends { seatsLeft: number }>(list: T[]): T[] => [
+  ...list.filter((table) => table.seatsLeft > 0),
+  ...list.filter((table) => table.seatsLeft <= 0),
+];
+
+/**
+ * Tables published in the last `NEW_TABLE_DAYS` that have not started, most recently published
+ * first, the ones with a seat left before the full ones (their lista de espera), at most `limit`. The window starts from `now`, so a caller
  * that rounds `now` (see `publicReadNow`) keeps the query's parameters stable for caching.
  */
 export async function listNewTables(db: AnyDb, now: Date, limit: number): Promise<TableView[]> {
@@ -160,16 +170,15 @@ export async function listNewTables(db: AnyDb, now: Date, limit: number): Promis
     now,
     true,
   );
-  const open = rows.map(shape).filter((table) => table.seatsLeft > 0);
-
-  return withExtras(db, open.slice(0, limit), now);
+  return withExtras(db, seatsFirst(rows.map(shape)).slice(0, limit), now);
 }
 
 /**
  * The candidates for the three table rows of a signed-in Início in one query: open tables that
  * have not started, by someone the person follows, in one of their favorite systems, or published
  * in the last `NEW_TABLE_DAYS`. Their own tables and the ones they already joined or asked to join
- * are left out, and so are tables with no seat left. Soonest first, without the platforms, tags and
+ * are left out, and so are the full ones they wait for; other full tables stay, for their lista de
+ * espera. Soonest first, without the platforms, tags and
  * GM score: the caller sorts them into rows and adds those (`withExtras`) only for what it shows.
  */
 export async function listHomeCandidates(
@@ -201,6 +210,15 @@ export async function listHomeCandidates(
             and(eq(registrations.tableId, gameTables.id), eq(registrations.playerId, personId)),
           ),
       ),
+      // Nor the full ones they already wait for.
+      notExists(
+        db
+          .select({ one: sql`1` })
+          .from(tableWaitlist)
+          .where(
+            and(eq(tableWaitlist.tableId, gameTables.id), eq(tableWaitlist.playerId, personId)),
+          ),
+      ),
       or(
         withFollows ? inArray(gameTables.gmId, followed) : undefined,
         inArray(gameTables.systemId, favorites),
@@ -209,7 +227,7 @@ export async function listHomeCandidates(
     ),
     now,
   );
-  return { since, tables: rows.map(shape).filter((table) => table.seatsLeft > 0) };
+  return { since, tables: rows.map(shape) };
 }
 
 /** A master's public upcoming tables, soonest first, one page of them and the total. */

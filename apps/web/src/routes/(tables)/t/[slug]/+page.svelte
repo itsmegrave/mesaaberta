@@ -155,7 +155,9 @@
   });
 
   const taken = $derived(table.taken);
-  const seats = $derived(seatsLeftLabel(table.seatsLeft));
+  const seats = $derived(seatsLeftLabel(table.seatsLeft, table.kind));
+  // A Campanha aberta has a roster: people join it, then pick the sessions they play.
+  const roster = $derived(table.kind === 'open');
 </script>
 
 <QueryStatus failed={remote.isError} retry={() => remote.refetch()} />
@@ -425,7 +427,7 @@
             {seats}
           </p>
           <p class="text-sm font-semibold text-muted max-md:hidden">
-            {m.table_seats_taken({
+            {(roster ? m.table_roster_taken : m.table_seats_taken)({
               taken: table.capacity - table.seatsLeft,
               total: table.capacity,
             })}
@@ -465,18 +467,44 @@
           {#if data.isGm}
             <p class="font-semibold">{m.table_you_are_gm()}</p>
           {:else if !data.signedIn}
+            <!-- A full table still takes a visitor in its lista de espera, once they sign in. -->
+            {@const toWaitlist =
+              table.seatsLeft === 0 &&
+              !!data.waitlist &&
+              table.status === 'active' &&
+              table.startsAt.getTime() > Date.now()}
+            {#if toWaitlist && data.waitlist && data.waitlist.size > 0}
+              <p class="mb-3 text-sm text-muted">
+                {m.table_waitlist_size({ count: data.waitlist.size })}
+              </p>
+            {/if}
             <a
               href="{resolve('login')}?next={encodeURIComponent(`/t/${table.slug}`)}"
               class="btn h-11 w-full rounded-lg preset-filled-primary-500 font-semibold"
             >
-              {m.table_sign_in_to_join()}
+              {toWaitlist
+                ? m.table_sign_in_to_waitlist()
+                : roster
+                  ? m.table_roster_sign_in()
+                  : m.table_sign_in_to_join()}
             </a>
+            {#if toWaitlist}
+              <p class="mt-2 text-sm text-muted">
+                {table.joinMode === 'approval'
+                  ? m.table_waitlist_hint_approval()
+                  : m.table_waitlist_hint_auto()}
+              </p>
+            {:else if roster}
+              <p class="mt-2 text-sm text-muted">{m.table_roster_hint()}</p>
+            {/if}
           {:else if data.myStatus === 'confirmed'}
-            <p class="font-semibold">{m.table_you_are_in()}</p>
+            <p class="font-semibold">
+              {roster ? m.table_roster_you_are_in() : m.table_you_are_in()}
+            </p>
             <ActionForm
               action="?/leave"
               class="mt-3"
-              label={m.table_leave()}
+              label={roster ? m.table_roster_leave() : m.table_leave()}
               buttonClass="btn h-11 w-full rounded-lg btn-secondary font-semibold"
               success={m.toast_left()}
               onfail={(message) => (failed = message)}
@@ -535,18 +563,22 @@
             </p>
           {:else if data.canJoin && table.joinMode === 'approval'}
             <JoinRequestDialog
+              {roster}
               onfail={(message) => (failed = message)}
               triggerClass="btn h-11 w-full gap-2 rounded-lg preset-filled-primary-500 font-semibold"
             />
+            {#if roster}<p class="mt-2 text-sm text-muted">{m.table_roster_hint()}</p>{/if}
           {:else if data.canJoin}
             <ActionForm
               action="?/join"
               onfail={(message) => (failed = message)}
-              onsuccess={() => toast.success(m.toast_confirmed())}
-              label={m.table_join_now()}
+              onsuccess={() =>
+                toast.success(roster ? m.toast_roster_joined() : m.toast_confirmed())}
+              label={roster ? m.table_roster_join_now() : m.table_join_now()}
               icon="game-icons:bar-stool"
               buttonClass="btn h-11 w-full gap-2 rounded-lg preset-filled-primary-500 font-semibold"
             />
+            {#if roster}<p class="mt-2 text-sm text-muted">{m.table_roster_hint()}</p>{/if}
           {/if}
         </div>
       </div>

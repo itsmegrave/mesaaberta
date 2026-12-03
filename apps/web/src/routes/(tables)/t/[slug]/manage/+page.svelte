@@ -142,7 +142,7 @@
     }).format(date);
 
   const recurrence = $derived(scheduleLabel(table.kind, table.everyWeeks, table.plannedSessions));
-  const seats = $derived(seatsLeftLabel(table.seatsLeft));
+  const seats = $derived(seatsLeftLabel(table.seatsLeft, table.kind));
 
   const activityText = (item: (typeof data.activity)[number]) => {
     const player = atHandle(item.player ?? '');
@@ -362,7 +362,11 @@
             titleClass="text-xl font-semibold md:text-2xl"
           >
             <p>
-              <span class="sr-only">{m.table_seats_taken({ taken, total: table.capacity })}</span
+              <span class="sr-only"
+                >{(table.kind === 'open' ? m.table_roster_taken : m.table_seats_taken)({
+                  taken,
+                  total: table.capacity,
+                })}</span
               ><SeatDots {taken} capacity={table.capacity} reserved={table.reserved} />
             </p>
             {#if table.minPlayers}
@@ -502,7 +506,10 @@
         <div class="mt-5 flex items-baseline justify-between gap-3">
           <p class="font-semibold {table.seatsLeft === 0 ? 'text-muted' : 'text-lamp'}">{seats}</p>
           <p class="text-sm font-semibold text-muted">
-            {m.table_seats_taken({ taken, total: table.capacity })}
+            {(table.kind === 'open' ? m.table_roster_taken : m.table_seats_taken)({
+              taken,
+              total: table.capacity,
+            })}
           </p>
         </div>
 
