@@ -295,6 +295,13 @@
 [data-theme='overdrive'] [data-chair='free'] path[data-meeple] {
   stroke-dasharray: 48 32;
 }
+/* The table card's stage: every shape gets the same ink outline. */
+[data-theme='overdrive'] svg[data-stage] path {
+  stroke: var(--color-surface-950);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
 
 /* The wordmark in comic letters with an ink edge. */
 /* The wordmark (B): comic letters over a crooked brush stroke with two drips, pink in the night,
