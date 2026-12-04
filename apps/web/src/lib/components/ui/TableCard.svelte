@@ -9,7 +9,7 @@
   import { getLocale } from '#lib/paraglide/runtime.js';
   import GmRating from './GmRating.svelte';
   import MAAvatar from './MAAvatar.svelte';
-  import SeatRing from './SeatRing.svelte';
+  import TableStage from './TableStage.svelte';
   import ContentRatingSymbol from './ContentRatingSymbol.svelte';
   import { isBeginnerTable } from '@mesaaberta/core/tables/beginners';
   import { linkedCardClass } from './MediaCard.svelte';
@@ -71,8 +71,8 @@
   );
   const seats = $derived(seatsLeftLabel(table.seatsLeft, table.kind, { waitlist }));
 
-  // With seats reserved for invitations, how many are confirmed, reserved and still free: the seat
-  // ring's label and the line under the footer's count.
+  // With seats reserved for invitations, how many are confirmed, reserved and still free: the
+  // stage's label and the line under the footer's count.
   const seatSummary = $derived(
     table.reserved
       ? seatsInWords(
@@ -139,9 +139,9 @@
           </div>
         </div>
       {/if}
-      <!-- Seat ring chip -->
+      <!-- Stage chip -->
       <div class="absolute right-3 bottom-3 rounded-lg preset-filled-primary-500 p-1 shadow-sm">
-        <SeatRing
+        <TableStage
           capacity={table.capacity ?? 5}
           seatsLeft={table.seatsLeft}
           size={64}
@@ -171,10 +171,10 @@
         {/if}
       </div>
       {#if table.contentRating}
-        <!-- With a rating its symbol takes the top-right corner and the ring moves down. -->
+        <!-- With a rating its symbol takes the top-right corner and the stage moves down. -->
         <div class="flex flex-col items-end justify-between">
           <ContentRatingSymbol rating={table.contentRating} size={32} />
-          <SeatRing
+          <TableStage
             capacity={table.capacity ?? 5}
             seatsLeft={table.seatsLeft}
             size={56}
@@ -183,7 +183,7 @@
         </div>
       {:else}
         <div class="flex items-center">
-          <SeatRing
+          <TableStage
             capacity={table.capacity ?? 5}
             seatsLeft={table.seatsLeft}
             size={88}

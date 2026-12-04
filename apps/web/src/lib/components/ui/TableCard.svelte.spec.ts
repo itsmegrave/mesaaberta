@@ -120,7 +120,7 @@ describe('TableCard', () => {
     expect(svg?.getAttribute('width')).toBe('64');
   });
 
-  it('renders solid petrol tile without cover image and larger seat ring', async () => {
+  it('renders solid petrol tile without cover image and larger stage', async () => {
     render(TableCard, { table: { ...base, imageUrl: null } });
 
     expect(document.querySelector('img')).toBeNull();
