@@ -107,6 +107,7 @@ export const ICON_NAMES: ReadonlySet<string> = new Set([
   'game-icons:shaking-hands',
   'game-icons:round-table',
   'game-icons:sunrise',
+  'game-icons:drama-masks',
   'panel-left-open',
   'panel-left-close',
   'bold',

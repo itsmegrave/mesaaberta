@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-04",
+    "title": "Um palco para cada mesa",
+    "summary": "Os cartões das mesas ganharam um palco, e a Campanha aberta tem um ícone novo para entrar no elenco.",
+    "changes": [
+      {
+        "kind": "improved",
+        "title": "Palco nos cartões das mesas",
+        "description": "No lugar da mesa com cadeiras, os cartões mostram um palco com cortinas e a estrela de quem mestra. O cartão continua dizendo quantas vagas sobram."
+      },
+      {
+        "kind": "improved",
+        "title": "Ícone de entrar no elenco",
+        "description": "Numa Campanha aberta, os botões “Entrar no elenco” e “Pedir para entrar no elenco” agora mostram máscaras de teatro, no lugar do banquinho de reservar vaga."
+      }
+    ]
+  },
+  {
     "date": "2026-12-03",
     "title": "Lista de espera mais à vista",
     "summary": "Mesa cheia não some mais: ela continua aparecendo, com a lista de espera. E a Campanha aberta explica melhor como funciona o elenco.",
