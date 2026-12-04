@@ -114,13 +114,13 @@ describe('TableCard', () => {
     expect(img?.getAttribute('alt')).toBe('');
     expect(img?.getAttribute('src')).toBe('https://example.com/cover.jpg');
 
-    // Seat ring rendered
+    // Stage rendered
     const svg = document.querySelector('svg[aria-label="2 de 5 vagas ocupadas"]');
     expect(svg).not.toBeNull();
     expect(svg?.getAttribute('width')).toBe('64');
   });
 
-  it('renders solid petrol tile without cover image and larger seat ring', async () => {
+  it('renders solid petrol tile without cover image and larger stage', async () => {
     render(TableCard, { table: { ...base, imageUrl: null } });
 
     expect(document.querySelector('img')).toBeNull();

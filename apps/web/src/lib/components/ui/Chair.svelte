@@ -5,7 +5,7 @@
 
   // The person is the app's meeple (game-icons:meeple), the same icon as every person elsewhere.
 
-  /** The taken seats' colours, in order around the table (SeatDots, SeatRing, TableIllustration). */
+  /** The taken seats' colours, in order around the table (SeatDots, TableIllustration). */
   export const SEAT_COLOURS = [
     'fill-success-500 stroke-success-500',
     'fill-tertiary-400 stroke-tertiary-400',
@@ -18,7 +18,7 @@
 
   // One seat as the hero draws it, in the seat's own frame where +y points at the table: the
   // backrest is a half-circle arc on the far side, the person a meeple in front of it. The caller
-  // places it inside an <svg> (SeatDots, SeatRing, TableIllustration).
+  // places it inside an <svg> (SeatDots, TableIllustration).
   let {
     colour = '',
     free = false,
