@@ -4,7 +4,7 @@
 # default 300) and runs the daily crowdfunding import from 04:00 UTC. It needs DATABASE_URL and the
 # mail, Auth and Instagram settings the handlers use. Set EVENT_POLLER=true to sweep through the
 # poller contract.
-FROM oven/bun:1.4-slim
+FROM oven/bun:1.4.2-slim
 WORKDIR /app
 
 # The workspace manifests first, so the dependency layer is reused when only code changes.
