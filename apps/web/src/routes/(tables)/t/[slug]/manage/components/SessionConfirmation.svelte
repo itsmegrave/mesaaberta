@@ -168,14 +168,18 @@
     const value = nextAt;
     untrack(() => held.change('nextStartsAtLocal', value));
   });
-  const nextError = (code: string | undefined) =>
-    code === 'in_the_past'
+  // Errors come back as short codes ("invalid_type") or as a sentence: a code this card has no words
+  // for reads as the generic error, never as the raw code.
+  const say = (error: string | undefined) =>
+    error === 'in_the_past'
       ? m.manage_confirm_in_the_past()
-      : code === 'required'
+      : error === 'required'
         ? m.manage_confirm_next_required()
-        : code;
+        : error && /^[a-z_]+$/.test(error)
+          ? m.manage_confirm_error()
+          : error;
   const heldError = $derived(
-    nextError(held.errors.nextStartsAtLocal?.[0]) ?? held.errors._errors?.[0],
+    say(held.errors.nextStartsAtLocal?.[0]) ?? say(held.errors._errors?.[0]),
   );
   const notHeld = actionForm({
     initial,
@@ -202,7 +206,7 @@
     untrack(() => skipped.change('nextStartsAtLocal', value));
   });
   const skippedError = $derived(
-    nextError(skipped.errors.nextStartsAtLocal?.[0]) ?? skipped.errors._errors?.[0],
+    say(skipped.errors.nextStartsAtLocal?.[0]) ?? say(skipped.errors._errors?.[0]),
   );
 
   let postponeAt = $state('');
@@ -223,7 +227,7 @@
       ? m.manage_confirm_in_the_past()
       : postpone.errors.startsAtLocal?.[0]
         ? m.manage_postpone_required()
-        : postpone.errors._errors?.[0],
+        : say(postpone.errors._errors?.[0]),
   );
 
   // A row of a list of choices: a 24px control, a gap and the text, with a line under it.
@@ -296,7 +300,7 @@
     </div>
     {#if happened.errors._errors?.[0] ?? notHeld.errors._errors?.[0]}
       <p role="alert" class="mt-2 text-sm font-semibold text-error-700-300">
-        {happened.errors._errors?.[0] ?? notHeld.errors._errors?.[0]}
+        {say(happened.errors._errors?.[0] ?? notHeld.errors._errors?.[0])}
       </p>
     {/if}
   {:else if step === 'presenca'}
@@ -421,7 +425,7 @@
       {/if}
       {#if goesOn ? heldError : happened.errors._errors?.[0]}
         <p role="alert" class="mt-3 text-sm font-semibold text-error-700-300">
-          {goesOn ? heldError : happened.errors._errors?.[0]}
+          {goesOn ? heldError : say(happened.errors._errors?.[0])}
         </p>
       {/if}
       <div class="mt-5 flex flex-wrap gap-3">
@@ -500,7 +504,7 @@
       </fieldset>
       {#if skip ? skippedError : notHeld.errors._errors?.[0]}
         <p role="alert" class="mt-3 text-sm font-semibold text-error-700-300">
-          {skip ? skippedError : notHeld.errors._errors?.[0]}
+          {skip ? skippedError : say(notHeld.errors._errors?.[0])}
         </p>
       {/if}
       <div class="mt-5 flex flex-wrap gap-3">

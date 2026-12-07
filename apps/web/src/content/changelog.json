@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-07",
+    "title": "Presença marcada sem erro",
+    "summary": "Confirmar que a mesa continua voltou a funcionar quando a próxima sessão já está agendada.",
+    "changes": [
+      {
+        "kind": "fixed",
+        "title": "Confirmar presença com a próxima sessão agendada",
+        "description": "Em campanhas e aventuras com a próxima sessão já na agenda, “Confirmar, a mesa continua” mostrava um erro e não registrava a presença. Agora registra e mantém a data agendada. Se algo der errado, a mensagem explica em português."
+      }
+    ]
+  },
+  {
     "date": "2026-12-04",
     "title": "Um palco para cada mesa",
     "summary": "Os cartões das mesas ganharam um palco, e a Campanha aberta tem um ícone novo para entrar no elenco.",
