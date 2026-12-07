@@ -14,12 +14,14 @@ export const postponeSchema = z.object({
 
 /**
  * A session that happened with more to come: when the next one is, as wall-clock time in the
- * table's zone. Blank for a campaign takes its next weekly date; an adventure needs one.
+ * table's zone. Blank takes the session already scheduled, else a campaign's next weekly date; an
+ * adventure needs one. With a session already scheduled the form has no date field at all.
  */
 export const heldSchema = z.object({
   nextStartsAtLocal: z
     .string()
-    .refine((value) => value === '' || isLocalDateTime(value), 'invalid'),
+    .refine((value) => value === '' || isLocalDateTime(value), 'invalid')
+    .default(''),
   next,
 });
 
