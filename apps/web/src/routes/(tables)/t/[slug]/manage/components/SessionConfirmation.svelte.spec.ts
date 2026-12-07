@@ -1,7 +1,12 @@
 import { page } from 'vitest/browser';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { postAction } from '#lib/forms/action.js';
 import SessionConfirmation from './SessionConfirmation.svelte';
+
+vi.mock('#lib/forms/action.js', () => ({ postAction: vi.fn() }));
+vi.mock('$app/forms', () => ({ applyAction: vi.fn(async () => {}) }));
+vi.mock('$app/navigation', () => ({ refreshAll: vi.fn(async () => {}) }));
 
 const players = [
   { playerId: '00000000-0000-4000-8000-000000000001', username: 'ana', avatarUrl: null },
@@ -145,6 +150,33 @@ describe('SessionConfirmation', () => {
     await expect
       .element(page.getByRole('button', { name: 'Confirmar e concluir a mesa' }))
       .toBeVisible();
+  });
+
+  it('shows a sentence, never the raw code, when the answer is refused', async () => {
+    vi.mocked(postAction).mockResolvedValue({
+      type: 'failure',
+      status: 400,
+      location: '',
+      data: { form: { valid: false, data: {}, errors: { _errors: ['invalid_type'] } } },
+    });
+    render(SessionConfirmation, {
+      next: '/t/mesa/manage',
+      players,
+      multi: true,
+      nextSession: '2026-10-03T19:00',
+      step: 'presenca',
+    });
+
+    await page.getByRole('button', { name: 'Confirmar, a mesa continua' }).click();
+
+    await expect
+      .element(
+        page.getByText(
+          'Não foi possível registrar sua resposta. Atualize a página e tente de novo.',
+        ),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText('invalid_type')).not.toBeInTheDocument();
   });
 
   it('for an adventure, asks for the next date with nothing prefilled', async () => {
