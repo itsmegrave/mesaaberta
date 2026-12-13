@@ -255,6 +255,10 @@ jobs:
           for target in web:3000 api:8788 worker:9464; do
             docker compose exec -T web bun -e "const r = await fetch('http://$target/metrics'); const t = await r.text(); if (!r.ok || !t.includes('# TYPE mesaaberta_')) process.exit(1)"
           done
+          # ...but not to a request Cloudflare forwarded (a tunnel path rule can be dodged with /./metrics).
+          for target in web:3000 api:8788; do
+            docker compose exec -T web bun -e "const r = await fetch('http://$target/metrics', { headers: { 'cf-ray': 'ci' } }); if (r.status !== 404) process.exit(1)"
+          done
           # Auth and Storage answer on the Docker network with the buckets in place; the proxy forwards
           # only the e-mail links and the public images.
           docker compose exec -T web bun -e "const r = await fetch(process.env.SUPABASE_URL + '/auth/v1/health'); if (!r.ok) process.exit(1)"
