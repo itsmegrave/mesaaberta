@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createHttpMetrics, createJobMetrics } from './metrics';
+import { cameThroughCloudflare, createHttpMetrics, createJobMetrics } from './metrics';
 
 describe('createHttpMetrics', () => {
   it('counts requests by route template, method and status class', () => {
@@ -83,5 +83,13 @@ describe('createJobMetrics', () => {
     expect(text).toContain(
       'mesaaberta_event_handler_seconds_sum{service="worker",handler="calendar-invites-v1"} 2',
     );
+  });
+});
+
+describe('cameThroughCloudflare', () => {
+  it('is true when Cloudflare stamped the request, false for a scraper on the Docker network', () => {
+    expect(cameThroughCloudflare(new Headers({ 'cf-ray': '8f0-GRU' }))).toBe(true);
+    expect(cameThroughCloudflare(new Headers({ 'cf-connecting-ip': '203.0.113.9' }))).toBe(true);
+    expect(cameThroughCloudflare(new Headers({ 'user-agent': 'Prometheus/3.0' }))).toBe(false);
   });
 });
