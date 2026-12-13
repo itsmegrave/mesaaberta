@@ -178,3 +178,12 @@ export function createJobMetrics(service: string): JobMetrics {
     },
   };
 }
+
+/**
+ * Whether Cloudflare forwarded this request (the tunnel, or a zone pointed at the box). `/metrics`
+ * is for a scraper on the Docker network, so it answers 404 to these whatever the path looked like
+ * at the edge (`/./metrics` slips past a path rule in the tunnel).
+ */
+export function cameThroughCloudflare(headers: Headers): boolean {
+  return headers.has('cf-ray') || headers.has('cf-connecting-ip');
+}

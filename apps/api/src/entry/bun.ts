@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { setAppName } from '@mesaaberta/core/server/logger';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
-import { createHttpMetrics } from '@mesaaberta/core/server/metrics';
+import { cameThroughCloudflare, createHttpMetrics } from '@mesaaberta/core/server/metrics';
 import { pgBossBinding } from '@mesaaberta/events';
 import { PgBoss } from 'pg-boss';
 import { createApi } from '../app';
@@ -34,9 +34,12 @@ app.use('*', async (c, next) => {
     seconds: (performance.now() - started) / 1000,
   });
 });
-// Open like the probe: the api listens on the private network only, and the numbers name no one.
+// Open like the probe for a scraper on the private network (the numbers name no one), but not to a
+// request Cloudflare forwarded.
 app.get('/metrics', (c) =>
-  c.text(metrics.render(), 200, { 'content-type': 'text/plain; version=0.0.4; charset=utf-8' }),
+  cameThroughCloudflare(c.req.raw.headers)
+    ? c.notFound()
+    : c.text(metrics.render(), 200, { 'content-type': 'text/plain; version=0.0.4; charset=utf-8' }),
 );
 // The probe is open (a container health check has no secret); everything else needs the token,
 // including the deep probe the web /healthz asks (`?deep=1`, the database and the background
