@@ -63,3 +63,21 @@ export function pgBossWorkHandler(
     if (retry) throw new Error('retry requested by the consumer');
   };
 }
+
+// URL settings node-postgres would apply over the `ssl` option.
+const URL_SSL_PARAMS = ['sslmode', 'ssl', 'sslrootcert', 'sslcert', 'sslkey', 'uselibpqcompat'];
+
+/**
+ * pg-boss connects with node-postgres, which reads `sslmode=require` as verify-full and lets the
+ * URL's ssl settings override the `ssl` option. With the database's CA (PEM), the URL loses those
+ * settings and the server certificate is verified against that CA; without one, nothing changes.
+ */
+export function pgBossConnection<T extends string | undefined>(
+  connectionString: T,
+  ca?: string,
+): { connectionString: T | string; ssl?: { ca: string; rejectUnauthorized: true } } {
+  if (!ca || !connectionString) return { connectionString };
+  const url = new URL(connectionString);
+  for (const name of URL_SSL_PARAMS) url.searchParams.delete(name);
+  return { connectionString: url.toString(), ssl: { ca, rejectUnauthorized: true } };
+}

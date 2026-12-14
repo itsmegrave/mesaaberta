@@ -28,6 +28,7 @@ export {
   PGBOSS_QUEUE,
   PGBOSS_QUEUE_OPTIONS,
   pgBossBinding,
+  pgBossConnection,
   pgBossWorkHandler,
   type BossJob,
 } from './pg-boss';

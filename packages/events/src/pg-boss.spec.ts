@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createQueueConsumer, queueTransport } from './cloudflare-queues';
-import { PGBOSS_QUEUE, pgBossBinding, pgBossWorkHandler } from './pg-boss';
+import { PGBOSS_QUEUE, pgBossBinding, pgBossConnection, pgBossWorkHandler } from './pg-boss';
 import type { JobRef } from './transport';
 
 const ref: JobRef = { eventId: 'e1', type: 'invite.created', version: 1 };
@@ -43,5 +43,23 @@ describe('pgBossWorkHandler', () => {
     const handle = pgBossWorkHandler(createQueueConsumer({ executor }));
     await expect(handle([{ data: { nope: true }, retryCount: 0 }])).resolves.toBeUndefined();
     expect(executor).not.toHaveBeenCalled();
+  });
+});
+
+describe('pgBossConnection', () => {
+  const url =
+    'postgresql://u:p@pooler.example.com:5432/postgres?sslmode=require&application_name=w';
+
+  it('leaves the URL alone without a CA', () => {
+    expect(pgBossConnection(url)).toEqual({ connectionString: url });
+    expect(pgBossConnection(url, '')).toEqual({ connectionString: url });
+  });
+
+  it('verifies against the CA, dropping the URL ssl settings that would override it', () => {
+    const ca = '-----BEGIN CERTIFICATE-----\nx\n-----END CERTIFICATE-----';
+    expect(pgBossConnection(url, ca)).toEqual({
+      connectionString: 'postgresql://u:p@pooler.example.com:5432/postgres?application_name=w',
+      ssl: { ca, rejectUnauthorized: true },
+    });
   });
 });
