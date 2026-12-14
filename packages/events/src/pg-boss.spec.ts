@@ -62,4 +62,28 @@ describe('pgBossConnection', () => {
       ssl: { ca, rejectUnauthorized: true },
     });
   });
+
+  it('accepts a one-line PEM with escaped line breaks', () => {
+    const ca = '-----BEGIN CERTIFICATE-----\nx\n-----END CERTIFICATE-----';
+    const oneLine = ca.replaceAll('\n', '\\n');
+    expect(pgBossConnection(url, oneLine).ssl?.ca).toBe(ca);
+  });
+
+  it('keeps percent-encoded credentials intact', () => {
+    const encoded = 'postgresql://us%20er:p%40ss%2Fw%3Ard@h.example.com:5432/db?sslmode=require';
+    const { connectionString } = pgBossConnection(encoded, 'ca');
+    const url = new URL(connectionString);
+    expect([url.username, url.password, url.search]).toEqual(['us%20er', 'p%40ss%2Fw%3Ard', '']);
+  });
+
+  it('refuses a malformed URL without quoting it', () => {
+    expect(() => pgBossConnection('postgres://u:secret@', 'ca')).toThrow(
+      /^DATABASE_URL is not a valid URL\.$/,
+    );
+    try {
+      pgBossConnection('not a url secret', 'ca');
+    } catch (error) {
+      expect(String(error)).not.toContain('secret');
+    }
+  });
 });

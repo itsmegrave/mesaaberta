@@ -114,4 +114,8 @@ workers, never overlap (a run that is still going holds at most one more queued)
 retried; `SWEEP_INTERVAL_SECONDS` does not apply, the sweep runs every 5 minutes. An api that
 starts before the worker has installed the schema serves without the queue (the sweeper delivers
 what it would have sent) until it restarts. pg-boss keeps its connections open, so point
-`DATABASE_URL` at a session pooler or a direct connection, not a transaction pooler.
+`DATABASE_URL` at a session pooler or a direct connection, not a transaction pooler. pg-boss connects
+with node-postgres, which verifies the server certificate whenever the URL asks for TLS: when the
+database's certificate comes from the provider's own CA (Supabase does this), set
+`DATABASE_CA_CERT` to that CA's PEM (line breaks may be written as `\n`) on the worker and the
+api, or `boss.start()` fails and the worker exits.
