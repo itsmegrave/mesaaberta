@@ -1,4 +1,5 @@
 import type { QueueBatch, QueueBinding } from './cloudflare-queues';
+import { SUPABASE_ROOT_CA } from './supabase-ca';
 
 /**
  * The pg-boss adapter of the transport contract (ADR 0003), for a deployment without Cloudflare
@@ -61,5 +62,31 @@ export function pgBossWorkHandler(
       })),
     });
     if (retry) throw new Error('retry requested by the consumer');
+  };
+}
+
+/**
+ * pg-boss's connection settings. pg-boss talks to Postgres through node-postgres, which treats
+ * `sslmode=require` as `verify-full` and so refuses Supabase's certificate (signed by Supabase's own
+ * root, not a public CA). For a Supabase host the SSL settings leave the URL, where node-postgres
+ * would let them override `ssl`, and the server is verified against that root instead. Any other
+ * URL (the Docker Postgres, a self-hosted one) passes through as it is.
+ */
+export function pgBossConnection(connectionString: string): {
+  connectionString: string;
+  ssl?: { ca: string; rejectUnauthorized: true };
+} {
+  let url: URL;
+  try {
+    url = new URL(connectionString);
+  } catch {
+    return { connectionString };
+  }
+  if (!/(^|\.)supabase\.(co|com)$/.test(url.hostname)) return { connectionString };
+  for (const key of [...url.searchParams.keys()])
+    if (key.startsWith('ssl') || key === 'uselibpqcompat') url.searchParams.delete(key);
+  return {
+    connectionString: url.toString(),
+    ssl: { ca: SUPABASE_ROOT_CA, rejectUnauthorized: true },
   };
 }

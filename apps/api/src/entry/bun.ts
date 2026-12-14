@@ -3,7 +3,7 @@ import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { setAppName } from '@mesaaberta/core/server/logger';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
 import { cameThroughCloudflare, createHttpMetrics } from '@mesaaberta/core/server/metrics';
-import { pgBossBinding } from '@mesaaberta/events';
+import { pgBossBinding, pgBossConnection } from '@mesaaberta/events';
 import { PgBoss } from 'pg-boss';
 import { createApi } from '../app';
 import { internalToken } from '../internal-token';
@@ -57,7 +57,7 @@ app.route('/', createApi());
 let env: Record<string, unknown> = process.env;
 if (process.env.PGBOSS_ENABLED === 'true') {
   const boss = new PgBoss({
-    connectionString: process.env.DATABASE_URL,
+    ...(process.env.DATABASE_URL ? pgBossConnection(process.env.DATABASE_URL) : {}),
     schema: 'pgboss',
     max: 1,
     migrate: false,

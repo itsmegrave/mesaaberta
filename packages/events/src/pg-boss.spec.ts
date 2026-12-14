@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createQueueConsumer, queueTransport } from './cloudflare-queues';
-import { PGBOSS_QUEUE, pgBossBinding, pgBossWorkHandler } from './pg-boss';
+import { PGBOSS_QUEUE, pgBossBinding, pgBossConnection, pgBossWorkHandler } from './pg-boss';
+import { SUPABASE_ROOT_CA } from './supabase-ca';
 import type { JobRef } from './transport';
 
 const ref: JobRef = { eventId: 'e1', type: 'invite.created', version: 1 };
@@ -43,5 +44,30 @@ describe('pgBossWorkHandler', () => {
     const handle = pgBossWorkHandler(createQueueConsumer({ executor }));
     await expect(handle([{ data: { nope: true }, retryCount: 0 }])).resolves.toBeUndefined();
     expect(executor).not.toHaveBeenCalled();
+  });
+});
+
+describe('pgBossConnection', () => {
+  it('verifies a Supabase host against the Supabase root, without the URL SSL settings', () => {
+    for (const host of ['db.abc.supabase.co', 'aws-0-sa-east-1.pooler.supabase.com']) {
+      const { connectionString, ssl } = pgBossConnection(
+        `postgresql://u:p%40ss@${host}:5432/postgres?sslmode=require&uselibpqcompat=true&application_name=w`,
+      );
+      expect(connectionString).toBe(
+        `postgresql://u:p%40ss@${host}:5432/postgres?application_name=w`,
+      );
+      expect(ssl).toEqual({ ca: SUPABASE_ROOT_CA, rejectUnauthorized: true });
+    }
+    expect(SUPABASE_ROOT_CA).toContain('-----BEGIN CERTIFICATE-----');
+  });
+
+  it('leaves any other URL as it is', () => {
+    for (const url of [
+      'postgres://mesaaberta:mesaaberta@db:5432/mesaaberta',
+      'postgres://u:p@db.example.com/x?sslmode=require',
+      'postgres://u:p@evilsupabase.co/x?sslmode=require',
+      'not a url',
+    ])
+      expect(pgBossConnection(url)).toEqual({ connectionString: url });
   });
 });

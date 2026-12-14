@@ -11,7 +11,12 @@ import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
 import { setAppName } from '@mesaaberta/core/server/logger';
 import { createJobMetrics } from '@mesaaberta/core/server/metrics';
-import { PGBOSS_QUEUE, PGBOSS_QUEUE_OPTIONS, pgBossWorkHandler } from '@mesaaberta/events';
+import {
+  PGBOSS_QUEUE,
+  PGBOSS_QUEUE_OPTIONS,
+  pgBossConnection,
+  pgBossWorkHandler,
+} from '@mesaaberta/events';
 import { PgBoss } from 'pg-boss';
 import { createScheduler } from '../scheduler';
 
@@ -88,7 +93,7 @@ if (process.env.PGBOSS_ENABLED === 'true') {
     console.error('PGBOSS_ENABLED needs DATABASE_URL.');
     process.exit(1);
   }
-  const boss = new PgBoss({ connectionString, schema: 'pgboss', max: 3 });
+  const boss = new PgBoss({ ...pgBossConnection(connectionString), schema: 'pgboss', max: 3 });
   boss.on('error', (error) => console.error('pg-boss error', error));
   await boss.start();
   await boss.createQueue(PGBOSS_QUEUE, PGBOSS_QUEUE_OPTIONS);
