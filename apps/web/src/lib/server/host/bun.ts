@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/sveltekit';
+import type { Integration } from '@sentry/core';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
 import type { HostBindings } from './types';
 
@@ -23,7 +24,7 @@ export const host: HostBindings = {
     if (!sentryStarted && options.enabled) {
       sentryStarted = true;
       // Reports an unhandled rejection, then exits as Bun does without the SDK.
-      const integrations = (options.integrations ?? []) as unknown[];
+      const integrations = (options.integrations ?? []) as Integration[];
       Sentry.init({
         ...options,
         integrations: [...integrations, Sentry.onUnhandledRejectionIntegration({ mode: 'strict' })],
