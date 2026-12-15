@@ -104,16 +104,30 @@ afterAll(() => test.close());
 const slugs = (list: { slug: string }[] | null) => list?.map((item) => item.slug) ?? null;
 
 describe('readHome', () => {
-  it('sorts open tables into rows, each table in its first row only', async () => {
+  it('sorts open tables into rows, each table in its first row only, three in the systems row', async () => {
     const home = (await readHome(test.db, me, now, { follows: true }))!;
 
     expect(slugs(home.rows.followed)).toEqual(['f1', 'f3']);
     // Already asked for, the person's own and joined tables are left out; a full one (x6) stays
     // for its lista de espera, after the ones with a seat; one they already wait for (w10) does not.
-    expect(slugs(home.rows.systems)).toEqual(['s2', 'x6']);
-    expect(slugs(home.rows.fresh)).toEqual(['n4']);
+    // Only two in a favorite system, so the newest table (n4) moves up from Novas mesas to make
+    // three, after them.
+    expect(slugs(home.rows.systems)).toEqual(['s2', 'x6', 'n4']);
+    expect(slugs(home.rows.fresh)).toEqual([]);
     expect(home.rows.systems![0]).toMatchObject({ gmRating: expect.any(Object), tags: [] });
     expect(home.rows.systems![0]).not.toHaveProperty('gmId');
+  });
+
+  it('leaves an empty systems row empty instead of topping it up', async () => {
+    const lone = '00000000-0000-4000-8000-000000000c05';
+    const [, , third] = await test.db.select({ id: systems.id }).from(systems).limit(3);
+    await test.db.insert(profiles).values({ id: lone, username: 'sozinha' });
+    await test.db.insert(profileFavoriteSystems).values({ profileId: lone, systemId: third.id });
+
+    const home = (await readHome(test.db, lone, now, { follows: true }))!;
+
+    expect(slugs(home.rows.systems)).toEqual([]);
+    expect(slugs(home.rows.fresh)).toContain('n4');
   });
 
   it('lists what waits on the person, most urgent first, and their next sessions', async () => {

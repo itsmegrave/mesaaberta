@@ -15,6 +15,11 @@
         "description": "As fileiras de mesas não terminam mais num cartão quase vazio. O link “Ver todas” fica ao lado do título da fileira."
       },
       {
+        "kind": "improved",
+        "title": "Fileira “Dos seus sistemas” completa",
+        "description": "Quando há só uma ou duas mesas dos seus sistemas, a fileira se completa com as mesas abertas mais recentes, se houver, até chegar a 3."
+      },
+      {
         "kind": "fixed",
         "title": "Resumo do topo conta o Combinar",
         "description": "O topo do Início dizia “Nada esperando você” mesmo com cartas esperando no Combinar. Agora o Combinar entra na conta das coisas esperando você."
