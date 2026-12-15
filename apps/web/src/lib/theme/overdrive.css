@@ -150,6 +150,8 @@
 /* A folding section's heading holds its whole button: the box goes on the title alone, and the
    line under it ("8 mesas encontradas") stays in the running text's font. */
 [data-theme='overdrive'] h2 [data-section-summary] {
+  /* Clears the box's tilt and shadow, so the line does not touch it. */
+  margin-top: 0.5rem;
   font-family: var(--typo-base--font-family);
   letter-spacing: normal;
 }

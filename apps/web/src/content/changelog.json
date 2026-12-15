@@ -11,8 +11,13 @@
       },
       {
         "kind": "improved",
-        "title": "“Veja mais” do tamanho certo",
-        "description": "No fim das fileiras de mesas, o atalho “Veja mais” agora é estreito, em vez de um cartão inteiro quase vazio."
+        "title": "“Ver todas” ao lado do título",
+        "description": "As fileiras de mesas não terminam mais num cartão quase vazio. O link “Ver todas” fica ao lado do título da fileira."
+      },
+      {
+        "kind": "fixed",
+        "title": "Resumo do topo conta o Combinar",
+        "description": "O topo do Início dizia “Nada esperando você” mesmo com cartas esperando no Combinar. Agora o Combinar entra na conta das coisas esperando você."
       },
       {
         "kind": "fixed",

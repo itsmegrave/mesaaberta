@@ -245,6 +245,17 @@ describe('the signed-in Início', () => {
     expect(page.getByText('4 cartas esperando por você').elements()).toHaveLength(1);
   });
 
+  it('counts Combinar as one more thing waiting in the summary', async () => {
+    show({
+      waiting: { items: [], total: 0 },
+      sessions: { next: [], thisWeek: 0 },
+      combinar: { state: 'ready', fresh: [], freshTotal: 0, waiting: 4, answersLeft: 50 },
+    });
+    await expect
+      .element(page.getByText('Você não tem nenhuma sessão esta semana e 1 coisa esperando você.'))
+      .toBeVisible();
+  });
+
   const leftOf = (name: RegExp) =>
     page.getByRole('button', { name }).element().getBoundingClientRect().left;
   const pageLeft = () =>

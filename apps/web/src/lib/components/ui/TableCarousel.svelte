@@ -5,10 +5,9 @@
   import { m } from '#lib/paraglide/messages.js';
 
   /**
-   * A sideways row of table cards on Início ("Novas mesas", "Mesas abertas"): the cards, then a
-   * narrow "Veja mais" tile, as tall as the cards, that links to the full list. Narrow, so a short
-   * row does not end in a card-sized empty box. The row runs into the page
-   * gutter so the next card peeks in; the page column already clips sideways overflow, so the row
+   * A sideways row of table cards on Início ("Novas mesas", "Mesas abertas"), with a "Ver todas"
+   * link to the full list beside the title. The row runs into the page gutter so the next card
+   * peeks in; the page column already clips sideways overflow, so the row
    * needs no width of its own. On a wide screen two buttons move it a page at a time; on a phone it
    * is swiped. It never moves by itself. Every card fills its slot: the same width (`itemClass`) and,
    * since the row stretches its items, the height of the tallest card.
@@ -34,7 +33,7 @@
     card: Snippet<[T]>;
     /** The width of each card, as classes. */
     itemClass: string;
-    /** The "Veja mais" tile; without it the row is the whole list. */
+    /** The "Ver todas" link; without it the row is the whole list. */
     moreHref?: string;
     moreCaption?: string;
     /** A link beside the title ("Editar sistemas"). */
@@ -73,14 +72,23 @@
 </script>
 
 <section aria-labelledby={id} class="flex flex-col gap-4 md:gap-6">
-  <div class="flex items-end justify-between gap-4">
-    <div class="flex flex-col gap-2">
+  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+    <div class="flex flex-col gap-3">
       <h2 {id} class="text-xl leading-tight font-semibold tracking-tight text-balance md:text-2xl">
         {title}
       </h2>
       {#if lede}<p class="text-muted">{lede}</p>{/if}
     </div>
-    {#if action}<div class="ml-auto shrink-0">{@render action()}</div>{/if}
+    {#if action || moreHref}
+      <div class="ml-auto flex shrink-0 items-center gap-4">
+        {#if action}{@render action()}{/if}
+        {#if moreHref}
+          <a href={moreHref} class="text-sm font-semibold"
+            >{m.home_carousel_more()}<span class="sr-only">: {moreCaption}</span></a
+          >
+        {/if}
+      </div>
+    {/if}
     {#if overflows}
       <div class="hidden shrink-0 gap-2 md:flex">
         <MAButton
@@ -121,24 +129,5 @@
       <!-- *:w-full: a card sizes to its content in a flex row, so a short title would draw a narrow card. -->
       <li class="flex shrink-0 snap-start *:w-full {itemClass}">{@render card(item)}</li>
     {/each}
-    {#if moreHref}
-      <li class="flex w-40 shrink-0 snap-start md:w-48">
-        <a
-          href={moreHref}
-          class="flex w-full flex-col items-center justify-center gap-3 rounded-lg border border-surface-200-800 bg-surface-wash p-4 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
-        >
-          <span
-            aria-hidden="true"
-            class="flex size-12 items-center justify-center rounded-full preset-filled-primary-500"
-          >
-            <Icon name="arrow-right" size={20} />
-          </span>
-          <span class="text-xl leading-tight font-semibold tracking-tight"
-            >{m.home_carousel_more()}</span
-          >
-          <span class="text-sm font-semibold text-muted">{moreCaption}</span>
-        </a>
-      </li>
-    {/if}
   </ul>
 </section>

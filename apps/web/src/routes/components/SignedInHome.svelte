@@ -26,9 +26,15 @@
   let { data }: { data: Extract<PageData, { signedInHome: true }> } = $props();
 
   const next = $derived(data.sessions.next[0]);
+  // Combinar with cards waiting or new matches counts as one more thing waiting, like a table
+  // with requests counts as one whatever their number.
+  const combinarWaits = $derived(
+    data.combinar?.state === 'ready' && (data.combinar.waiting > 0 || data.combinar.freshTotal > 0),
+  );
+  const waitingTotal = $derived(data.waiting.total + (combinarWaits ? 1 : 0));
   const summary = $derived.by(() => {
-    if (data.waiting.total > 0)
-      return m.home_summary_week({ sessions: data.sessions.thisWeek, waiting: data.waiting.total });
+    if (waitingTotal > 0)
+      return m.home_summary_week({ sessions: data.sessions.thisWeek, waiting: waitingTotal });
     if (!next) return m.home_summary_idle();
     const when = formatSession(next.startsAt, shownTimezone(next.timezone), getLocale());
     return m.home_summary_idle_next({ when });
