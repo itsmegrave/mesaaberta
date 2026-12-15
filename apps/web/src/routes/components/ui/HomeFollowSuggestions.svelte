@@ -24,12 +24,12 @@
 
 <section
   aria-labelledby="home-suggest"
-  class="rounded-lg border border-surface-200-800 bg-panel p-4 md:p-6"
+  class="rounded-lg border border-surface-200-800 bg-panel p-4 md:p-5"
 >
   <h2 id="home-suggest" class="text-xl font-semibold tracking-tight md:text-2xl">
     {m.home_row_followed()}
   </h2>
-  <p class="mt-2 max-w-xl text-muted">{m.home_suggest_lede()}</p>
+  <p class="mt-3 max-w-xl text-muted">{m.home_suggest_lede()}</p>
   {#if people.length > 0}
     <h3 class="mt-5 font-semibold">{m.home_suggest_title()}</h3>
     <ul class="mt-3 flex flex-col divide-y divide-surface-200-800">

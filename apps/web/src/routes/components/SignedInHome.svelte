@@ -26,13 +26,24 @@
   let { data }: { data: Extract<PageData, { signedInHome: true }> } = $props();
 
   const next = $derived(data.sessions.next[0]);
+  // Combinar with cards waiting or new matches counts as one more thing waiting, like a table
+  // with requests counts as one whatever their number.
+  const combinarWaits = $derived(
+    data.combinar?.state === 'ready' && (data.combinar.waiting > 0 || data.combinar.freshTotal > 0),
+  );
+  const waitingTotal = $derived(data.waiting.total + (combinarWaits ? 1 : 0));
   const summary = $derived.by(() => {
-    if (data.waiting.total > 0)
-      return m.home_summary_week({ sessions: data.sessions.thisWeek, waiting: data.waiting.total });
+    if (waitingTotal > 0)
+      return m.home_summary_week({ sessions: data.sessions.thisWeek, waiting: waitingTotal });
     if (!next) return m.home_summary_idle();
     const when = formatSession(next.startsAt, shownTimezone(next.timezone), getLocale());
     return m.home_summary_idle_next({ when });
   });
+  // With nothing for the main column, Sua conta and the feed share the whole row instead of
+  // leaving two thirds of it empty.
+  const hasMain = $derived(
+    data.waiting.total > 0 || data.sessions.next.length > 0 || Boolean(data.combinar),
+  );
   const systemsHref = $derived(
     `${routes.tables}?${data.favoriteSystems.map((slug) => `system=${encodeURIComponent(slug)}`).join('&')}`,
   );
@@ -70,23 +81,29 @@
     </div>
   </header>
 
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
-    <div class="flex min-w-0 flex-col gap-4 md:col-span-2 md:gap-6">
-      {#if data.waiting.total > 0}
-        <HomeWaiting items={data.waiting.items} total={data.waiting.total} />
-      {/if}
-      {#if data.sessions.next.length > 0}
-        <HomeSessions
-          sessions={data.sessions.next}
-          now={data.now}
-          open={data.sessions.thisWeek > 0}
-        />
-      {/if}
-      {#if data.combinar}
-        <HomeMatches section={data.combinar} />
-      {/if}
-    </div>
-    <div class="flex min-w-0 flex-col gap-4 md:gap-6">
+  <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-3 md:gap-6">
+    {#if hasMain}
+      <div class="flex min-w-0 flex-col gap-4 md:col-span-2 md:gap-6">
+        {#if data.waiting.total > 0}
+          <HomeWaiting items={data.waiting.items} total={data.waiting.total} />
+        {/if}
+        {#if data.sessions.next.length > 0}
+          <HomeSessions
+            sessions={data.sessions.next}
+            now={data.now}
+            open={data.sessions.thisWeek > 0}
+          />
+        {/if}
+        {#if data.combinar}
+          <HomeMatches section={data.combinar} />
+        {/if}
+      </div>
+    {/if}
+    <div
+      class={hasMain
+        ? 'flex min-w-0 flex-col gap-4 md:gap-6'
+        : 'grid min-w-0 grid-cols-1 items-start gap-4 md:col-span-3 md:grid-cols-2 md:gap-6'}
+    >
       <HomeAccount
         account={data.account}
         following={data.following}

@@ -235,6 +235,47 @@ describe('the signed-in Início', () => {
       .toHaveAttribute('href', '/matches');
   });
 
+  it('says how many cards wait only once', async () => {
+    show({
+      combinar: { state: 'ready', fresh: [], freshTotal: 0, waiting: 4, answersLeft: 50 },
+    });
+    await expect
+      .element(page.getByText('Tem gente querendo jogar.', { exact: false }))
+      .toBeVisible();
+    expect(page.getByText('4 cartas esperando por você').elements()).toHaveLength(1);
+  });
+
+  it('counts Combinar as one more thing waiting in the summary', async () => {
+    show({
+      waiting: { items: [], total: 0 },
+      sessions: { next: [], thisWeek: 0 },
+      combinar: { state: 'ready', fresh: [], freshTotal: 0, waiting: 4, answersLeft: 50 },
+    });
+    await expect
+      .element(page.getByText('Você não tem nenhuma sessão esta semana e 1 coisa esperando você.'))
+      .toBeVisible();
+  });
+
+  const leftOf = (name: RegExp) =>
+    page.getByRole('button', { name }).element().getBoundingClientRect().left;
+  const pageLeft = () =>
+    page.getByRole('heading', { level: 1 }).element().getBoundingClientRect().left;
+
+  it('starts Sua conta on the left when the main column is empty', async () => {
+    await page.viewport(1280, 900);
+    show({ waiting: { items: [], total: 0 }, sessions: { next: [], thisWeek: 0 } });
+    await expect.element(page.getByRole('button', { name: /Sua conta/ })).toBeVisible();
+    expect(Math.abs(leftOf(/Sua conta/) - pageLeft())).toBeLessThan(30);
+    expect(leftOf(/De quem você segue/)).toBeGreaterThan(leftOf(/Sua conta/) + 100);
+  });
+
+  it('keeps Sua conta in the side column beside the main one', async () => {
+    await page.viewport(1280, 900);
+    show();
+    await expect.element(page.getByRole('button', { name: /Sua conta/ })).toBeVisible();
+    expect(leftOf(/Sua conta/)).toBeGreaterThan(pageLeft() + 300);
+  });
+
   it('folds Combinar when nothing is new', async () => {
     show({
       combinar: { state: 'ready', fresh: [], freshTotal: 0, waiting: 0, answersLeft: 50 },
