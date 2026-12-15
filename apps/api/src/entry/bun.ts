@@ -1,10 +1,13 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import * as Sentry from '@sentry/node';
+import { setRequestContextStore } from '@mesaaberta/contracts';
 import { Hono } from 'hono';
 import {
   sentryOptionsForApp,
   sentryReleaseFor,
 } from '@mesaaberta/core/observability/sentry-options';
-import { shareConnections } from '@mesaaberta/core/server/db/client';
+import { querySpans } from '@mesaaberta/core/observability/query-spans';
+import { observeQueries, shareConnections } from '@mesaaberta/core/server/db/client';
 import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { setAppName, setTelemetrySink } from '@mesaaberta/core/server/logger';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
@@ -13,6 +16,7 @@ import { pgBossBinding, pgBossConnection } from '@mesaaberta/events';
 import { PgBoss } from 'pg-boss';
 import { createApi } from '../app';
 import { internalToken } from '../internal-token';
+import { requestSpans } from '../request-spans';
 import { sentrySinkFor } from '../sentry-sink';
 
 // The api on Bun, for a self-hosted deployment (Docker). Same Hono app as the Worker. It listens on
@@ -37,6 +41,10 @@ Sentry.init({
   ],
 });
 setTelemetrySink(sentrySinkFor(Sentry));
+// As the Worker entry (index.ts) has them: the request id on every log line, each query as a `db`
+// span, and below, each request as a transaction.
+setRequestContextStore(new AsyncLocalStorage());
+observeQueries(querySpans(Sentry));
 
 const token = process.env.API_INTERNAL_TOKEN ?? '';
 if (!token) {
@@ -45,6 +53,7 @@ if (!token) {
 }
 
 const app = new Hono();
+app.use('*', requestSpans(Sentry));
 const metrics = createHttpMetrics('api');
 // Counts every request by its route template, the refused ones included.
 app.use('*', async (c, next) => {
