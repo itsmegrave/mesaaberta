@@ -5,7 +5,13 @@ import type { HostBindings } from './host/types';
 import { host as bunHost } from './host/bun';
 
 const { sentryInit } = vi.hoisted(() => ({ sentryInit: vi.fn() }));
-vi.mock('@sentry/sveltekit', () => ({ init: sentryInit }));
+vi.mock('@sentry/sveltekit', () => ({
+  init: sentryInit,
+  onUnhandledRejectionIntegration: (options: unknown) => ({
+    name: 'OnUnhandledRejection',
+    options,
+  }),
+}));
 
 const run = async (bindings: Partial<HostBindings>) => {
   const event = { locals: {} } as unknown as RequestEvent;
@@ -98,6 +104,9 @@ describe('the Bun host', () => {
     await bunHost.telemetry(options)({ event, resolve });
     await bunHost.telemetry(options)({ event, resolve });
     expect(sentryInit).toHaveBeenCalledOnce();
-    expect(sentryInit).toHaveBeenCalledWith(options);
+    expect(sentryInit).toHaveBeenCalledWith({
+      ...options,
+      integrations: [{ name: 'OnUnhandledRejection', options: { mode: 'strict' } }],
+    });
   });
 });

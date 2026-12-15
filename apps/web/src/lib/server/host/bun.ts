@@ -22,7 +22,12 @@ export const host: HostBindings = {
   telemetry: (options) => {
     if (!sentryStarted && options.enabled) {
       sentryStarted = true;
-      Sentry.init(options);
+      // Reports an unhandled rejection, then exits as Bun does without the SDK.
+      const integrations = (options.integrations ?? []) as unknown[];
+      Sentry.init({
+        ...options,
+        integrations: [...integrations, Sentry.onUnhandledRejectionIntegration({ mode: 'strict' })],
+      });
     }
     return ({ event, resolve }) => resolve(event);
   },
