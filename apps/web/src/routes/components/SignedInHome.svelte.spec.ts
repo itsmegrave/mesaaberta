@@ -235,6 +235,16 @@ describe('the signed-in Início', () => {
       .toHaveAttribute('href', '/matches');
   });
 
+  it('says how many cards wait only once', async () => {
+    show({
+      combinar: { state: 'ready', fresh: [], freshTotal: 0, waiting: 4, answersLeft: 50 },
+    });
+    await expect
+      .element(page.getByText('Tem gente querendo jogar.', { exact: false }))
+      .toBeVisible();
+    expect(page.getByText('4 cartas esperando por você').elements()).toHaveLength(1);
+  });
+
   it('folds Combinar when nothing is new', async () => {
     show({
       combinar: { state: 'ready', fresh: [], freshTotal: 0, waiting: 0, answersLeft: 50 },

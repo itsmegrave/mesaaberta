@@ -85,10 +85,8 @@
         <div
           class="flex flex-col gap-3 rounded-lg bg-surface-wash p-3 md:flex-row md:items-center md:justify-between md:p-4"
         >
-          <p>
-            <span class="block font-semibold">{waiting}</span>
-            <span class="block text-sm text-muted">{m.home_matches_waiting_text()}</span>
-          </p>
+          <!-- The count is already in the card's header; the box only says what to do. -->
+          <p>{m.home_matches_waiting_text()}</p>
           <a href={routes.matches} class="{buttonClass('primary', 'sm')} shrink-0 font-semibold"
             >{m.home_matches_waiting_action()}</a
           >

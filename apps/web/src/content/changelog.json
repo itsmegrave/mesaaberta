@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-15",
+    "title": "Início mais arrumado",
+    "summary": "O Início de quem entrou na conta ficou mais enxuto: menos repetição e menos espaço vazio.",
+    "changes": [
+      {
+        "kind": "improved",
+        "title": "Combinar sem repetir a contagem",
+        "description": "O quadro do Combinar dizia duas vezes quantas cartas esperam por você. Agora a contagem fica só no topo, e o quadro de dentro diz o que fazer."
+      },
+      {
+        "kind": "improved",
+        "title": "“Veja mais” do tamanho certo",
+        "description": "No fim das fileiras de mesas, o atalho “Veja mais” agora é estreito, em vez de um cartão inteiro quase vazio."
+      },
+      {
+        "kind": "fixed",
+        "title": "Sem buraco ao lado de Sua conta",
+        "description": "Quando não há nada esperando você nem próximas sessões, Sua conta ocupava só a coluna da direita e deixava a esquerda vazia. Agora ela começa do lado esquerdo."
+      }
+    ]
+  },
+  {
     "date": "2026-12-07",
     "title": "Presença marcada sem erro",
     "summary": "Confirmar que a mesa continua voltou a funcionar quando a próxima sessão já está agendada.",

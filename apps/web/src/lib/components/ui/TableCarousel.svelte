@@ -6,7 +6,8 @@
 
   /**
    * A sideways row of table cards on Início ("Novas mesas", "Mesas abertas"): the cards, then a
-   * "Veja mais" tile the size of a card that links to the full list. The row runs into the page
+   * narrow "Veja mais" tile, as tall as the cards, that links to the full list. Narrow, so a short
+   * row does not end in a card-sized empty box. The row runs into the page
    * gutter so the next card peeks in; the page column already clips sideways overflow, so the row
    * needs no width of its own. On a wide screen two buttons move it a page at a time; on a phone it
    * is swiped. It never moves by itself. Every card fills its slot: the same width (`itemClass`) and,
@@ -31,7 +32,7 @@
     items: T[];
     key: (item: T) => string;
     card: Snippet<[T]>;
-    /** The width of each card (and of the "Veja mais" tile), as classes. */
+    /** The width of each card, as classes. */
     itemClass: string;
     /** The "Veja mais" tile; without it the row is the whole list. */
     moreHref?: string;
@@ -121,18 +122,18 @@
       <li class="flex shrink-0 snap-start *:w-full {itemClass}">{@render card(item)}</li>
     {/each}
     {#if moreHref}
-      <li class="flex shrink-0 snap-start {itemClass}">
+      <li class="flex w-40 shrink-0 snap-start md:w-48">
         <a
           href={moreHref}
-          class="flex w-full flex-col items-center justify-center gap-3 rounded-lg border border-surface-200-800 bg-surface-wash p-6 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+          class="flex w-full flex-col items-center justify-center gap-3 rounded-lg border border-surface-200-800 bg-surface-wash p-4 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
         >
           <span
             aria-hidden="true"
-            class="flex size-14 items-center justify-center rounded-full preset-filled-primary-500"
+            class="flex size-12 items-center justify-center rounded-full preset-filled-primary-500"
           >
             <Icon name="arrow-right" size={20} />
           </span>
-          <span class="text-2xl leading-tight font-semibold tracking-tight"
+          <span class="text-xl leading-tight font-semibold tracking-tight"
             >{m.home_carousel_more()}</span
           >
           <span class="text-sm font-semibold text-muted">{moreCaption}</span>
