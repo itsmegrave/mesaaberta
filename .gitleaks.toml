@@ -1,0 +1,7 @@
+# Gitleaks config: the default rules plus one allowlist.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Supabase publishable keys are public by design (they ship to the browser)"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
