@@ -4,8 +4,6 @@ import {
   sentryOptionsForApp,
   sentryReleaseFor,
 } from '@mesaaberta/core/observability/sentry-options';
-import { querySpans } from '@mesaaberta/core/observability/query-spans';
-import { observeQueries } from '@mesaaberta/core/server/db/client';
 import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { setAppName, setTelemetrySink } from '@mesaaberta/core/server/logger';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
@@ -29,10 +27,13 @@ Sentry.init({
   dsn: process.env.SENTRY_DSN,
   environment: 'production',
   ...sentryReleaseFor('api', process.env),
-  integrations: [Sentry.featureFlagsIntegration()],
+  // Reports an unhandled rejection, then exits as Bun does without the SDK.
+  integrations: [
+    Sentry.featureFlagsIntegration(),
+    Sentry.onUnhandledRejectionIntegration({ mode: 'strict' }),
+  ],
 });
 setTelemetrySink(sentrySinkFor(Sentry));
-observeQueries(querySpans(Sentry));
 
 const token = process.env.API_INTERNAL_TOKEN ?? '';
 if (!token) {
@@ -97,6 +98,7 @@ if (process.env.PGBOSS_ENABLED === 'true') {
 const server = Bun.serve({
   port: Number(process.env.PORT ?? 8788),
   // Hono passes this as `c.env`, where the routes read DATABASE_URL and the mail and Auth settings.
-  fetch: (request) => app.fetch(request, env),
+  // Each request in its own scope, as `withSentry` gives it on Workers, so flags don't mix.
+  fetch: (request) => Sentry.withIsolationScope(() => app.fetch(request, env)),
 });
 console.log(`api listening on :${server.port}`);

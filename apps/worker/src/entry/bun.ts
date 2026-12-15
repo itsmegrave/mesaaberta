@@ -1,13 +1,10 @@
 import * as Sentry from '@sentry/node';
-import { createWorker, type WorkerEnv } from '../index';
-import { checkInMonitor } from '../sentry-monitor';
-import { sentrySinkFor } from '../sentry-sink';
+import type { WorkerEnv } from '../index';
+import { reportingWorker } from '../node-sentry';
 import {
   sentryOptionsForApp,
   sentryReleaseFor,
 } from '@mesaaberta/core/observability/sentry-options';
-import { querySpans } from '@mesaaberta/core/observability/query-spans';
-import { observeQueries } from '@mesaaberta/core/server/db/client';
 import { connectionStringFrom, createDb } from '@mesaaberta/core/server/db/client';
 import { outboxDepth } from '@mesaaberta/core/server/events/outbox-depth';
 import {
@@ -18,7 +15,7 @@ import {
 import { setHandlerObserver } from '@mesaaberta/core/server/events/handler-runs';
 import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
-import { setAppName, setTelemetrySink } from '@mesaaberta/core/server/logger';
+import { setAppName } from '@mesaaberta/core/server/logger';
 import { createJobMetrics } from '@mesaaberta/core/server/metrics';
 import {
   PGBOSS_QUEUE,
@@ -45,11 +42,13 @@ Sentry.init({
   dsn: env.SENTRY_DSN,
   environment: 'production',
   ...sentryReleaseFor('worker', process.env),
-  integrations: [Sentry.featureFlagsIntegration()],
+  // Reports an unhandled rejection, then exits as Bun does without the SDK.
+  integrations: [
+    Sentry.featureFlagsIntegration(),
+    Sentry.onUnhandledRejectionIntegration({ mode: 'strict' }),
+  ],
 });
-setTelemetrySink(sentrySinkFor(Sentry));
-observeQueries(querySpans(Sentry));
-const worker = createWorker(undefined, undefined, checkInMonitor(Sentry));
+const worker = reportingWorker(Sentry);
 const sweepEverySeconds = Math.max(30, Number(process.env.SWEEP_INTERVAL_SECONDS ?? 300));
 
 const metrics = createJobMetrics('worker');
@@ -147,6 +146,6 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const)
     signal,
     () =>
       void stop()
-        .then(() => Sentry.close(2000))
+        .finally(() => Sentry.close(2000))
         .finally(() => process.exit(0)),
   );
