@@ -245,6 +245,26 @@ describe('the signed-in Início', () => {
     expect(page.getByText('4 cartas esperando por você').elements()).toHaveLength(1);
   });
 
+  const leftOf = (name: RegExp) =>
+    page.getByRole('button', { name }).element().getBoundingClientRect().left;
+  const pageLeft = () =>
+    page.getByRole('heading', { level: 1 }).element().getBoundingClientRect().left;
+
+  it('starts Sua conta on the left when the main column is empty', async () => {
+    await page.viewport(1280, 900);
+    show({ waiting: { items: [], total: 0 }, sessions: { next: [], thisWeek: 0 } });
+    await expect.element(page.getByRole('button', { name: /Sua conta/ })).toBeVisible();
+    expect(Math.abs(leftOf(/Sua conta/) - pageLeft())).toBeLessThan(30);
+    expect(leftOf(/De quem você segue/)).toBeGreaterThan(leftOf(/Sua conta/) + 100);
+  });
+
+  it('keeps Sua conta in the side column beside the main one', async () => {
+    await page.viewport(1280, 900);
+    show();
+    await expect.element(page.getByRole('button', { name: /Sua conta/ })).toBeVisible();
+    expect(leftOf(/Sua conta/)).toBeGreaterThan(pageLeft() + 300);
+  });
+
   it('folds Combinar when nothing is new', async () => {
     show({
       combinar: { state: 'ready', fresh: [], freshTotal: 0, waiting: 0, answersLeft: 50 },
