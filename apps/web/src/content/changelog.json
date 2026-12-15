@@ -28,6 +28,11 @@
         "kind": "fixed",
         "title": "Sem buraco ao lado de Sua conta",
         "description": "Quando não há nada esperando você nem próximas sessões, Sua conta ocupava só a coluna da direita e deixava a esquerda vazia. Agora ela começa do lado esquerdo."
+      },
+      {
+        "kind": "fixed",
+        "title": "Palco só na Campanha aberta",
+        "description": "O palco aparecia no cartão de todas as mesas. Agora ele fica só nas de Campanha aberta, e as outras voltam a mostrar a mesa com as cadeiras."
       }
     ]
   },
