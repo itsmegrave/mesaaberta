@@ -4,6 +4,7 @@ import {
   sentryOptionsForApp,
   sentryReleaseFor,
 } from '@mesaaberta/core/observability/sentry-options';
+import { shareConnections } from '@mesaaberta/core/server/db/client';
 import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
 import { setAppName, setTelemetrySink } from '@mesaaberta/core/server/logger';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
@@ -20,6 +21,8 @@ import { sentrySinkFor } from '../sentry-sink';
 setAppName('api');
 logInstalled();
 enforceLocalOnly(process.env);
+// One database pool for the process: a connect and login per request made every page slow.
+shareConnections(true);
 // Error reporting as the Worker entry has it (index.ts): handled errors reach Sentry through the
 // logger. Without SENTRY_DSN the SDK stays off.
 Sentry.init({
