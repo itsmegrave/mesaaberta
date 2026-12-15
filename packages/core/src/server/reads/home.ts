@@ -24,6 +24,8 @@ import type { TableStatus } from '../../tables/status-values';
 
 /** Each table row of the signed-in Início shows up to this many tables; "Veja mais" goes to /t. */
 export const HOME_ROW_COUNT = 10;
+/** A systems row with fewer tables than this is topped up from Novas mesas, so it fills the width. */
+export const HOME_SYSTEMS_ROW_MIN = 3;
 /** Esperando você shows the most urgent of these; the phone cuts it further. */
 export const HOME_WAITING_COUNT = 5;
 export const HOME_SESSIONS_COUNT = 3;
@@ -272,10 +274,17 @@ export async function readHome(
     else if (table.publishedAt && table.publishedAt >= candidates.since) rows.fresh.push(table);
   }
   rows.fresh.sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0));
+  // A short systems row (but not an empty one, which shows its own invitation) takes the newest
+  // tables from Novas mesas, after its own, so it never ends in a gap.
+  const topUp =
+    rows.systems.length > 0
+      ? seatsFirst(rows.fresh).slice(0, Math.max(0, HOME_SYSTEMS_ROW_MIN - rows.systems.length))
+      : [];
+  rows.fresh = rows.fresh.filter((table) => !topUp.includes(table));
   // Full tables stay for their lista de espera, after the ones with a seat left.
   const shown = {
     followed: seatsFirst(rows.followed).slice(0, HOME_ROW_COUNT),
-    systems: seatsFirst(rows.systems).slice(0, HOME_ROW_COUNT),
+    systems: [...seatsFirst(rows.systems), ...topUp].slice(0, HOME_ROW_COUNT),
     fresh: seatsFirst(rows.fresh).slice(0, HOME_ROW_COUNT),
   };
 
