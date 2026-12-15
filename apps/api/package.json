@@ -13,6 +13,7 @@
     "@mesaaberta/privy": "workspace:*",
     "@sentry/cloudflare": "*",
     "@sentry/core": "*",
+    "@sentry/node": "*",
     "@sindresorhus/slugify": "*",
     "@supabase/supabase-js": "*",
     "aws4fetch": "*",

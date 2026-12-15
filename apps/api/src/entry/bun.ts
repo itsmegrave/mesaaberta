@@ -1,12 +1,20 @@
+import * as Sentry from '@sentry/node';
 import { Hono } from 'hono';
+import {
+  sentryOptionsForApp,
+  sentryReleaseFor,
+} from '@mesaaberta/core/observability/sentry-options';
+import { querySpans } from '@mesaaberta/core/observability/query-spans';
+import { observeQueries } from '@mesaaberta/core/server/db/client';
 import { logInstalled } from '@mesaaberta/core/server/extensions/observe';
-import { setAppName } from '@mesaaberta/core/server/logger';
+import { setAppName, setTelemetrySink } from '@mesaaberta/core/server/logger';
 import { enforceLocalOnly } from '@mesaaberta/core/server/local-only';
 import { cameThroughCloudflare, createHttpMetrics } from '@mesaaberta/core/server/metrics';
 import { pgBossBinding, pgBossConnection } from '@mesaaberta/events';
 import { PgBoss } from 'pg-boss';
 import { createApi } from '../app';
 import { internalToken } from '../internal-token';
+import { sentrySinkFor } from '../sentry-sink';
 
 // The api on Bun, for a self-hosted deployment (Docker). Same Hono app as the Worker. It listens on
 // a private network behind the web app, never on the internet, and refuses a request without the
@@ -14,6 +22,17 @@ import { internalToken } from '../internal-token';
 setAppName('api');
 logInstalled();
 enforceLocalOnly(process.env);
+// Error reporting as the Worker entry has it (index.ts): handled errors reach Sentry through the
+// logger. Without SENTRY_DSN the SDK stays off.
+Sentry.init({
+  ...sentryOptionsForApp('api'),
+  dsn: process.env.SENTRY_DSN,
+  environment: 'production',
+  ...sentryReleaseFor('api', process.env),
+  integrations: [Sentry.featureFlagsIntegration()],
+});
+setTelemetrySink(sentrySinkFor(Sentry));
+observeQueries(querySpans(Sentry));
 
 const token = process.env.API_INTERNAL_TOKEN ?? '';
 if (!token) {

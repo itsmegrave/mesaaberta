@@ -55,7 +55,9 @@ find nothing left to run. To stop: turn the flag off. Pending rows need no clean
 
 `src/entry.ts` wraps the handler with `@sentry/cloudflare` and installs the same telemetry sink as the
 web app. The privacy policy (`privateSentryOptions`) is shared through `@mesaaberta/core`. `SENTRY_DSN`
-is a Worker var; unset, Sentry stays off and logs still reach the console.
+is a Worker var; unset, Sentry stays off and logs still reach the console. On Bun (`src/entry/bun.ts`,
+prod-1) `@sentry/node` does the same with the same sink, and passes `checkInMonitor` so pg-boss runs check
+in too; `SENTRY_DSN` and `SENTRY_CRON_MONITORS` come from the process environment.
 
 ## Alerts and runbook
 
