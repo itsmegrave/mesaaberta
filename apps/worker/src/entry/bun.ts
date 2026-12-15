@@ -1,4 +1,10 @@
-import { createWorker, type WorkerEnv } from '../index';
+import * as Sentry from '@sentry/node';
+import type { WorkerEnv } from '../index';
+import { reportingWorker } from '../node-sentry';
+import {
+  sentryOptionsForApp,
+  sentryReleaseFor,
+} from '@mesaaberta/core/observability/sentry-options';
 import { connectionStringFrom, createDb } from '@mesaaberta/core/server/db/client';
 import { outboxDepth } from '@mesaaberta/core/server/events/outbox-depth';
 import {
@@ -29,7 +35,20 @@ setAppName('worker');
 logInstalled();
 enforceLocalOnly(process.env);
 const env = process.env as unknown as WorkerEnv;
-const worker = createWorker();
+// Error reporting as the Cloudflare entry has it (entry.ts): same privacy policy, the same sink,
+// and cron check-ins when SENTRY_CRON_MONITORS is on. Without SENTRY_DSN the SDK stays off.
+Sentry.init({
+  ...sentryOptionsForApp('worker'),
+  dsn: env.SENTRY_DSN,
+  environment: 'production',
+  ...sentryReleaseFor('worker', process.env),
+  // Reports an unhandled rejection, then exits as Bun does without the SDK.
+  integrations: [
+    Sentry.featureFlagsIntegration(),
+    Sentry.onUnhandledRejectionIntegration({ mode: 'strict' }),
+  ],
+});
+const worker = reportingWorker(Sentry);
 const sweepEverySeconds = Math.max(30, Number(process.env.SWEEP_INTERVAL_SECONDS ?? 300));
 
 const metrics = createJobMetrics('worker');
@@ -123,4 +142,10 @@ if (process.env.PGBOSS_ENABLED === 'true') {
 }
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
-  process.on(signal, () => void stop().finally(() => process.exit(0)));
+  process.on(
+    signal,
+    () =>
+      void stop()
+        .finally(() => Sentry.close(2000))
+        .finally(() => process.exit(0)),
+  );

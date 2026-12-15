@@ -4,6 +4,15 @@ import { createHandleRuntime } from './runtime';
 import type { HostBindings } from './host/types';
 import { host as bunHost } from './host/bun';
 
+const { sentryInit } = vi.hoisted(() => ({ sentryInit: vi.fn() }));
+vi.mock('@sentry/sveltekit', () => ({
+  init: sentryInit,
+  onUnhandledRejectionIntegration: (options: unknown) => ({
+    name: 'OnUnhandledRejection',
+    options,
+  }),
+}));
+
 const run = async (bindings: Partial<HostBindings>) => {
   const event = { locals: {} } as unknown as RequestEvent;
   await createHandleRuntime({
@@ -72,7 +81,7 @@ describe('the Bun host', () => {
     process.removeListener('unhandledRejection', unhandled);
   });
 
-  it('sets no error reporting up around the request', async () => {
+  it('passes the request through untouched', async () => {
     const event = { locals: {} } as unknown as RequestEvent;
     const resolve = vi.fn(async () => new Response('ok'));
 
@@ -80,5 +89,24 @@ describe('the Bun host', () => {
 
     expect(resolve).toHaveBeenCalledWith(event);
     expect(await response.text()).toBe('ok');
+  });
+
+  it('starts error reporting once, at the first request whose options enable it', async () => {
+    sentryInit.mockClear();
+    const event = { locals: {} } as unknown as RequestEvent;
+    const resolve = async () => new Response('ok');
+
+    // A health check from inside the network fails the origin guard: nothing starts.
+    await bunHost.telemetry({ dsn: 'https://k@o.example/1', enabled: false })({ event, resolve });
+    expect(sentryInit).not.toHaveBeenCalled();
+
+    const options = { dsn: 'https://k@o.example/1', enabled: true };
+    await bunHost.telemetry(options)({ event, resolve });
+    await bunHost.telemetry(options)({ event, resolve });
+    expect(sentryInit).toHaveBeenCalledOnce();
+    expect(sentryInit).toHaveBeenCalledWith({
+      ...options,
+      integrations: [{ name: 'OnUnhandledRejection', options: { mode: 'strict' } }],
+    });
   });
 });
