@@ -16,8 +16,8 @@
       },
       {
         "kind": "improved",
-        "title": "Pelo menos 3 mesas em “Dos seus sistemas”",
-        "description": "Quando há poucas mesas dos seus sistemas, a fileira se completa com as mesas mais novas, para ter sempre pelo menos 3."
+        "title": "Fileira “Dos seus sistemas” completa",
+        "description": "Quando há só uma ou duas mesas dos seus sistemas, a fileira se completa com as mesas abertas mais recentes, se houver, até chegar a 3."
       },
       {
         "kind": "fixed",

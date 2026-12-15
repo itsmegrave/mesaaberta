@@ -118,6 +118,18 @@ describe('readHome', () => {
     expect(home.rows.systems![0]).not.toHaveProperty('gmId');
   });
 
+  it('leaves an empty systems row empty instead of topping it up', async () => {
+    const lone = '00000000-0000-4000-8000-000000000c05';
+    const [, , third] = await test.db.select({ id: systems.id }).from(systems).limit(3);
+    await test.db.insert(profiles).values({ id: lone, username: 'sozinha' });
+    await test.db.insert(profileFavoriteSystems).values({ profileId: lone, systemId: third.id });
+
+    const home = (await readHome(test.db, lone, now, { follows: true }))!;
+
+    expect(slugs(home.rows.systems)).toEqual([]);
+    expect(slugs(home.rows.fresh)).toContain('n4');
+  });
+
   it('lists what waits on the person, most urgent first, and their next sessions', async () => {
     const home = (await readHome(test.db, me, now, { follows: true }))!;
 
