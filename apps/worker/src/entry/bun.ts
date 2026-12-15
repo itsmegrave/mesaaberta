@@ -143,8 +143,10 @@ if (process.env.PGBOSS_ENABLED === 'true') {
 }
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
-  process.on(signal, () =>
-    void stop()
-      .then(() => Sentry.close(2000))
-      .finally(() => process.exit(0)),
+  process.on(
+    signal,
+    () =>
+      void stop()
+        .then(() => Sentry.close(2000))
+        .finally(() => process.exit(0)),
   );
