@@ -16,6 +16,18 @@ const base = {
 };
 
 describe('TableCard', () => {
+  it('draws the table and chairs for kinds other than Campanha aberta', () => {
+    render(TableCard, { table: base });
+    expect(document.querySelector('svg[data-stage]')).toBeNull();
+    expect(document.querySelectorAll('[data-chair]').length).toBe(6);
+  });
+
+  it('draws the stage for a Campanha aberta', () => {
+    render(TableCard, { table: { ...base, kind: 'open' as const } });
+    expect(document.querySelector('svg[data-stage]')).not.toBeNull();
+    expect(document.querySelectorAll('[data-chair]').length).toBe(0);
+  });
+
   it('links the title to the table at its own slug', async () => {
     render(TableCard, { table: base });
 

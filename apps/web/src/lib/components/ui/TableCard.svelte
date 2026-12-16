@@ -10,6 +10,7 @@
   import GmRating from './GmRating.svelte';
   import MAAvatar from './MAAvatar.svelte';
   import TableStage from './TableStage.svelte';
+  import SeatRing from './SeatRing.svelte';
   import ContentRatingSymbol from './ContentRatingSymbol.svelte';
   import { isBeginnerTable } from '@mesaaberta/core/tables/beginners';
   import { linkedCardClass } from './MediaCard.svelte';
@@ -84,6 +85,8 @@
   );
 
   const kind = $derived(kindLabel(table.kind, table.plannedSessions));
+  // The stage belongs to Campanha aberta (players join the elenco); other kinds keep the table and chairs.
+  const Seats = $derived(table.kind === 'open' ? TableStage : SeatRing);
 
   const cardDate = $derived(
     table.startsAt ? formatCardDate(table.startsAt, shownTimezone(table.timezone), locale) : null,
@@ -141,7 +144,7 @@
       {/if}
       <!-- Stage chip -->
       <div class="absolute right-3 bottom-3 rounded-lg preset-filled-primary-500 p-1 shadow-sm">
-        <TableStage
+        <Seats
           capacity={table.capacity ?? 5}
           seatsLeft={table.seatsLeft}
           size={64}
@@ -174,7 +177,7 @@
         <!-- With a rating its symbol takes the top-right corner and the stage moves down. -->
         <div class="flex flex-col items-end justify-between">
           <ContentRatingSymbol rating={table.contentRating} size={32} />
-          <TableStage
+          <Seats
             capacity={table.capacity ?? 5}
             seatsLeft={table.seatsLeft}
             size={56}
@@ -183,7 +186,7 @@
         </div>
       {:else}
         <div class="flex items-center">
-          <TableStage
+          <Seats
             capacity={table.capacity ?? 5}
             seatsLeft={table.seatsLeft}
             size={88}
