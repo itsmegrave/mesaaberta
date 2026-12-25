@@ -199,9 +199,9 @@
           <MAButton type="submit" variant="primary" {controller}>
             {data.hasCard && data.enabled ? m.match_card_save() : m.match_card_start()}
           </MAButton>
-          <a href={routes.matches} class="{buttonClass('secondary', 'md')} font-semibold"
-            >{m.form_cancel()}</a
-          >
+          <a href={routes.matches} class="{buttonClass('secondary', 'md')} font-semibold">
+            {m.form_cancel()}
+          </a>
         </div>
       </MAForm>
 

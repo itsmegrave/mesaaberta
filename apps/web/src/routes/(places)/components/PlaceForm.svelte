@@ -263,8 +263,9 @@
         <a
           href={controller.message.href}
           class="font-semibold text-link underline underline-offset-4"
-          >{m.place_err_duplicate_see()}</a
         >
+          {m.place_err_duplicate_see()}
+        </a>
       {/if}
     </div>
   {/if}
@@ -286,9 +287,9 @@
         <p>{m.place_form_public_text()}</p>
         <p class="text-sm">
           {m.place_form_home_text()}
-          <a href="/tables/new" class="font-semibold text-link underline underline-offset-4"
-            >{m.place_form_home_cta()}</a
-          >
+          <a href="/tables/new" class="font-semibold text-link underline underline-offset-4">
+            {m.place_form_home_cta()}
+          </a>
         </p>
       </div>
     </div>
@@ -540,8 +541,9 @@
       size="custom"
       {controller}
       class="btn h-12 gap-2 rounded-lg preset-filled-primary-500 px-7 font-semibold"
-      >{editing ? m.place_form_submit_edit() : m.place_form_submit()}</MAButton
     >
+      {editing ? m.place_form_submit_edit() : m.place_form_submit()}
+    </MAButton>
   {/snippet}
   {#snippet preview()}
     <PlaceCard place={card} />

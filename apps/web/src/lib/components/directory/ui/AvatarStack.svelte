@@ -29,9 +29,9 @@
         </span>
       {/each}
       {#if more > 0}
-        <span class="ml-2 text-xs font-semibold text-muted"
-          >{m.directory_people_more({ count: more })}</span
-        >
+        <span class="ml-2 text-xs font-semibold text-muted">
+          {m.directory_people_more({ count: more })}
+        </span>
       {/if}
     </span>
     <span class="text-xs font-semibold text-muted">{label}</span>

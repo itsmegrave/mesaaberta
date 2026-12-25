@@ -94,7 +94,7 @@
   {#if formError}<p role="alert" class="text-sm font-semibold text-error-700-300">
       {formError}
     </p>{/if}
-  <MAButton type="submit" variant="primary" size="sm" {controller}
-    >{m.admin_logos_upload_submit()}</MAButton
-  >
+  <MAButton type="submit" variant="primary" size="sm" {controller}>
+    {m.admin_logos_upload_submit()}
+  </MAButton>
 </MAForm>

@@ -367,9 +367,9 @@
             {#if tool.icon}
               <Icon name={tool.icon} size={18} />
             {:else if tool.glyph}
-              <span aria-hidden="true" class="text-sm font-bold {tool.glyph.class ?? ''}"
-                >{tool.glyph.text}</span
-              >
+              <span aria-hidden="true" class="text-sm font-bold {tool.glyph.class ?? ''}">
+                {tool.glyph.text}
+              </span>
             {/if}
           </MAButton>
         {/each}
@@ -405,22 +405,28 @@
         size="custom"
         type="button"
         class="btn preset-filled-primary-500 btn-sm"
-        onclick={applyLink}>{m.rich_text_link_apply()}</MAButton
+        onclick={applyLink}
       >
+        {m.rich_text_link_apply()}
+      </MAButton>
       {#if editor?.isActive('link')}
         <MAButton
           size="custom"
           type="button"
           class="btn btn-sm hover:preset-tonal"
-          onclick={removeLink}>{m.rich_text_link_remove()}</MAButton
+          onclick={removeLink}
         >
+          {m.rich_text_link_remove()}
+        </MAButton>
       {/if}
       <MAButton
         size="custom"
         type="button"
         class="btn btn-sm hover:preset-tonal"
-        onclick={closeLink}>{m.rich_text_link_cancel()}</MAButton
+        onclick={closeLink}
       >
+        {m.rich_text_link_cancel()}
+      </MAButton>
       {#if linkInvalid}
         <p
           id="{id}-link-error"

@@ -29,8 +29,9 @@
   <a
     href={resolve('/u/[username]', { username: post.author })}
     class="relative z-10 inline-flex min-h-11 items-center hover:underline md:min-h-0"
-    >@{post.author}</a
   >
+    @{post.author}
+  </a>
   <span aria-hidden="true">·</span>
   <span>{m.blog_minutes({ minutes: post.minutes })}</span>
 </p>

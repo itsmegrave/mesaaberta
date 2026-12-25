@@ -59,8 +59,10 @@
       <span
         class="absolute top-3 left-3 chip h-6 {tones[
           pillTone
-        ]} px-3 text-xs font-semibold shadow-sm">{pill}</span
+        ]} px-3 text-xs font-semibold shadow-sm"
       >
+        {pill}
+      </span>
     {/if}
   </div>
 

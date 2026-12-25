@@ -27,6 +27,7 @@
     variant={shown ? 'secondary' : 'primary'}
     size="sm"
     buttonClass="shrink-0 font-semibold"
-    >{shown ? m.partner_show_as_gm_off() : m.partner_show_as_gm_on()}</PostButton
   >
+    {shown ? m.partner_show_as_gm_off() : m.partner_show_as_gm_on()}
+  </PostButton>
 </div>

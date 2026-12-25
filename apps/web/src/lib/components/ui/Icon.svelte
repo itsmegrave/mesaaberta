@@ -55,6 +55,8 @@
     data-icon={name}
     data-sticker={tint}
     aria-hidden="true"
-    class="shrink-0 {className}"><use {href} /></svg
+    class="shrink-0 {className}"
   >
+    <use {href} />
+  </svg>
 {/if}

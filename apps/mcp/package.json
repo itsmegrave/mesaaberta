@@ -5,16 +5,16 @@
   "type": "module",
   "main": "src/index.ts",
   "dependencies": {
-    "@cfworker/json-schema": "^4.1.1",
+    "@cfworker/json-schema": "^4.1.9",
     "@growthbook/growthbook": "*",
     "@mesaaberta/contracts": "workspace:*",
     "@mesaaberta/core": "workspace:*",
     "@mesaaberta/privy": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@sentry/cloudflare": "*",
     "@sentry/core": "*",
     "hono": "^5.0.4",
-    "jose": "^6.2.14",
+    "jose": "^6.3.1",
     "zod": "*"
   }
 }

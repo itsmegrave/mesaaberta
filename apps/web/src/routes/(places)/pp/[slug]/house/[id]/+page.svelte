@@ -37,12 +37,12 @@
   const schema = z.object({});
 </script>
 
-<svelte:head
-  ><title>{place.name} · {m.place_host_invitation_title()} · Mesa Aberta</title><meta
+<svelte:head>
+  <title>{place.name} · {m.place_host_invitation_title()} · Mesa Aberta</title><meta
     name="robots"
     content="noindex"
-  /></svelte:head
->
+  />
+</svelte:head>
 <section class="mx-auto max-w-2xl py-8 md:py-8">
   <Breadcrumbs
     items={[
@@ -85,8 +85,9 @@
           errorMessage={m.partner_invitation_error}
           onFailure={() => toast.error(m.partner_invitation_error())}
           buttonClass="{buttonClass('primary', 'md')} w-full font-semibold sm:w-auto"
-          >{m.partner_invitation_accept()}</PostButton
         >
+          {m.partner_invitation_accept()}
+        </PostButton>
         <PostButton
           action="?/decline"
           {schema}
@@ -94,17 +95,18 @@
           success={m.partner_invitation_declined()}
           onFailure={() => toast.error(m.partner_invitation_error())}
           buttonClass="{buttonClass('secondary', 'md')} w-full font-semibold sm:w-auto"
-          >{m.partner_invitation_decline()}</PostButton
         >
+          {m.partner_invitation_decline()}
+        </PostButton>
       </div>
     {:else}
       <div class="mt-4 flex flex-col items-start gap-3">
         <StatusBadge status="invitation:{status}" />
         {#if status === 'accepted' && !place.removed}
           <p>{m.place_host_invitation_accepted({ place: place.name })}</p>
-          <a href="/pp/{place.slug}" class="{buttonClass('secondary', 'md')} font-semibold"
-            >{m.place_host_invitation_open()}</a
-          >
+          <a href="/pp/{place.slug}" class="{buttonClass('secondary', 'md')} font-semibold">
+            {m.place_host_invitation_open()}
+          </a>
         {:else}
           <a href="/places" class="anchor">{m.place_host_invitation_back()}</a>
         {/if}

@@ -41,6 +41,7 @@ test('offers a refresh instead of interrupting a navigation once a new build is 
   expect(await isMarked(page)).toBe(true);
 
   await page.getByRole('button', { name: 'Atualizar' }).click();
+  await page.waitForLoadState('load');
   await expect(homeLink(page)).toBeVisible();
   expect(await isMarked(page)).toBe(false);
 });

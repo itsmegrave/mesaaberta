@@ -35,17 +35,15 @@
   <div class="flex flex-wrap gap-2">
     {#each options as option (option.value)}<label
         class="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-surface-200-800 bg-panel px-3 text-sm has-checked:border-primary-500 has-checked:preset-filled-primary-500 has-checked:font-semibold has-focus-visible:outline-4 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-500"
-        ><input
+      >
+        <input
           type="checkbox"
           {name}
           value={option.value}
           bind:group
           class="sr-only"
-        />{#if group.includes(option.value)}<Icon
-            name="check"
-            size={16}
-          />{/if}{option.label}</label
-      >{/each}
+        />{#if group.includes(option.value)}<Icon name="check" size={16} />{/if}{option.label}
+      </label>{/each}
   </div>
   <FieldError id={name} class="" message={error} />
 </fieldset>

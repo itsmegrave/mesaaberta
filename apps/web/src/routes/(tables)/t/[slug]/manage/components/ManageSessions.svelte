@@ -116,13 +116,13 @@
         <SessionItem {session} timezone={zone} last={index === split.upcoming.length - 1}>
           {#snippet details()}
             {#if session.seats}
-              <span class="text-sm text-muted"
-                >{m.sessions_seats_label({
+              <span class="text-sm text-muted">
+                {m.sessions_seats_label({
                   going: session.seats.going,
                   size: session.seats.size,
                 })}{#if session.seats.waiting > 0}
-                  · {m.sessions_signup_waiting({ count: session.seats.waiting })}{/if}</span
-              >
+                  · {m.sessions_signup_waiting({ count: session.seats.waiting })}{/if}
+              </span>
             {/if}
           {/snippet}
           {#snippet actions()}

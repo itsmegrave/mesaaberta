@@ -164,16 +164,20 @@
               size="custom"
               type="button"
               class="btn h-11 rounded-lg px-3 font-semibold hover:preset-tonal"
-              onclick={() => (removed = false)}>{m.form_image_undo_remove()}</MAButton
+              onclick={() => (removed = false)}
             >
+              {m.form_image_undo_remove()}
+            </MAButton>
             <input type="hidden" name="removeImage" value="true" />
           {:else}
             <MAButton
               size="custom"
               type="button"
               class="btn h-11 rounded-lg px-3 font-semibold text-error-alert hover:preset-tonal"
-              onclick={() => (removed = true)}>{m.form_image_remove_current()}</MAButton
+              onclick={() => (removed = true)}
             >
+              {m.form_image_remove_current()}
+            </MAButton>
           {/if}
         {/if}
       </div>
@@ -187,12 +191,12 @@
                 {file}
                 class="flex items-center gap-3 rounded-lg border border-surface-200-800 px-3 py-2 text-sm"
               >
-                <FileUpload.ItemName class="min-w-0 grow truncate font-semibold"
-                  >{file.name}</FileUpload.ItemName
-                >
-                <FileUpload.ItemSizeText class="shrink-0 text-muted"
-                  >{upload().getFileSize(file)}</FileUpload.ItemSizeText
-                >
+                <FileUpload.ItemName class="min-w-0 grow truncate font-semibold">
+                  {file.name}
+                </FileUpload.ItemName>
+                <FileUpload.ItemSizeText class="shrink-0 text-muted">
+                  {upload().getFileSize(file)}
+                </FileUpload.ItemSizeText>
                 <FileUpload.ItemDeleteTrigger
                   class="btn size-11 shrink-0 rounded-lg hover:preset-tonal"
                   aria-label={m.form_image_remove({ name: file.name })}

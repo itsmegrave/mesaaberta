@@ -75,8 +75,10 @@
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
-    class="mt-1 shrink-0"><path d={path} /></svg
+    class="mt-1 shrink-0"
   >
+    <path d={path} />
+  </svg>
 {/snippet}
 
 <SettingsSection title={m.profile_section_data()} lede={m.profile_section_data_lede()} />
@@ -113,8 +115,10 @@
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      class="shrink-0"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg
+      class="shrink-0"
     >
+      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </svg>
     {m.account_export()}
   </a>
 </section>

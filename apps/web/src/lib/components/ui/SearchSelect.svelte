@@ -169,8 +169,10 @@
             onclick={() => select.remove(slug)}
           >
             {select.nameOf(slug)}{#if select.isPending(slug) && pendingLabel}<span
-                class="text-xs font-normal opacity-80">· {pendingLabel}</span
-              >{/if}
+                class="text-xs font-normal opacity-80"
+              >
+                · {pendingLabel}
+              </span>{/if}
             <svg
               width="14"
               height="14"
@@ -179,8 +181,10 @@
               stroke="currentColor"
               stroke-width="2"
               stroke-linecap="round"
-              aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg
+              aria-hidden="true"
             >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </MAButton>
         </li>
       {/each}
@@ -202,11 +206,10 @@
           {item}
           class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md p-2 text-sm data-highlighted:preset-tonal"
         >
-          <Combobox.ItemText
-            >{item.name}{#if item.pending && pendingLabel}
-              <span class="text-xs font-normal text-muted">{pendingLabel}</span
-              >{/if}</Combobox.ItemText
-          >
+          <Combobox.ItemText>
+            {item.name}{#if item.pending && pendingLabel}
+              <span class="text-xs font-normal text-muted">{pendingLabel}</span>{/if}
+          </Combobox.ItemText>
           <Combobox.ItemIndicator class="shrink-0 text-primary-500">
             <svg
               width="16"
@@ -217,8 +220,10 @@
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
-              aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg
+              aria-hidden="true"
             >
+              <path d="M5 12l5 5L20 7" />
+            </svg>
           </Combobox.ItemIndicator>
         </Combobox.Item>
       {:else}
@@ -279,6 +284,14 @@
     {required}
     {invalid}
     {disabled}
+    translations={{
+      // Read out by screen readers. The library's own texts are in English, and it counts only the
+      // options drawn.
+      noResults: m.search_select_none(),
+      resultsCount: (count) => m.search_select_results({ count: count + select.hidden }),
+      highlightedItem: ({ label, selected }) =>
+        selected ? m.search_select_chosen({ name: label }) : label,
+    }}
     ids={{ input: id }}
     openOnClick
     closeOnSelect={!multiple}
@@ -309,8 +322,10 @@
           stroke-width="1.8"
           stroke-linecap="round"
           stroke-linejoin="round"
-          aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
+          aria-hidden="true"
         >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
       </Combobox.Trigger>
     </Combobox.Control>
     {#if open}
@@ -325,9 +340,9 @@
     <span class="block {labelClass}">{label}</span>
     <div class={control} aria-hidden="true">
       {#if icon}<Icon name={icon} size={18} class="ml-3 text-muted" />{/if}
-      <span class="min-w-0 flex-1 truncate px-3 text-sm {select.shown ? '' : 'text-muted'}"
-        >{select.shown || placeholder}</span
-      >
+      <span class="min-w-0 flex-1 truncate px-3 text-sm {select.shown ? '' : 'text-muted'}">
+        {select.shown || placeholder}
+      </span>
     </div>
   </div>
 {/if}

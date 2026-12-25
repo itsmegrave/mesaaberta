@@ -32,12 +32,12 @@
   const authorizationId = $derived(data.form?.data.authorizationId ?? '');
 </script>
 
-<svelte:head
-  ><title>{m.oauth_consent_page_title()} · Mesa Aberta</title><meta
+<svelte:head>
+  <title>{m.oauth_consent_page_title()} · Mesa Aberta</title><meta
     name="robots"
     content="noindex"
-  /></svelte:head
->
+  />
+</svelte:head>
 
 {#if request && !expired && !result?.form?.message}
   <AuthShell
@@ -59,15 +59,15 @@
       <div class="flex flex-col gap-3 sm:flex-row">
         <MAForm action="?/approve" onsubmit={approve.submit}>
           <input type="hidden" name="authorizationId" value={authorizationId} />
-          <MAButton type="submit" variant="primary" controller={approve} class="font-semibold"
-            >{m.oauth_consent_approve()}</MAButton
-          >
+          <MAButton type="submit" variant="primary" controller={approve} class="font-semibold">
+            {m.oauth_consent_approve()}
+          </MAButton>
         </MAForm>
         <MAForm action="?/deny" onsubmit={deny.submit}>
           <input type="hidden" name="authorizationId" value={authorizationId} />
-          <MAButton type="submit" variant="secondary" controller={deny} class="font-semibold"
-            >{m.oauth_consent_deny()}</MAButton
-          >
+          <MAButton type="submit" variant="secondary" controller={deny} class="font-semibold">
+            {m.oauth_consent_deny()}
+          </MAButton>
         </MAForm>
       </div>
     </div>

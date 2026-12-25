@@ -299,9 +299,9 @@
             />
             <span class="grid gap-1">
               {AUDIENCE_LABELS[audience]}
-              {#if size(audience)}<span class="text-sm font-normal text-muted"
-                  >{size(audience)}</span
-                >{/if}
+              {#if size(audience)}<span class="text-sm font-normal text-muted">
+                  {size(audience)}
+                </span>{/if}
             </span>
           </label>
         {/each}
@@ -367,15 +367,17 @@
               name="confirmed"
               value="true"
               class="btn h-11 rounded-lg preset-filled-primary-500 px-4 font-semibold"
-              >{m.admin_announce_confirm_send()}</MAButton
             >
+              {m.admin_announce_confirm_send()}
+            </MAButton>
             <MAButton
               size="custom"
               type="button"
               onclick={() => (confirming = false)}
               class="btn h-11 rounded-lg border-2 border-surface-200-800 px-4 font-semibold"
-              >{m.admin_announce_confirm_back()}</MAButton
             >
+              {m.admin_announce_confirm_back()}
+            </MAButton>
           </div>
         </div>
       {:else}
@@ -387,8 +389,9 @@
             delayed={controller.delayed}
             timeout={controller.timeout}
             class="btn h-11 rounded-lg preset-filled-primary-500 px-6 font-semibold"
-            >{m.admin_announce_review()}</MAButton
           >
+            {m.admin_announce_review()}
+          </MAButton>
         </p>
       {/if}
     </MAForm>

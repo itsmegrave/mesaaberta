@@ -112,11 +112,9 @@
           ? 'preset-filled-primary-500'
           : 'hover:bg-surface-200-800'}"
         onclick={() => apply({ modality: option.value })}
-        >{#if option.value}<Icon
-            name={modalityIcon(option.value)}
-            size={18}
-          />{/if}{option.label()}</MAButton
       >
+        {#if option.value}<Icon name={modalityIcon(option.value)} size={18} />{/if}{option.label()}
+      </MAButton>
     {/each}
   </div>
 {/snippet}
@@ -174,13 +172,14 @@
       aria-haspopup="dialog"
       onclick={() => (sheetOpen = true)}
     >
-      <span class="inline-flex items-center gap-2"
-        ><Icon name="filter" size={18} />{m.tables_filters_button()}</span
-      >
+      <span class="inline-flex items-center gap-2">
+        <Icon name="filter" size={18} />{m.tables_filters_button()}
+      </span>
       {#if chips.length > 0}<span
           class="chip h-6 min-w-6 rounded-full preset-filled-primary-500 px-2 text-xs font-bold"
-          >{chips.length}</span
-        >{/if}
+        >
+          {chips.length}
+        </span>{/if}
     </MAButton>
   </div>
 
@@ -202,8 +201,10 @@
         <MAButton
           size="custom"
           class="h-8 px-2 text-sm font-semibold text-link underline underline-offset-4 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
-          onclick={clearAll}>{m.tables_filters_clear_all()}</MAButton
+          onclick={clearAll}
         >
+          {m.tables_filters_clear_all()}
+        </MAButton>
       </li>
     </ul>
   {/if}
@@ -220,8 +221,10 @@
             <Dialog.Title class="text-xl font-semibold">{m.tables_filters_title()}</Dialog.Title>
             <Dialog.CloseTrigger
               class="btn size-11 rounded-lg p-0 hover:preset-tonal"
-              aria-label={m.confirm_cancel()}><Icon name="xmark" size={20} /></Dialog.CloseTrigger
+              aria-label={m.confirm_cancel()}
             >
+              <Icon name="xmark" size={20} />
+            </Dialog.CloseTrigger>
           </header>
           <div class="grid flex-1 content-start gap-6 overflow-y-auto p-5">
             {#if systems.length > 0}
@@ -266,12 +269,15 @@
             <MAButton
               size="custom"
               class="{buttonClass('secondary', 'sm')} font-semibold"
-              onclick={clearAll}>{m.tables_filters_clear_everything()}</MAButton
+              onclick={clearAll}
             >
+              {m.tables_filters_clear_everything()}
+            </MAButton>
             <Dialog.CloseTrigger
               class="btn h-11 rounded-lg preset-filled-primary-500 px-5 font-semibold"
-              >{m.tables_filter_show({ count })}</Dialog.CloseTrigger
             >
+              {m.tables_filter_show({ count })}
+            </Dialog.CloseTrigger>
           </footer>
         </Dialog.Content>
       </Dialog.Positioner>

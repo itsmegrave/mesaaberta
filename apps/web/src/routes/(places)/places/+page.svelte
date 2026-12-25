@@ -110,8 +110,9 @@
           <span
             aria-hidden="true"
             class="flex size-8 shrink-0 items-center justify-center rounded-full preset-filled-primary-500 text-sm font-bold"
-            >{index + 1}</span
           >
+            {index + 1}
+          </span>
           <div>
             <p class="font-semibold">{step.title}</p>
             <p class="mt-0.5 text-sm text-muted">{step.text}</p>
@@ -209,8 +210,10 @@
               class="chip h-8 rounded-full border px-3 text-sm font-semibold {on
                 ? 'border-transparent preset-filled-primary-500'
                 : 'border-surface-200-800'}"
-              onclick={() => void toggle(option.slug)}>{option.name}</MAButton
+              onclick={() => void toggle(option.slug)}
             >
+              {option.name}
+            </MAButton>
           {/each}
         {/if}
         {#if data.links}
@@ -221,15 +224,17 @@
               ? 'border-transparent preset-filled-primary-500'
               : 'border-surface-200-800'}"
             onclick={() => void apply({ partner: !filters.partner })}
-            >{m.places_filter_partner()}</MAButton
           >
+            {m.places_filter_partner()}
+          </MAButton>
         {/if}
         {#if filtered}
           <a
             href="/places"
             class="ml-1 text-sm font-semibold text-link underline underline-offset-4"
-            >{m.places_clear_filters()}</a
           >
+            {m.places_clear_filters()}
+          </a>
         {/if}
       </div>
     {/snippet}
@@ -279,8 +284,8 @@
       </h2>
       <p class="mt-1 text-muted">{m.places_missing_text()}</p>
     </div>
-    <a href="/pp/new" class="{buttonClass('secondary')} shrink-0 px-6 font-semibold"
-      >{m.places_cta()}</a
-    >
+    <a href="/pp/new" class="{buttonClass('secondary')} shrink-0 px-6 font-semibold">
+      {m.places_cta()}
+    </a>
   </aside>
 </section>

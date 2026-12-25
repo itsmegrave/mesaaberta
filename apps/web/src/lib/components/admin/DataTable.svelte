@@ -290,9 +290,9 @@
               <td colspan={allColumns.length} class="px-4 py-10 text-center text-muted">
                 <p>{empty}</p>
                 {#if filtered}
-                  <a class="mt-3 {buttonClass('secondary', 'sm')} font-semibold" href={clearHref}
-                    >{m.admin_list_clear()}</a
-                  >
+                  <a class="mt-3 {buttonClass('secondary', 'sm')} font-semibold" href={clearHref}>
+                    {m.admin_list_clear()}
+                  </a>
                 {/if}
               </td>
             </tr>
@@ -358,9 +358,9 @@
       <div class="rounded-lg border border-surface-200-800 bg-panel p-6 text-center text-muted">
         <p>{empty}</p>
         {#if filtered}
-          <a class="mt-3 {buttonClass('secondary', 'sm')} font-semibold" href={clearHref}
-            >{m.admin_list_clear()}</a
-          >
+          <a class="mt-3 {buttonClass('secondary', 'sm')} font-semibold" href={clearHref}>
+            {m.admin_list_clear()}
+          </a>
         {/if}
       </div>
     {/if}
@@ -369,8 +369,9 @@
         class="btn h-11 rounded-lg btn-secondary px-4 font-semibold"
         href={moreHref}
         data-sveltekit-noscroll
-        >{more ? m.admin_list_more({ count: more.more }) : m.admin_list_next_page()}</a
       >
+        {more ? m.admin_list_more({ count: more.more }) : m.admin_list_next_page()}
+      </a>
     {/if}
   </div>
 </section>

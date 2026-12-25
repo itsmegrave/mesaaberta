@@ -69,8 +69,8 @@
         {error}
       </p>
     {/if}
-    <MAButton type="submit" variant="primary" controller={reopen} class="mt-5 font-semibold"
-      >{m.manage_reopen_submit()}</MAButton
-    >
+    <MAButton type="submit" variant="primary" controller={reopen} class="mt-5 font-semibold">
+      {m.manage_reopen_submit()}
+    </MAButton>
   </MAForm>
 </section>

@@ -11,14 +11,15 @@
 </script>
 
 {#if session.status === 'cancelled'}
-  <span class="{chip} border border-surface-200-800 text-muted">{outcomeLabel(session.status)}</span
-  >
+  <span class="{chip} border border-surface-200-800 text-muted">
+    {outcomeLabel(session.status)}
+  </span>
 {:else if session.status !== 'scheduled'}
   <span class="{chip} bg-surface-wash">{outcomeLabel(session.status)}</span>
   {#if session.status === 'held' && session.attended === true}
-    <span class="{chip} border border-primary-500 bg-surface-wash"
-      >{m.sessions_you_were_there()}</span
-    >
+    <span class="{chip} border border-primary-500 bg-surface-wash">
+      {m.sessions_you_were_there()}
+    </span>
   {:else if session.status === 'held' && session.attended === false}
     <span class="{chip} bg-lamp-wash">{m.sessions_you_were_absent()}</span>
   {/if}

@@ -114,9 +114,9 @@
     {/if}
     {#if data.endedCount > 0}
       <p class="mt-8">
-        <a class="anchor font-semibold" href={href(['status=ended'])}
-          >{m.crowdfunding_see_ended({ count: data.endedCount })}</a
-        >
+        <a class="anchor font-semibold" href={href(['status=ended'])}>
+          {m.crowdfunding_see_ended({ count: data.endedCount })}
+        </a>
       </p>
     {/if}
   {:else}
@@ -127,9 +127,9 @@
     />
     {#if data.endedCount > 0}
       <p class="mt-4">
-        <a class="anchor font-semibold" href={href(['status=ended'])}
-          >{m.crowdfunding_see_ended({ count: data.endedCount })}</a
-        >
+        <a class="anchor font-semibold" href={href(['status=ended'])}>
+          {m.crowdfunding_see_ended({ count: data.endedCount })}
+        </a>
       </p>
     {/if}
   {/if}

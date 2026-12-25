@@ -205,9 +205,9 @@
         {/snippet}
         {#snippet badges()}
           <StatusBadge status={`table:${row.status}` as Status} />
-          <span class="text-sm text-muted"
-            >{m.admin_tables_seats_phone({ taken: row.seats, capacity: row.capacity })}</span
-          >
+          <span class="text-sm text-muted">
+            {m.admin_tables_seats_phone({ taken: row.seats, capacity: row.capacity })}
+          </span>
           {#if data.socialInstalled}<PostStatus
               status={row.postStatus}
               icon={data.social.icon}

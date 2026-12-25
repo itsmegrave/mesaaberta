@@ -308,11 +308,11 @@
         {#if !rule}{m.admin_badge_rule_preview_invalid()}
         {:else if asked !== wanted || preview.isFetching}{m.admin_badge_rule_preview_pending()}
         {:else if preview.isError || !preview.data}{m.admin_badge_rule_preview_error()}
-        {:else}<strong
-            >{(badge.paused ? m.admin_badge_rule_preview_paused : m.admin_badge_rule_preview_gain)({
+        {:else}<strong>
+            {(badge.paused ? m.admin_badge_rule_preview_paused : m.admin_badge_rule_preview_gain)({
               count: preview.data.gain,
-            })}</strong
-          >
+            })}
+          </strong>
           {m.admin_badge_rule_preview_note()}{/if}
       </p>
     </Panel>
@@ -339,9 +339,9 @@
     </FormField>
 
     <FieldError id="rule" message={formError} />
-    <MAButton type="submit" variant="primary" controller={form} class="w-full md:w-fit"
-      >{m.admin_badge_rule_save()}</MAButton
-    >
+    <MAButton type="submit" variant="primary" controller={form} class="w-full md:w-fit">
+      {m.admin_badge_rule_save()}
+    </MAButton>
   </MAForm>
 
   <div class="mt-3 grid gap-3 md:flex md:flex-wrap">

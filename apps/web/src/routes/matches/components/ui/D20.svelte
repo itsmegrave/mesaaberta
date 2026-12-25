@@ -25,6 +25,8 @@
     text-anchor="middle"
     stroke="none"
     class="fill-current font-comic"
-    font-size="7.6">{face}</text
+    font-size="7.6"
   >
+    {face}
+  </text>
 </svg>

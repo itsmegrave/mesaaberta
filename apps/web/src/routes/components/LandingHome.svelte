@@ -70,8 +70,9 @@
       <a
         href="/tables/new"
         class="btn h-11 w-full gap-2 rounded-lg border-2 border-primary-500 px-6 text-base font-semibold md:h-12 md:w-auto md:px-7"
-        ><Icon name="game-icons:dice-twenty-faces-twenty" size={20} />{m.hero_open_cta()}</a
       >
+        <Icon name="game-icons:dice-twenty-faces-twenty" size={20} />{m.hero_open_cta()}
+      </a>
     </div>
   </div>
   <div class="mx-auto w-full max-w-xs md:mx-0 md:w-5/12 md:max-w-lg md:shrink-0">
@@ -235,15 +236,15 @@
       </div>
       <p class="flex items-start gap-2 text-base leading-normal">
         <Icon name="calendar" size={20} class="mt-1" />
-        <span
-          ><strong class="font-semibold">Próxima sessão:</strong> domingo, 27 de setembro às 15:00</span
-        >
+        <span>
+          <strong class="font-semibold">Próxima sessão:</strong> domingo, 27 de setembro às 15:00
+        </span>
       </p>
       <div class="flex items-center gap-3">
         <SeatDots taken={3} capacity={6} />
-        <span class="text-sm font-semibold text-muted"
-          >{m.dash_seats_taken({ taken: 3, capacity: 6 })}</span
-        >
+        <span class="text-sm font-semibold text-muted">
+          {m.dash_seats_taken({ taken: 3, capacity: 6 })}
+        </span>
       </div>
       <div class="flex items-center gap-3 rounded-lg bg-lamp-wash p-3">
         {@render stars(18)}
@@ -295,9 +296,9 @@
       </div>
       <div class="flex items-center gap-3">
         <SeatDots taken={3} capacity={5} />
-        <span class="text-sm font-semibold text-muted"
-          >{m.dash_seats_taken({ taken: 3, capacity: 5 })}</span
-        >
+        <span class="text-sm font-semibold text-muted">
+          {m.dash_seats_taken({ taken: 3, capacity: 5 })}
+        </span>
       </div>
       <div>
         <p class="mb-2 flex items-center gap-2 text-base font-semibold">
@@ -320,19 +321,22 @@
           <span class="flex min-w-0 items-center gap-3 text-base">
             <span
               class="flex size-8 shrink-0 items-center justify-center rounded-full bg-tertiary-400 text-sm font-bold text-surface-950"
-              >L</span
             >
+              L
+            </span>
             @lucas-ferreira
           </span>
           <span class="hidden items-center gap-2 md:flex">
             <span
               class="flex h-11 items-center rounded-lg preset-filled-primary-500 px-4 text-sm font-semibold"
-              >Aprovar</span
             >
+              Aprovar
+            </span>
             <span
               class="flex h-10 items-center rounded-lg border-2 border-surface-200-800 bg-panel px-4 text-sm font-semibold text-error-alert"
-              >Recusar</span
             >
+              Recusar
+            </span>
           </span>
         </div>
       </div>

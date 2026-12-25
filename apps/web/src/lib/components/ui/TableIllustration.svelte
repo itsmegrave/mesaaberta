@@ -89,8 +89,10 @@
       text-anchor="middle"
       font-size="9"
       font-weight="700"
-      class="fill-warning-950">20</text
+      class="fill-warning-950"
     >
+      20
+    </text>
   </g>
 
   <g transform="translate({gmSeat.x} {gmSeat.y}) rotate({gmSeat.turn})">

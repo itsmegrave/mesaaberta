@@ -46,10 +46,11 @@
 <div class="min-w-0">
   <div class="flex items-baseline justify-between gap-3">
     <div class="flex min-w-0 items-center gap-1">
-      <label for={id} id="{id}-label" class="label-text block font-semibold"
-        >{label}{#if optional}<span class="font-normal text-muted">&nbsp;({m.form_optional()})</span
-          >{/if}</label
-      >
+      <label for={id} id="{id}-label" class="label-text block font-semibold">
+        {label}{#if optional}<span class="font-normal text-muted">
+            &nbsp;({m.form_optional()})
+          </span>{/if}
+      </label>
       {#if tip}<InfoTip text={tip} />{/if}
     </div>
     {#if counter}
@@ -58,10 +59,11 @@
         class="shrink-0 text-sm tabular-nums {counter.count > counter.max
           ? 'font-semibold text-error-700-300'
           : 'text-muted'}"
-        >{counter.remaining
-          ? m.form_chars_left({ count: Math.max(0, counter.max - counter.count) })
-          : `${counter.count} / ${counter.max}`}</span
       >
+        {counter.remaining
+          ? m.form_chars_left({ count: Math.max(0, counter.max - counter.count) })
+          : `${counter.count} / ${counter.max}`}
+      </span>
     {/if}
   </div>
   {#if hint}<p id="{id}-hint" class="text-sm text-surface-700-300">{hint}</p>{/if}

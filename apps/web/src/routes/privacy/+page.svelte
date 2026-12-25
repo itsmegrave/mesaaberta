@@ -89,10 +89,10 @@
   <h2>Para que usamos e com qual base legal</h2>
   <ul>
     <li>
-      <strong
-        >Criar e manter a sua conta, mostrar e organizar mesas, inscrições e avaliações, e enviar os
-        convites de calendário e os avisos das mesas</strong
-      >: execução do serviço que você pediu (art. 7º, V).
+      <strong>
+        Criar e manter a sua conta, mostrar e organizar mesas, inscrições e avaliações, e enviar os
+        convites de calendário e os avisos das mesas
+      </strong>: execução do serviço que você pediu (art. 7º, V).
     </li>
     <li>
       <strong>Dados opcionais do perfil</strong>: seu consentimento, dado ao preencher o campo. Você

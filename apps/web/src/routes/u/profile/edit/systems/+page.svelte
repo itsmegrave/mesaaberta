@@ -78,9 +78,9 @@
     <div>
       <div class="flex items-baseline justify-between gap-3">
         <h3 id="favorite-systems-yours" class="font-semibold">{m.favorite_systems_yours()}</h3>
-        <span class="text-sm text-muted" aria-live="polite"
-          >{m.favorite_systems_count({ count: picked.length, max })}</span
-        >
+        <span class="text-sm text-muted" aria-live="polite">
+          {m.favorite_systems_count({ count: picked.length, max })}
+        </span>
       </div>
       {#if picked.length === 0}
         <p class="mt-2 text-muted">{m.favorite_systems_empty()}</p>

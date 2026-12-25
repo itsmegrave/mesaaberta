@@ -235,13 +235,13 @@
     <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-normal">
       <span class="flex min-w-0 items-center gap-2 font-semibold">
         <MAAvatar src={table.gmAvatar ?? null} name={table.gmShownName ?? table.gmName} size={24} />
-        <span class="min-w-0 truncate"
-          ><span class="sr-only">{m.table_gm()}: </span><UserLink
+        <span class="min-w-0 truncate">
+          <span class="sr-only">{m.table_gm()}: </span><UserLink
             username={table.gmName}
             label={table.gmShownName ?? undefined}
             class="underline underline-offset-2"
-          /></span
-        >
+          />
+        </span>
       </span>
       {#if table.gmRating}<GmRating rating={table.gmRating} variant="short" />{/if}
     </div>

@@ -33,8 +33,9 @@
     <span
       aria-hidden="true"
       class="flex h-9 w-14 shrink-0 items-center justify-center rounded-md bg-surface-wash text-muted"
-      ><Icon name={icon} size={20} /></span
     >
+      <Icon name={icon} size={20} />
+    </span>
   {/if}
 {:else}
   <span
@@ -42,6 +43,7 @@
     class="flex shrink-0 items-center justify-center rounded-lg {tone === 'lamp'
       ? 'bg-lamp-wash text-lamp'
       : 'bg-surface-wash text-muted'} {size === 40 ? 'size-10' : 'size-9'}"
-    ><Icon name={icon} size={20} /></span
   >
+    <Icon name={icon} size={20} />
+  </span>
 {/if}

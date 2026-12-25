@@ -274,9 +274,9 @@
               />{:else}{value}{/if}
           </DetailRow>
         {/each}
-        <DetailRow label={m.admin_profile_id()} class="font-mono text-xs break-all"
-          >{data.user.id}</DetailRow
-        >
+        <DetailRow label={m.admin_profile_id()} class="font-mono text-xs break-all">
+          {data.user.id}
+        </DetailRow>
       </DetailList>
     </Panel>
 
@@ -292,18 +292,18 @@
           })}
         >
           <DetailList>
-            <DetailRow label={m.admin_user_playing()} class="text-sm tabular-nums"
-              >{activity.playing}</DetailRow
-            >
-            <DetailRow label={m.admin_user_running()} class="text-sm tabular-nums"
-              >{activity.running}</DetailRow
-            >
-            <DetailRow label={m.admin_user_rating()} class="text-sm"
-              ><GmRating rating={activity.rating} /></DetailRow
-            >
-            <DetailRow label={m.admin_user_reports()} class="text-sm tabular-nums"
-              >{reported}</DetailRow
-            >
+            <DetailRow label={m.admin_user_playing()} class="text-sm tabular-nums">
+              {activity.playing}
+            </DetailRow>
+            <DetailRow label={m.admin_user_running()} class="text-sm tabular-nums">
+              {activity.running}
+            </DetailRow>
+            <DetailRow label={m.admin_user_rating()} class="text-sm">
+              <GmRating rating={activity.rating} />
+            </DetailRow>
+            <DetailRow label={m.admin_user_reports()} class="text-sm tabular-nums">
+              {reported}
+            </DetailRow>
           </DetailList>
           {#if reported >= TABLE_REPORTS_WARNING && !ban}
             <p role="note" class="mt-3 flex items-start gap-2 text-sm font-semibold">
@@ -350,14 +350,17 @@
                   size="sm"
                   variant="secondary"
                   onclick={() => choose('restore', badge.badgeId)}
-                  >{m.admin_badge_restore()}</MAButton
                 >
+                  {m.admin_badge_restore()}
+                </MAButton>
               {:else}
                 <MAButton
                   size="sm"
                   variant="secondary"
-                  onclick={() => choose('revoke', badge.badgeId)}>{m.admin_badge_revoke()}</MAButton
+                  onclick={() => choose('revoke', badge.badgeId)}
                 >
+                  {m.admin_badge_revoke()}
+                </MAButton>
               {/if}
             </li>
           {/each}
@@ -371,10 +374,11 @@
               variant="secondary"
               class="gap-2"
               onclick={() => choose('grant', badgeId)}
-              ><Icon name="sparkles" size={18} />{m.admin_badge_grant({
-                badge: badgeName(badgeId),
-              })}</MAButton
             >
+              <Icon name="sparkles" size={18} />{m.admin_badge_grant({
+                badge: badgeName(badgeId),
+              })}
+            </MAButton>
           {/each}
         </div>
       {/if}

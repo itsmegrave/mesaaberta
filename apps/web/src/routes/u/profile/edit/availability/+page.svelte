@@ -53,8 +53,9 @@
         <tr class="border-b border-surface-200-800">
           <td></td>
           {#each AVAILABILITY_PERIODS as period (period)}
-            <th scope="col" class="pb-2 text-center text-sm font-semibold">{periodLabel(period)}</th
-            >
+            <th scope="col" class="pb-2 text-center text-sm font-semibold">
+              {periodLabel(period)}
+            </th>
           {/each}
         </tr>
       </thead>

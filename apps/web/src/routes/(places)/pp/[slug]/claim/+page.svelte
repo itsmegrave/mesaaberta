@@ -120,9 +120,9 @@
             ? m.place_claim_owned_text()
             : m.place_claim_sent_text()}
       </p>
-      <a href="/pp/{place.slug}" class="mt-6 {buttonClass('secondary', 'sm')} font-semibold"
-        >{m.place_claim_back()}</a
-      >
+      <a href="/pp/{place.slug}" class="mt-6 {buttonClass('secondary', 'sm')} font-semibold">
+        {m.place_claim_back()}
+      </a>
     </div>
   {:else}
     <p class="mt-2 max-w-sm text-base text-muted md:mt-3 md:max-w-lg md:text-xl">
@@ -194,12 +194,12 @@
         <FieldError id="confirm" message={confirmError} />
       </div>
       <div class="flex flex-wrap items-center gap-5">
-        <MAButton type="submit" variant="primary" {controller} class="px-6 font-semibold"
-          >{m.place_claim_submit()}</MAButton
-        >
-        <a href="/pp/{place.slug}" class="font-semibold text-link underline underline-offset-4"
-          >{m.form_cancel()}</a
-        >
+        <MAButton type="submit" variant="primary" {controller} class="px-6 font-semibold">
+          {m.place_claim_submit()}
+        </MAButton>
+        <a href="/pp/{place.slug}" class="font-semibold text-link underline underline-offset-4">
+          {m.form_cancel()}
+        </a>
       </div>
       <p class="text-sm text-muted">{m.place_claim_review_note()}</p>
     </MAForm>

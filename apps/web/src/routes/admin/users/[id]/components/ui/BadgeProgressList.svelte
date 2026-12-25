@@ -51,9 +51,9 @@
       <BadgeMedal icon={row.look.icon} mark={row.look.mark} size={40} locked />
       <div class="grid min-w-0 flex-1 gap-2 md:grid-cols-[1fr_16rem] md:items-center md:gap-4">
         <div class="min-w-0">
-          <a href={`/admin/badges/${row.badgeId}`} class="link-underline font-semibold"
-            >{row.look.name()}</a
-          >
+          <a href={`/admin/badges/${row.badgeId}`} class="link-underline font-semibold">
+            {row.look.name()}
+          </a>
           <p class="text-sm text-muted">{row.look.goal?.() ?? row.look.description()}</p>
           {#if row.paused}
             <p class="mt-1 text-sm">{m.admin_badge_paused()}. {m.admin_badge_paused_text()}</p>

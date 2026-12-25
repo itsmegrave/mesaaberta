@@ -37,8 +37,9 @@
             href="#{error.id}"
             onclick={(event) => focusField(event, error.id)}
             class="inline-flex min-h-11 items-center link-underline font-semibold"
-            >{error.label}: {error.message}</a
           >
+            {error.label}: {error.message}
+          </a>
         </li>
       {/each}
     </ul>

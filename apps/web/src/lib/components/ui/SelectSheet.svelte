@@ -140,9 +140,9 @@
   </div>
   <div class="flex h-14 shrink-0 items-center justify-between pr-2 pl-5">
     <Dialog.Title class="text-2xl font-semibold tracking-tight">{label}</Dialog.Title>
-    <Dialog.CloseTrigger class={buttonClass('ghost', 'icon')} aria-label={m.search_select_close()}
-      ><Icon name="xmark" size={20} /></Dialog.CloseTrigger
-    >
+    <Dialog.CloseTrigger class={buttonClass('ghost', 'icon')} aria-label={m.search_select_close()}>
+      <Icon name="xmark" size={20} />
+    </Dialog.CloseTrigger>
   </div>
   <Listbox
     class="flex min-h-0 flex-1 flex-col"
@@ -215,15 +215,19 @@
         size="custom"
         class="btn h-11 flex-1 rounded-lg px-4"
         disabled={select.value.length === 0}
-        onclick={() => select.commit([])}>{m.search_select_clear()}</MAButton
+        onclick={() => select.commit([])}
       >
+        {m.search_select_clear()}
+      </MAButton>
       <MAButton
         type="button"
         variant="primary"
         size="custom"
         class="btn h-11 flex-1 rounded-lg px-4"
-        onclick={close}>{m.search_select_done({ count: select.value.length })}</MAButton
+        onclick={close}
       >
+        {m.search_select_done({ count: select.value.length })}
+      </MAButton>
     </div>
   {/if}
 {/snippet}
@@ -234,20 +238,21 @@
     onclick={() => keep(item.slug)}
     class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-base group-focus-visible:data-highlighted:outline-2 group-focus-visible:data-highlighted:-outline-offset-2 group-focus-visible:data-highlighted:outline-primary-500 data-selected:bg-surface-wash data-selected:font-semibold"
   >
-    <Listbox.ItemText class="min-w-0 flex-1"
-      >{item.name}{#if isPending(item) && pendingLabel && !item.slug.startsWith('new:')}
-        <span class="text-xs font-normal text-muted">{pendingLabel}</span>{/if}</Listbox.ItemText
-    >
+    <Listbox.ItemText class="min-w-0 flex-1">
+      {item.name}{#if isPending(item) && pendingLabel && !item.slug.startsWith('new:')}
+        <span class="text-xs font-normal text-muted">{pendingLabel}</span>{/if}
+    </Listbox.ItemText>
     {#if select.value.includes(item.slug)}
       <span
         aria-hidden="true"
         class="flex size-5 shrink-0 items-center justify-center border-2 border-primary-500 {multiple
           ? 'rounded preset-filled-primary-500'
           : 'rounded-full'}"
-        >{#if multiple}<Icon name="check" size={14} />{:else}<span
-            class="size-2 rounded-full bg-primary-500"
-          ></span>{/if}</span
       >
+        {#if multiple}<Icon name="check" size={14} />{:else}<span
+            class="size-2 rounded-full bg-primary-500"
+          ></span>{/if}
+      </span>
     {:else}
       <span
         aria-hidden="true"
@@ -274,11 +279,12 @@
     <span
       id={valueId}
       class="min-w-0 flex-1 truncate px-3 text-sm {select.shown ? '' : 'text-muted'}"
-      >{select.shown || placeholder}</span
     >
-    <span class="flex h-full w-12 shrink-0 items-center justify-center text-muted"
-      ><Icon name="chevron-down" size={16} /></span
-    >
+      {select.shown || placeholder}
+    </span>
+    <span class="flex h-full w-12 shrink-0 items-center justify-center text-muted">
+      <Icon name="chevron-down" size={16} />
+    </span>
   </button>
   {@render extras()}
 </div>

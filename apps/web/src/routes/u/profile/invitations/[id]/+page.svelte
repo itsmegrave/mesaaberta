@@ -30,12 +30,12 @@
   const cancel = () => document.querySelector<HTMLElement>('[data-block-cancel]');
 </script>
 
-<svelte:head
-  ><title>{table.title} · {m.invitation_title()} · Mesa Aberta</title><meta
+<svelte:head>
+  <title>{table.title} · {m.invitation_title()} · Mesa Aberta</title><meta
     name="robots"
     content="noindex"
-  /></svelte:head
->
+  />
+</svelte:head>
 <section class="mx-auto max-w-2xl py-8 md:py-8">
   <Breadcrumbs
     items={[{ label: m.nav_my_tables(), href: '/u/tables' }, { label: m.invitation_crumb() }]}
@@ -75,9 +75,9 @@
         <StatusBadge status="invitation:{status}" />
         {#if status === 'accepted'}
           <p>{m.invitation_accepted_text()}</p>
-          <a href="/t/{table.slug}" class="{buttonClass('secondary', 'md')} font-semibold"
-            >{m.manage_view_page()}</a
-          >
+          <a href="/t/{table.slug}" class="{buttonClass('secondary', 'md')} font-semibold">
+            {m.manage_view_page()}
+          </a>
         {/if}
       </div>
     {/if}
@@ -88,8 +88,10 @@
         variant="secondary"
         size="sm"
         class="mt-3 border-surface-200-800 font-semibold text-error-alert"
-        onclick={() => (blockOpen = true)}>{m.invitation_block_open({ gm })}</MAButton
+        onclick={() => (blockOpen = true)}
       >
+        {m.invitation_block_open({ gm })}
+      </MAButton>
     </div>
   </div>
 </section>

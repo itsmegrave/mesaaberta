@@ -145,8 +145,10 @@
           onFailure={() => toast.error(m.partner_owners_err_generic())}
           variant="secondary"
           size="sm"
-          buttonClass="font-semibold">{m.partner_owners_cancel_invite()}</PostButton
+          buttonClass="font-semibold"
         >
+          {m.partner_owners_cancel_invite()}
+        </PostButton>
       </li>
     {/each}
   </ul>
@@ -178,9 +180,9 @@
           {/snippet}
         </FormField>
       </div>
-      <MAButton type="submit" variant="secondary" controller={form} class="font-semibold sm:mb-0"
-        >{m.partner_owners_invite_submit()}</MAButton
-      >
+      <MAButton type="submit" variant="secondary" controller={form} class="font-semibold sm:mb-0">
+        {m.partner_owners_invite_submit()}
+      </MAButton>
     </MAForm>
   {/if}
 </FormSection>

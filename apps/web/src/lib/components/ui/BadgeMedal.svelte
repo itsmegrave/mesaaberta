@@ -73,8 +73,10 @@
         font-weight="800"
         textLength="20"
         lengthAdjust="spacingAndGlyphs"
-        fill="currentColor">{mark}</text
+        fill="currentColor"
       >
+        {mark}
+      </text>
     {/if}
   </svg>
   {#if !mark}

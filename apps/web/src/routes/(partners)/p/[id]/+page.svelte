@@ -90,15 +90,16 @@
               target="_blank"
               rel="noopener noreferrer"
               class="{buttonClass('primary')} w-full gap-2 font-semibold"
-              >{m.partner_page_visit()}<Icon name="external-link" size={18} /><span class="sr-only"
-                >{m.partner_opens_new_tab()}</span
-              ></a
             >
+              {m.partner_page_visit()}<Icon name="external-link" size={18} /><span class="sr-only">
+                {m.partner_opens_new_tab()}
+              </span>
+            </a>
           {/if}
           {#if data.canEdit}
-            <a href="/p/{partner.id}/edit" class="{buttonClass('secondary')} w-full font-semibold"
-              >{m.partner_menu_edit()}</a
-            >
+            <a href="/p/{partner.id}/edit" class="{buttonClass('secondary')} w-full font-semibold">
+              {m.partner_menu_edit()}
+            </a>
           {/if}
         </div>
       {/if}
@@ -162,15 +163,17 @@
             'ghost',
             'sm',
           )} -ml-3 gap-2 self-start text-sm font-semibold text-muted no-underline"
-          ><Icon name="flag" size={16} />{m.partner_page_report()}</a
         >
+          <Icon name="flag" size={16} />{m.partner_page_report()}
+        </a>
       {:else if data.canReport}
         <MAButton
           size="sm"
           class="-ml-3 gap-2 self-start text-sm font-semibold text-muted hover:preset-tonal"
           onclick={() => (reporting = true)}
-          ><Icon name="flag" size={16} />{m.partner_page_report()}</MAButton
         >
+          <Icon name="flag" size={16} />{m.partner_page_report()}
+        </MAButton>
       {/if}
     </aside>
   </div>

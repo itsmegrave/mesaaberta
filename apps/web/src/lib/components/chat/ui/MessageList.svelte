@@ -158,9 +158,9 @@
             </div>
           {/each}
           <p class="px-1 text-xs text-muted">
-            <time datetime={last.createdAt.toISOString()}
-              >{clock(last.createdAt, locale, zone)}</time
-            >{#if seenId === last.id}
+            <time datetime={last.createdAt.toISOString()}>
+              {clock(last.createdAt, locale, zone)}
+            </time>{#if seenId === last.id}
               · {m.messages_seen()}{/if}
           </p>
         </div>

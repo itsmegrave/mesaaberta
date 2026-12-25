@@ -74,8 +74,9 @@
             href={section.path}
             aria-current={current.path === section.path ? 'page' : undefined}
             class="flex min-h-11 items-center rounded-lg border border-surface-200-800 px-3 text-sm font-semibold no-underline aria-[current=page]:bg-surface-wash"
-            >{section.label}</a
           >
+            {section.label}
+          </a>
         </li>
       {/each}
     </ul>
@@ -91,9 +92,9 @@
     <Menu.Trigger
       class="btn flex h-11 w-full items-center justify-between gap-2 rounded-lg border-2 border-surface-200-800 bg-panel px-4 font-semibold"
     >
-      <span class="min-w-0 flex-1 truncate text-left"
-        >{m.profile_section({ name: current.label })}</span
-      >
+      <span class="min-w-0 flex-1 truncate text-left">
+        {m.profile_section({ name: current.label })}
+      </span>
       <Icon name="chevron-down" size={18} />
     </Menu.Trigger>
     {#if open}<Portal>

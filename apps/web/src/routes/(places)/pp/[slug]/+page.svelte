@@ -96,8 +96,10 @@
       {#if data.canEdit}
         <a
           href="/pp/{place.slug}/edit"
-          class="{buttonClass('secondary', 'sm')} shrink-0 px-5 font-semibold">{m.place_edit()}</a
+          class="{buttonClass('secondary', 'sm')} shrink-0 px-5 font-semibold"
         >
+          {m.place_edit()}
+        </a>
       {/if}
     </div>
   {/if}
@@ -113,10 +115,11 @@
       <a
         href="/p/{data.partner.id}"
         class="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-link underline underline-offset-4"
-        ><Icon name="game-icons:shaking-hands" size={20} />{m.place_partner_badge({
-          name: data.partner.name,
-        })}</a
       >
+        <Icon name="game-icons:shaking-hands" size={20} />{m.place_partner_badge({
+          name: data.partner.name,
+        })}
+      </a>
     {/if}
     <h1 class="text-4xl leading-none font-semibold tracking-tight text-balance md:text-6xl">
       {place.name}
@@ -193,16 +196,17 @@
                   <!-- Waiting for an admin: no filter has it yet. -->
                   <span
                     class="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-surface-200-800 px-3 text-sm font-semibold text-muted"
-                    >{tag.label}<span class="text-xs font-normal">({m.form_catalog_pending()})</span
-                    ></span
                   >
+                    {tag.label}<span class="text-xs font-normal">({m.form_catalog_pending()})</span>
+                  </span>
                 {:else}
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- tagHref builds a /places filter address -->
                   <a
                     href={tagHref(tag, data.tags)}
                     class="inline-flex h-8 items-center rounded-full border border-surface-200-800 px-3 text-sm font-semibold no-underline hover:bg-surface-wash"
-                    >{placeTagLabel(tag)}</a
                   >
+                    {placeTagLabel(tag)}
+                  </a>
                 {/if}
               </li>
             {/each}
@@ -224,13 +228,15 @@
                   <a
                     href="/s/{system.slug}"
                     class="inline-flex h-8 items-center rounded-full border border-surface-200-800 px-3 text-sm font-semibold no-underline hover:bg-surface-wash"
-                    >{label}</a
                   >
+                    {label}
+                  </a>
                 {:else}
                   <span
                     class="inline-flex h-8 items-center rounded-full border border-surface-200-800 px-3 text-sm font-semibold"
-                    >{label}</span
                   >
+                    {label}
+                  </span>
                 {/if}
               </li>
             {/each}
@@ -247,8 +253,9 @@
           <a
             href="/pp/{place.slug}/edit"
             class="mt-4 {buttonClass('secondary', 'sm')} w-full font-semibold"
-            >{m.place_edit_place()}</a
           >
+            {m.place_edit_place()}
+          </a>
           <ModerationDialog
             action="?/release"
             schema={placeOwnerSchema}
@@ -269,8 +276,9 @@
           <a
             href="/pp/{place.slug}/claim"
             class="mt-4 {buttonClass('secondary', 'sm')} w-full font-semibold"
-            >{m.place_claim_cta()}</a
           >
+            {m.place_claim_cta()}
+          </a>
         </section>
       {/if}
 
@@ -285,8 +293,9 @@
           target="_blank"
           rel="noopener noreferrer"
           class="mt-1 inline-flex items-center gap-1 font-semibold text-link underline underline-offset-4"
-          >{m.place_map()}<Icon name="external-link" size={16} /></a
         >
+          {m.place_map()}<Icon name="external-link" size={16} />
+        </a>
       </section>
 
       {#if place.openingHours}
@@ -324,9 +333,9 @@
         <section class="rounded-lg bg-surface-wash p-5">
           <h2 class="font-semibold">{m.place_host_title()}</h2>
           <p class="mt-1 text-sm text-muted">{m.place_host_text({ name: place.name })}</p>
-          <a href={newTableHref} class="mt-4 {buttonClass('primary', 'sm')} w-full font-semibold"
-            >{m.place_host_cta()}</a
-          >
+          <a href={newTableHref} class="mt-4 {buttonClass('primary', 'sm')} w-full font-semibold">
+            {m.place_host_cta()}
+          </a>
         </section>
       {/if}
 
@@ -338,15 +347,17 @@
             'ghost',
             'sm',
           )} -ml-3 gap-2 self-start text-sm font-semibold text-muted no-underline"
-          ><Icon name="flag" size={16} />{m.place_report()}</a
         >
+          <Icon name="flag" size={16} />{m.place_report()}
+        </a>
       {:else if data.canReport}
         <MAButton
           size="sm"
           class="-ml-3 gap-2 self-start text-sm font-semibold text-muted hover:preset-tonal"
           onclick={() => (reporting = true)}
-          ><Icon name="flag" size={16} />{m.place_report()}</MAButton
         >
+          <Icon name="flag" size={16} />{m.place_report()}
+        </MAButton>
       {/if}
     </aside>
   </div>

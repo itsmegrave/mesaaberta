@@ -53,9 +53,9 @@
           </span>
           <span class="min-w-0 flex-1">
             <span class="block truncate font-semibold">{session.title}</span>
-            <span class="block text-sm text-muted"
-              >{session.running ? m.home_sessions_role_gm() : m.home_sessions_role_player()}</span
-            >
+            <span class="block text-sm text-muted">
+              {session.running ? m.home_sessions_role_gm() : m.home_sessions_role_player()}
+            </span>
           </span>
         </a>
       </li>

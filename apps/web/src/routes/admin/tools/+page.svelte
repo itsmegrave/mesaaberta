@@ -147,8 +147,9 @@
           href={row.siteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          >{toolHost(row.siteUrl)}<span class="sr-only"> {m.tool_opens_new_tab()}</span></a
         >
+          {toolHost(row.siteUrl)}<span class="sr-only"> {m.tool_opens_new_tab()}</span>
+        </a>
         <!-- eslint-enable svelte/no-navigation-without-resolve -->
       {:else if id === 'sender'}
         {#if row.submitterId && row.submitter}

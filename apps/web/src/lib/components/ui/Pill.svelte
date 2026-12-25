@@ -23,6 +23,6 @@
   };
 </script>
 
-<span class="chip h-6 rounded-full {tones[tone]} px-3 text-xs font-semibold {className}"
-  >{@render children()}</span
->
+<span class="chip h-6 rounded-full {tones[tone]} px-3 text-xs font-semibold {className}">
+  {@render children()}
+</span>

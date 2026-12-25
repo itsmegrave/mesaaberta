@@ -67,13 +67,13 @@
               <DetailRow label={m.admin_bugs_col_filed()}>{when(report.createdAt)}</DetailRow>
               {#if report.bugContext}
                 <DetailRow label={m.admin_bug_page()}>
-                  <a class="anchor font-semibold break-all" href={report.bugContext.page}
-                    >{report.bugContext.page}</a
-                  >
+                  <a class="anchor font-semibold break-all" href={report.bugContext.page}>
+                    {report.bugContext.page}
+                  </a>
                 </DetailRow>
-                <DetailRow label={m.admin_bug_browser()} class="wrap-anywhere"
-                  >{report.bugContext.browser}</DetailRow
-                >
+                <DetailRow label={m.admin_bug_browser()} class="wrap-anywhere">
+                  {report.bugContext.browser}
+                </DetailRow>
               {/if}
             </DetailList>
             {#if can.close && report.id !== bug.id}

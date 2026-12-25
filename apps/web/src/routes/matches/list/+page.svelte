@@ -69,8 +69,10 @@
             <div class="min-w-0 flex-1">
               <a
                 href={routes.profile(person.username)}
-                class="block truncate text-lg font-semibold hover:underline">@{person.username}</a
+                class="block truncate text-lg font-semibold hover:underline"
               >
+                @{person.username}
+              </a>
               <p class="truncate text-sm text-muted">{cardLine(person)}</p>
             </div>
             <span class="shrink-0 text-xs text-muted">

@@ -45,7 +45,8 @@
     <a
       href={resolve('/blog')}
       class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-link underline underline-offset-4"
-      ><Icon name="arrow-left" size={16} />{m.blog_back()}</a
     >
+      <Icon name="arrow-left" size={16} />{m.blog_back()}
+    </a>
   </footer>
 </article>

@@ -57,8 +57,9 @@
     type="button"
     class="btn size-11 shrink-0 rounded-lg p-0 hover:preset-tonal"
     aria-label={m.messages_emoji_open()}
-    ><span aria-hidden="true" class="text-xl">😊</span></Popover.Trigger
   >
+    <span aria-hidden="true" class="text-xl">😊</span>
+  </Popover.Trigger>
   <Popover.Positioner class="z-50">
     <Popover.Content
       class="max-w-full rounded-lg border border-surface-200-800 bg-surface-50-950 p-2 shadow-xl"

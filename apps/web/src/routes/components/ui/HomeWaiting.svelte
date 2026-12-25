@@ -78,9 +78,9 @@
           <Icon name={shown.icon} size={20} class="mt-0.5 shrink-0 text-muted" />
           <span>{shown.text}</span>
         </p>
-        <a href={shown.href} class="{buttonClass('secondary', 'sm')} shrink-0 font-semibold"
-          >{shown.cta}</a
-        >
+        <a href={shown.href} class="{buttonClass('secondary', 'sm')} shrink-0 font-semibold">
+          {shown.cta}
+        </a>
       </li>
     {/each}
   </ul>

@@ -23,8 +23,9 @@
         <a
           href="/pp/{place.slug}"
           class="min-w-0 flex-1 truncate font-semibold text-surface-950-50 no-underline hover:underline"
-          >{place.name}</a
         >
+          {place.name}
+        </a>
         <PostButton
           action="?/leaveHouse"
           fields={{ placeId: place.id }}
@@ -34,8 +35,10 @@
           onFailure={() => toast.error(m.place_hosts_err_generic())}
           variant="secondary"
           size="sm"
-          buttonClass="font-semibold">{m.profile_hosted_leave()}</PostButton
+          buttonClass="font-semibold"
         >
+          {m.profile_hosted_leave()}
+        </PostButton>
       </li>
     {/each}
   </ul>

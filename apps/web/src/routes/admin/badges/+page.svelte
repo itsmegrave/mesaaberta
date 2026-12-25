@@ -45,8 +45,9 @@
 {/snippet}
 
 {#snippet name(row: Row)}
-  <a href={`/admin/badges/${row.badgeId}`} class="link-underline font-semibold">{row.look.name()}</a
-  >
+  <a href={`/admin/badges/${row.badgeId}`} class="link-underline font-semibold">
+    {row.look.name()}
+  </a>
 {/snippet}
 
 <AdminPage title={m.admin_badges_title()} lede={m.admin_badges_lede()}>

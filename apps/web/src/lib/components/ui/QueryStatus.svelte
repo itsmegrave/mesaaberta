@@ -7,8 +7,8 @@
 {#if failed}
   <p role="status" class="my-3 text-sm text-muted">
     {m.api_refresh_failed()}
-    <MAButton size="custom" type="button" class="btn h-11 px-3 text-link" onclick={() => retry()}
-      >{m.api_refresh_retry()}</MAButton
-    >
+    <MAButton size="custom" type="button" class="btn h-11 px-3 text-link" onclick={() => retry()}>
+      {m.api_refresh_retry()}
+    </MAButton>
   </p>
 {/if}

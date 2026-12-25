@@ -83,9 +83,9 @@
       <div class="ml-auto flex shrink-0 items-center gap-4">
         {#if action}{@render action()}{/if}
         {#if moreHref}
-          <a href={moreHref} class="text-sm font-semibold"
-            >{m.home_carousel_more()}<span class="sr-only">: {moreCaption}</span></a
-          >
+          <a href={moreHref} class="text-sm font-semibold">
+            {m.home_carousel_more()}<span class="sr-only">: {moreCaption}</span>
+          </a>
         {/if}
       </div>
     {/if}

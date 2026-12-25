@@ -33,9 +33,9 @@
     {#each parts as part, index (index)}
       {#if part.kind === 'link'}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- an outside web address, never an app path -->
-        <a href={part.href} rel="noopener nofollow ugc" target="_blank" class="break-all underline"
-          >{part.text}</a
-        >{:else}{part.text}{/if}
+        <a href={part.href} rel="noopener nofollow ugc" target="_blank" class="break-all underline">
+          {part.text}
+        </a>{:else}{part.text}{/if}
     {/each}
   </p>
 </div>

@@ -48,8 +48,10 @@
       : m.toast_session_people_removed()}
     buttonClass="btn h-11 shrink-0 rounded-lg px-4 font-semibold {primary
       ? 'preset-filled-primary-500'
-      : 'btn-secondary'}">{label}</PostButton
+      : 'btn-secondary'}"
   >
+    {label}
+  </PostButton>
 {/snippet}
 
 <DialogShell
@@ -74,11 +76,11 @@
         {#each people as person (person.playerId)}
           <li class={row}>
             <span class="min-w-0 flex-1 truncate font-semibold">{atHandle(person.username)}</span>
-            <span class="shrink-0 text-sm text-muted"
-              >{person.status === 'going'
+            <span class="shrink-0 text-sm text-muted">
+              {person.status === 'going'
                 ? m.sessions_people_going()
-                : m.sessions_people_position({ position: person.position ?? 1 })}</span
-            >
+                : m.sessions_people_position({ position: person.position ?? 1 })}
+            </span>
             {#if person.status === 'waiting'}
               {@render post('?/addToSession', person.playerId, m.sessions_people_add(), true)}
             {/if}
@@ -101,9 +103,9 @@
           <ul aria-label={m.sessions_people_pick()}>
             {#each others as player (player.playerId)}
               <li class={row}>
-                <span class="min-w-0 flex-1 truncate font-semibold"
-                  >{atHandle(player.username)}</span
-                >
+                <span class="min-w-0 flex-1 truncate font-semibold">
+                  {atHandle(player.username)}
+                </span>
                 {@render post('?/addToSession', player.playerId, m.sessions_people_add(), false)}
               </li>
             {/each}

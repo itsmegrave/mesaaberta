@@ -91,8 +91,9 @@
             <a
               href="/u/{encodeURIComponent(person.username)}"
               class="font-semibold text-surface-950-50 no-underline hover:underline"
-              >{person.name ?? atHandle(person.username)}</a
             >
+              {person.name ?? atHandle(person.username)}
+            </a>
             <p class="text-sm text-muted">
               {#if person.name}{atHandle(person.username)} ·
               {/if}{m.follow_open_tables({ count: person.openTables })}

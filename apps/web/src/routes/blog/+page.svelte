@@ -34,8 +34,9 @@
     <a
       href="/blog/rss.xml"
       class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start text-sm font-semibold text-link underline underline-offset-4 md:self-auto"
-      ><Icon name="feed" size={16} />{m.blog_feed()}</a
     >
+      <Icon name="feed" size={16} />{m.blog_feed()}
+    </a>
   </header>
 
   {#if !data.posts.length}
@@ -57,8 +58,9 @@
               <a
                 href={resolve('/blog/[slug]', { slug: post.slug })}
                 class="after:absolute after:inset-0 after:rounded-lg hover:underline"
-                >{post.title}</a
               >
+                {post.title}
+              </a>
             </h2>
             <p class="mt-2 leading-relaxed text-muted">{post.summary}</p>
             <PostTags tags={post.tags} class="mt-3" />

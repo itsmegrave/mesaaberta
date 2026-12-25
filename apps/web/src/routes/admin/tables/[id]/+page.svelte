@@ -40,9 +40,9 @@
     class="mt-6 p-4 md:p-5"
   >
     <DetailList>
-      <DetailRow label={m.admin_table_gm()} class="text-sm"
-        ><UserLink username={table.gm} label={`@${table.gm}`} /></DetailRow
-      >
+      <DetailRow label={m.admin_table_gm()} class="text-sm">
+        <UserLink username={table.gm} label={`@${table.gm}`} />
+      </DetailRow>
       <DetailRow label={m.admin_table_session()} class="text-sm">
         {dayLabel(table.startsAt, locale, table.timezone)} · {timeLabel(
           table.startsAt,
@@ -50,9 +50,9 @@
           table.timezone,
         )}
       </DetailRow>
-      <DetailRow label={m.admin_table_status()}
-        ><StatusBadge status={`table:${table.status}` as Status} /></DetailRow
-      >
+      <DetailRow label={m.admin_table_status()}>
+        <StatusBadge status={`table:${table.status}` as Status} />
+      </DetailRow>
     </DetailList>
   </Panel>
 

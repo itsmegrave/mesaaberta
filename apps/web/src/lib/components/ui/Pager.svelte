@@ -41,8 +41,10 @@
         class={step}
         href={href(page - 1)}
         aria-label={m.admin_profile_previous()}
-        title={m.admin_profile_previous()}><Icon name="chevron-left" /></a
+        title={m.admin_profile_previous()}
       >
+        <Icon name="chevron-left" />
+      </a>
     {/if}
     <span class="font-semibold">{m.admin_profile_page({ page, pages })}</span>
     {#if page < pages}
@@ -50,8 +52,10 @@
         class={step}
         href={href(page + 1)}
         aria-label={m.admin_profile_next()}
-        title={m.admin_profile_next()}><Icon name="chevron-right" /></a
+        title={m.admin_profile_next()}
       >
+        <Icon name="chevron-right" />
+      </a>
     {/if}
   </nav>
 {:else if pages > 1}
@@ -62,11 +66,14 @@
         href={href(page - 1)}
         rel="prev"
         aria-label={m.admin_profile_previous()}
-        title={m.admin_profile_previous()}><Icon name="chevron-left" size={18} /></a
+        title={m.admin_profile_previous()}
       >
+        <Icon name="chevron-left" size={18} />
+      </a>
     {:else}
-      <span class="{box} opacity-40" aria-hidden="true"><Icon name="chevron-left" size={18} /></span
-      >
+      <span class="{box} opacity-40" aria-hidden="true">
+        <Icon name="chevron-left" size={18} />
+      </span>
     {/if}
     {#each numbers as number, index (number ?? `gap-${index}`)}
       {#if number === null}
@@ -78,8 +85,10 @@
             : 'hover:preset-tonal'}"
           href={href(number)}
           aria-current={number === page ? 'page' : undefined}
-          aria-label={m.admin_pager_page({ page: number })}>{number}</a
+          aria-label={m.admin_pager_page({ page: number })}
         >
+          {number}
+        </a>
       {/if}
     {/each}
     {#if page < pages}
@@ -88,12 +97,14 @@
         href={href(page + 1)}
         rel="next"
         aria-label={m.admin_profile_next()}
-        title={m.admin_profile_next()}><Icon name="chevron-right" size={18} /></a
+        title={m.admin_profile_next()}
       >
+        <Icon name="chevron-right" size={18} />
+      </a>
     {:else}
-      <span class="{box} opacity-40" aria-hidden="true"
-        ><Icon name="chevron-right" size={18} /></span
-      >
+      <span class="{box} opacity-40" aria-hidden="true">
+        <Icon name="chevron-right" size={18} />
+      </span>
     {/if}
   </nav>
 {/if}

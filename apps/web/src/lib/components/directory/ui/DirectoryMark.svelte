@@ -24,12 +24,14 @@
   <span
     aria-hidden="true"
     class="flex shrink-0 items-center justify-center bg-surface-wash p-1 {box}"
-    ><img {src} alt="" loading="lazy" class="max-h-full max-w-full object-contain" /></span
   >
+    <img {src} alt="" loading="lazy" class="max-h-full max-w-full object-contain" />
+  </span>
 {:else}
   <span
     aria-hidden="true"
     class="flex shrink-0 items-center justify-center preset-filled-primary-500 font-bold tracking-tight {box}"
-    >{initialsOf(name)}</span
   >
+    {initialsOf(name)}
+  </span>
 {/if}

@@ -28,8 +28,9 @@
   <Dialog.Trigger
     class={triggerClass}
     aria-current={links.some((link) => link.current(pathname)) ? 'page' : undefined}
-    >{@render trigger()}</Dialog.Trigger
   >
+    {@render trigger()}
+  </Dialog.Trigger>
   {#if open}
     <Portal>
       <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-950/50" />
@@ -39,12 +40,12 @@
             <span class="h-1 w-9 rounded-full bg-surface-200-800"></span>
           </div>
           <div class="flex h-14 items-center justify-between pr-2 pl-5">
-            <Dialog.Title class="text-2xl font-semibold tracking-tight"
-              >{m.nav_explore()}</Dialog.Title
-            >
-            <Dialog.CloseTrigger class={buttonClass('ghost', 'icon')} aria-label={m.upload_close()}
-              ><Icon name="xmark" size={20} /></Dialog.CloseTrigger
-            >
+            <Dialog.Title class="text-2xl font-semibold tracking-tight">
+              {m.nav_explore()}
+            </Dialog.Title>
+            <Dialog.CloseTrigger class={buttonClass('ghost', 'icon')} aria-label={m.upload_close()}>
+              <Icon name="xmark" size={20} />
+            </Dialog.CloseTrigger>
           </div>
           <nav aria-label={m.nav_explore()} class="flex flex-col gap-1 px-2">
             {#each links as link (link.href)}

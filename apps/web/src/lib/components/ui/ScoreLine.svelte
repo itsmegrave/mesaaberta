@@ -36,15 +36,15 @@
   {#if scored}
     <span class="sr-only">{label}:</span>
     <Icon name="star" size={16} class="text-lamp" />
-    <span class="text-base font-bold text-surface-950-50 tabular-nums"
-      >{number.format(rating.score!)}</span
-    >
+    <span class="text-base font-bold text-surface-950-50 tabular-nums">
+      {number.format(rating.score!)}
+    </span>
     {#if suffix}<span>{suffix}</span>{/if}
-    <span
-      ><span aria-hidden="true">({rating.count})</span><span class="sr-only"
-        >, {m.rating_count({ count: rating.count })}</span
-      ></span
-    >
+    <span>
+      <span aria-hidden="true">({rating.count})</span><span class="sr-only">
+        , {m.rating_count({ count: rating.count })}
+      </span>
+    </span>
   {:else}
     <span class="sr-only">{label}:</span>
     <Icon name="game-icons:sprout" size={14} class="text-success-500" />

@@ -60,8 +60,10 @@
             <div class="min-w-0 flex-1">
               <a
                 href={routes.profile(person.username)}
-                class="block truncate text-lg font-semibold hover:underline">@{person.username}</a
+                class="block truncate text-lg font-semibold hover:underline"
               >
+                @{person.username}
+              </a>
               <p class="truncate text-sm text-muted">
                 {line ? `${line} · ` : ''}{m.match_played_tables({ count: person.tables })}
               </p>
@@ -80,9 +82,9 @@
             >
               <Icon name="send" size={18} />{m.match_played_again()}
             </PostButton>
-            <a href={routes.profile(person.username)} class={buttonClass('ghost')}
-              >{m.match_played_profile()}</a
-            >
+            <a href={routes.profile(person.username)} class={buttonClass('ghost')}>
+              {m.match_played_profile()}
+            </a>
           </div>
         </li>
       {/each}

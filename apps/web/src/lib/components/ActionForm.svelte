@@ -63,7 +63,8 @@
   class={className}
   {buttonClass}
   content={label ? undefined : (children ?? nothing)}
-  >{#if icon}<Icon name={icon} size={20} />{/if}{label}</PostButton
 >
+  {#if icon}<Icon name={icon} size={20} />{/if}{label}
+</PostButton>
 
 {#snippet nothing()}{/snippet}

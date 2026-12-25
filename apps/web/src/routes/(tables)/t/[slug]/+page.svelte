@@ -217,8 +217,9 @@
               <a
                 href="/tables?tag={encodeURIComponent(tag.slug)}"
                 class="chip h-7 rounded-lg bg-surface-wash px-2 text-xs font-semibold hover:preset-tonal"
-                >{tag.name}</a
               >
+                {tag.name}
+              </a>
             </li>
           {/each}
         </ul>
@@ -239,10 +240,12 @@
               <a
                 href={`/u/${encodeURIComponent(data.gmUsername)}`}
                 class="text-lg font-semibold text-surface-950-50 underline decoration-surface-200-800 underline-offset-3 hover:decoration-primary-500"
-                >{atHandle(table.gmName)}</a
               >
-              {#if data.badges?.gm}<span class="ml-2"><RosterBadge badgeId={data.badges.gm} /></span
-                >{/if}
+                {atHandle(table.gmName)}
+              </a>
+              {#if data.badges?.gm}<span class="ml-2">
+                  <RosterBadge badgeId={data.badges.gm} />
+                </span>{/if}
             {:else}
               <span class="text-lg font-semibold">{atHandle(table.gmName)}</span>
             {/if}
@@ -350,8 +353,9 @@
             {#each table.platforms as platform (platform.slug)}
               <span
                 class="chip h-6 rounded-lg border border-surface-200-800 px-2 text-xs font-semibold"
-                >{platform.name}</span
               >
+                {platform.name}
+              </span>
             {/each}
           </SummaryRow>
         {/if}
@@ -366,8 +370,9 @@
             <SummaryRow label={m.table_content_rating()}>
               <span
                 class="chip h-6 rounded-lg border border-surface-200-800 px-2 text-xs font-semibold"
-                >{contentRatingLabel(table.contentRating as ContentRating)}</span
               >
+                {contentRatingLabel(table.contentRating as ContentRating)}
+              </span>
             </SummaryRow>
           {/if}
         {/if}
@@ -376,8 +381,9 @@
             {#each orderedSafetyTools(table.safetyTools) as tool (tool)}
               <span
                 class="chip h-6 rounded-lg border border-surface-200-800 px-2 text-xs font-semibold"
-                >{safetyToolLabel(tool)}</span
               >
+                {safetyToolLabel(tool)}
+              </span>
             {/each}
           </SummaryRow>
         {/if}
@@ -404,8 +410,9 @@
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 font-semibold text-link underline underline-offset-4"
-            >{m.place_map()}<Icon name="external-link" size={16} /></a
           >
+            {m.place_map()}<Icon name="external-link" size={16} />
+          </a>
         </section>
       {/if}
 
@@ -522,8 +529,10 @@
           {:else if data.invitation}
             <a
               href={`/u/profile/invitations/${data.invitation.id}`}
-              class="{buttonClass('primary')} w-full font-semibold">{m.invitation_review()}</a
+              class="{buttonClass('primary')} w-full font-semibold"
             >
+              {m.invitation_review()}
+            </a>
           {:else if data.waitlist?.position}
             <p class="font-semibold">
               {m.table_waitlist_position({ position: data.waitlist.position })}
@@ -632,9 +641,9 @@
       <h2 class="text-2xl font-semibold">{m.rating_given_title()}</h2>
       <p class="mt-2 flex items-center gap-2">
         <Icon name="star" size={24} class="text-lamp" />
-        <strong class="text-2xl tabular-nums"
-          >{m.rating_score_label({ score: data.myRating.gmScore })}</strong
-        >
+        <strong class="text-2xl tabular-nums">
+          {m.rating_score_label({ score: data.myRating.gmScore })}
+        </strong>
       </p>
       {#if data.myRating.comment}
         <p class="mt-2 max-w-prose whitespace-pre-line">{data.myRating.comment}</p>

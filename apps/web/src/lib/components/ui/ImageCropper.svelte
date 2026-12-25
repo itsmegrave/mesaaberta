@@ -227,22 +227,28 @@
       type="button"
       class="btn size-12 rounded-lg btn-secondary"
       aria-label={m.image_crop_zoom_out()}
-      onclick={() => zoom(-0.1)}>−</MAButton
+      onclick={() => zoom(-0.1)}
     >
+      −
+    </MAButton>
     <MAButton
       size="custom"
       type="button"
       class="btn size-12 rounded-lg btn-secondary"
       aria-label={m.image_crop_zoom_in()}
-      onclick={() => zoom(0.1)}><Icon name="plus" size={18} /></MAButton
+      onclick={() => zoom(0.1)}
     >
+      <Icon name="plus" size={18} />
+    </MAButton>
     {#if onreplace}
       <MAButton
         size="custom"
         type="button"
         class="ml-auto btn h-11 rounded-lg btn-secondary px-4 font-semibold"
-        onclick={onreplace}>{m.upload_replace()}</MAButton
+        onclick={onreplace}
       >
+        {m.upload_replace()}
+      </MAButton>
     {/if}
   </div>
   <!-- The viewer takes its height from its width and the frame's ratio: a square box for a square

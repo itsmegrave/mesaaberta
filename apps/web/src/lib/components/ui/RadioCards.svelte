@@ -25,10 +25,11 @@
   <legend class="mb-2 font-semibold sm:col-span-2">{legend}</legend>
   {#each options as option (option.value)}<label
       class="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-surface-200-800 p-4 font-semibold has-checked:border-primary-500 has-checked:bg-primary-500/10"
-      ><input type="radio" {name} value={option.value} bind:group />{#if option.icon}<Icon
+    >
+      <input type="radio" {name} value={option.value} bind:group />{#if option.icon}<Icon
           name={option.icon}
           size={20}
-        />{/if}{option.label}</label
-    >{/each}
+        />{/if}{option.label}
+    </label>{/each}
   <FieldError id={name} class="" message={error} />
 </fieldset>

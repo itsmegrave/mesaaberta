@@ -48,9 +48,9 @@
   >
     <div class="flex items-baseline justify-between gap-3">
       <Slider.Label class="label-text font-semibold">{label}</Slider.Label>
-      <Slider.ValueText class="text-sm font-semibold"
-        >{m.form_capacity_seats({ count: seats })}</Slider.ValueText
-      >
+      <Slider.ValueText class="text-sm font-semibold">
+        {m.form_capacity_seats({ count: seats })}
+      </Slider.ValueText>
     </div>
     <Slider.Control class="flex h-11 items-center">
       <Slider.Track class="h-2 grow rounded-full bg-surface-200-800">

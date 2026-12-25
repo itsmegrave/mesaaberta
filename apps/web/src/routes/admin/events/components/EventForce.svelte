@@ -29,6 +29,7 @@
   }}
   error={(errors) => (errors._errors?.[0] || errors.id?.[0] ? m.admin_dialog_error() : undefined)}
   buttonClass="btn h-11 rounded-lg preset-tonal-primary px-4 font-semibold"
-  ><span aria-hidden="true">{m.admin_events_force()}</span>
-  <span class="sr-only">{m.admin_events_force_for({ type })}</span></PostButton
 >
+  <span aria-hidden="true">{m.admin_events_force()}</span>
+  <span class="sr-only">{m.admin_events_force_for({ type })}</span>
+</PostButton>

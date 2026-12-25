@@ -66,9 +66,9 @@
   {initialFocusEl}
 >
   {#if trigger}
-    <Dialog.Trigger class={triggerClass} aria-label={triggerLabel}
-      >{@render trigger()}</Dialog.Trigger
-    >
+    <Dialog.Trigger class={triggerClass} aria-label={triggerLabel}>
+      {@render trigger()}
+    </Dialog.Trigger>
   {/if}
   {#if open || !lazy || defaultOpen}
     <Portal>
@@ -89,13 +89,13 @@
             <!-- Edge to edge: the card's own padding (p-6) pulled back on three sides. -->
             <div class="-mx-6 -mt-6 mb-5 overflow-hidden rounded-t-lg">{@render media()}</div>
           {/if}
-          <Dialog.Title class="text-xl font-semibold"
-            >{#if typeof title === 'string'}{title}{:else}{@render title()}{/if}</Dialog.Title
-          >
+          <Dialog.Title class="text-xl font-semibold">
+            {#if typeof title === 'string'}{title}{:else}{@render title()}{/if}
+          </Dialog.Title>
           {#if description}
-            <Dialog.Description class="mt-2 text-surface-700-300"
-              >{#if typeof description === 'string'}{description}{:else}{@render description()}{/if}</Dialog.Description
-            >
+            <Dialog.Description class="mt-2 text-surface-700-300">
+              {#if typeof description === 'string'}{description}{:else}{@render description()}{/if}
+            </Dialog.Description>
           {/if}
           {@render children()}
         </Dialog.Content>

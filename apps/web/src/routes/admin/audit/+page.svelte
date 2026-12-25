@@ -154,8 +154,9 @@
             <time
               datetime={entry.at.toISOString()}
               class="w-24 shrink-0 pt-0.5 text-sm text-muted tabular-nums"
-              >{timeLabel(entry.at, locale, zone)}</time
             >
+              {timeLabel(entry.at, locale, zone)}
+            </time>
             <div class="min-w-0 flex-1">
               <p class="font-semibold wrap-break-word">
                 <UserText text={entryText(entry)} username={entry.subject} />
@@ -163,8 +164,9 @@
                   <a
                     class="ml-1 anchor text-sm font-normal"
                     href={`/admin/${entry.bug ? 'bugs' : 'reports'}/${entry.reportId}`}
-                    >{entry.bug ? m.admin_audit_see_bug() : m.admin_audit_see_report()}</a
                   >
+                    {entry.bug ? m.admin_audit_see_bug() : m.admin_audit_see_report()}
+                  </a>
                 {/if}
               </p>
               <p class="text-sm text-muted">
