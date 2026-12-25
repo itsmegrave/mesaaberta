@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-25",
+    "title": "Sua Retrospectiva de 2026",
+    "summary": "A Retrospectiva do seu ano continua à mão durante todo o mês de janeiro.",
+    "changes": [
+      {
+        "kind": "improved",
+        "title": "Retrospectiva até o fim de janeiro",
+        "description": "O link da Retrospectiva no seu perfil mudava para o ano novo na noite de 31 de dezembro, ainda sem nada para mostrar. Agora ele fica em 2026 até o fim de janeiro."
+      }
+    ]
+  },
+  {
     "date": "2026-12-15",
     "title": "Início mais arrumado",
     "summary": "O Início de quem entrou na conta ficou mais enxuto: menos repetição e menos espaço vazio.",
