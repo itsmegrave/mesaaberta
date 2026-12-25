@@ -80,39 +80,66 @@ export async function closeSession(
   return sessionId;
 }
 
+type Row = { id: string; startsAt: Date; pinned: boolean; movedFrom: Date | null };
+
 /**
- * Undoes what closing a table as not held did to its next sessions: the ones it cancelled are
- * scheduled again, with their notes and who signed up to play them. Nothing else writes a session of
- * a closed table, so they are the ones cancelled since the session that did not happen was closed;
- * a session the GM called off before that stays cancelled. `syncTableSessions` then moves the first
- * to the table's new date, as with a postponement; when one of them is already on `startsAt`, it is
- * the next session, and the ones before it stay cancelled.
- * shortcut: closing deletes the later weekly dates, so their notes and sign-ups are gone; cancel them
- * there instead if that is ever missed.
+ * The next sessions that closing a table as not held cancelled, in order. Nothing else writes a
+ * session of a closed table, so they are the ones cancelled since the session that did not happen
+ * was closed; a session the GM called off before that is not one of them.
  */
-export async function reviveSessions(tx: AnyDb, tableId: string, startsAt: Date): Promise<void> {
-  const [last] = await tx
+export async function cancelledByClosing(db: AnyDb, tableId: string): Promise<Row[]> {
+  const [last] = await db
     .select({ closedAt: tableSessions.updatedAt })
     .from(tableSessions)
     .where(and(eq(tableSessions.tableId, tableId), eq(tableSessions.status, 'not_held')))
     .orderBy(desc(tableSessions.updatedAt))
     .limit(1);
-  if (!last) return;
-  const byClosing = and(
-    eq(tableSessions.tableId, tableId),
-    gte(tableSessions.updatedAt, last.closedAt),
-  );
-  const [onDate] = await tx
-    .select({ id: tableSessions.id })
+  if (!last) return [];
+  return db
+    .select({
+      id: tableSessions.id,
+      startsAt: tableSessions.startsAt,
+      pinned: tableSessions.pinned,
+      movedFrom: tableSessions.movedFrom,
+    })
     .from(tableSessions)
     .where(
-      and(byClosing, eq(tableSessions.status, 'cancelled'), eq(tableSessions.startsAt, startsAt)),
+      and(
+        eq(tableSessions.tableId, tableId),
+        eq(tableSessions.status, 'cancelled'),
+        gte(tableSessions.updatedAt, last.closedAt),
+      ),
     )
-    .limit(1);
+    .orderBy(asc(tableSessions.startsAt));
+}
+
+/** A date the weekly rule wrote, among these sessions: extra ones are on days of their own. */
+export function ruleDateOf(rows: Row[]): Date | undefined {
+  for (const row of rows) {
+    const date = row.pinned ? row.movedFrom : row.startsAt;
+    if (date) return date;
+  }
+}
+
+/**
+ * Undoes what closing a table as not held did to its next sessions: the ones it cancelled (`rows`)
+ * are scheduled again, with their notes and who signed up to play them. `syncTableSessions` then
+ * moves the first to the table's new date, as with a postponement; when one of them is already on
+ * `startsAt`, it is the next session, and the ones before it stay cancelled.
+ * shortcut: closing deletes the later weekly dates, so their notes and sign-ups are gone; cancel them
+ * there instead if that is ever missed.
+ */
+export async function reviveSessions(tx: AnyDb, rows: Row[], startsAt: Date): Promise<void> {
+  const onDate = rows.some((row) => row.startsAt.getTime() === startsAt.getTime());
+  const back = onDate ? rows.filter((row) => row.startsAt >= startsAt) : rows;
+  if (back.length === 0) return;
   await applyTransition(tx, {
     table: tableSessions,
     status: tableSessions.status,
-    where: onDate ? and(byClosing, gte(tableSessions.startsAt, startsAt)) : byClosing,
+    where: inArray(
+      tableSessions.id,
+      back.map(({ id }) => id),
+    ),
     machine: tableSessionMachine,
     from: 'cancelled',
     event: 'REOPEN',
@@ -123,8 +150,6 @@ const WEEK = 7 * 24 * 3_600_000;
 
 /** How many dates a weekly table keeps written out ahead, the next one included. */
 export const UPCOMING_SESSIONS = 4;
-
-type Row = { id: string; startsAt: Date; pinned: boolean; movedFrom: Date | null };
 
 /** Cancels the pinned rows (the GM made them: they stay in the history) and deletes the rest. */
 async function dropSessions(tx: AnyDb, rows: Row[]) {

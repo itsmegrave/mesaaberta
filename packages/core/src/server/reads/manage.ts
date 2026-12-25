@@ -3,7 +3,7 @@ import { can, playerRatingOpen, type Actor } from '../auth/policy';
 import { loadManage } from '../tables/manage';
 import { listWaitlist } from '../registrations/waitlist';
 import { instantToLocal, nextWeeklySession, weeklyInterval } from '../tables/schedule';
-import { listSessions } from '../tables/sessions';
+import { cancelledByClosing, listSessions, ruleDateOf } from '../tables/sessions';
 import { withSeats } from '../tables/session-signups';
 
 function nextSessionOf(
@@ -45,6 +45,13 @@ export async function readManage(db: AnyDb, actor: Actor | null, slug: string, n
             session.startsAt > now,
         ) ?? null)
       : null;
+  // What a table closed as not held would go on from: its own date when still ahead (edited after
+  // closing), or the first session the closing cancelled.
+  const cancelled = table.status === 'not_held' ? await cancelledByClosing(db, id) : [];
+  const reopensAt =
+    table.status === 'not_held'
+      ? [table.startsAt, ...cancelled.map(({ startsAt }) => startsAt)].find((date) => date > now)
+      : undefined;
   return {
     table,
     // A concluded table is frozen (its ratings describe it as it was): no edit link to a 403.
@@ -66,11 +73,11 @@ export async function readManage(db: AnyDb, actor: Actor | null, slug: string, n
     // already scheduled, or a weekly campaign's next date.
     nextSession:
       (scheduledNext && instantToLocal(scheduledNext.startsAt, manage.table.timezone)) ??
-      // A closed table whose date is still ahead reopens on it.
-      (table.status === 'not_held' && table.startsAt > now
-        ? instantToLocal(table.startsAt, table.timezone)
-        : null) ??
-      nextSessionOf(manage.table, now),
+      (reopensAt && instantToLocal(reopensAt, table.timezone)) ??
+      nextSessionOf(
+        { ...manage.table, startsAt: ruleDateOf(cancelled) ?? manage.table.startsAt },
+        now,
+      ),
     // The next session is already on the list: "A mesa continua?" shows it instead of asking.
     scheduledNext: scheduledNext && {
       number: scheduledNext.number,

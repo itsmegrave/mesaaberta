@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { and, asc, eq } from 'drizzle-orm';
+import { readManage } from '@mesaaberta/core/server/reads/manage';
 import {
   events,
   gameTables,
@@ -506,12 +507,41 @@ describe('table sessions follow the table', () => {
 
     it.each([
       ['an extra session', { pinned: true }, '2026-10-17', ['10-17', '10-22', '10-29', '11-05']],
-      ['a one-off weekday', undefined, '2026-10-10', ['10-10', '10-15', '10-22', '10-29']],
+      ['a one-off weekday', undefined, '2026-10-10', ['10-10', '10-22', '10-29', '11-05']],
       ['over a year later', undefined, '2027-12-04', ['12-04', '12-09', '12-16', '12-23']],
     ])('keeps the weekday of the series when it goes on from %s', async (_, extra, day, dates) => {
       const { table } = await closedWith(extra);
 
       await reopenTable(test.db, gm, table.slug, `${day}T05:00`, now);
+
+      const rows = await sessionsOf(table.id);
+      expect(
+        rows
+          .filter(({ status }) => status === 'scheduled')
+          .map(({ startsAt }) => startsAt.toISOString().slice(5, 10)),
+      ).toEqual(dates);
+    });
+
+    it.each([
+      ['its usual weekday', '2026-10-22', ['10-22', '10-29', '11-05', '11-12']],
+      ['another day', '2026-10-24', ['10-24', '10-29', '11-05', '11-12']],
+    ])('goes back to the series after a one-off session, on %s', async (_, day, dates) => {
+      // A Thursday table whose Saturday extra is the session that did not happen.
+      const table = await awaitingTable({ startsAt: new Date('2026-10-17T08:00:00Z') });
+      await test.db.insert(tableSessions).values(
+        ['2026-10-22', '2026-10-29', '2026-11-05'].map((date) => ({
+          tableId: table.id,
+          startsAt: new Date(`${date}T08:00:00Z`),
+          durationMinutes: 180,
+        })),
+      );
+      await markTableNotHeld(test.db, gm, table.slug);
+      const later = new Date('2026-10-18T12:00:00Z');
+      expect(await readManage(test.db, gm, table.slug, later)).toMatchObject({
+        nextSession: '2026-10-22T05:00',
+      });
+
+      await reopenTable(test.db, gm, table.slug, `${day}T05:00`, later);
 
       const rows = await sessionsOf(table.id);
       expect(

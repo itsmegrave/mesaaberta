@@ -15,7 +15,9 @@ import { markedPresentAt } from './attendance';
 import {
   closeSession,
   nextScheduledAfter,
+  cancelledByClosing,
   reviveSessions,
+  ruleDateOf,
   syncTableSessions,
   type Attendance,
 } from './sessions';
@@ -496,8 +498,9 @@ export async function reopenTable(
       set: { startsAt, icalSequence: table.icalSequence + 1 },
     });
     if (!reopened) throw new Forbidden('table:reopen');
-    await reviveSessions(tx, table.id, startsAt);
-    await syncTableSessions(tx, [table.id], { grid: table.startsAt });
+    const cancelled = await cancelledByClosing(tx, table.id);
+    await reviveSessions(tx, cancelled, startsAt);
+    await syncTableSessions(tx, [table.id], { grid: ruleDateOf(cancelled) ?? table.startsAt });
     return recordEvent(tx, {
       type: 'TableUpdated',
       actorId: actor!.id,
