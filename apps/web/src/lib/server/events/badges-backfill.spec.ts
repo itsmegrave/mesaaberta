@@ -40,6 +40,8 @@ beforeAll(async () => {
       gmId: gm,
       systemId: system.id,
       status: 'concluded',
+      // Before sessions were tracked, when a concluded table counts as one.
+      createdAt: new Date('2026-08-01T00:00:00Z'),
     })
     .returning();
   await test.db.insert(registrations).values([

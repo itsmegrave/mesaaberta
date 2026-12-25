@@ -20,7 +20,8 @@ import { ruleBadges } from './rules';
 /** Who an event may have earned a badge for. */
 async function candidates(db: AnyDb, event: StoredEvent): Promise<string[]> {
   switch (event.type) {
-    case 'TableConcluded': {
+    case 'TableConcluded':
+    case 'TableSessionHeld': {
       const [table] = await db
         .select({ gmId: gameTables.gmId })
         .from(gameTables)
@@ -127,6 +128,7 @@ export const badgeHandler: Handler = {
   name: 'badges-v1',
   types: [
     'TableConcluded',
+    'TableSessionHeld',
     'RatingSubmitted',
     'PartnerApproved',
     'ProfileUpdated',

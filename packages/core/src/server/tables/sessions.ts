@@ -1,7 +1,14 @@
 // Relative imports only: the Cron Trigger's Worker entry bundles this file without `#lib`.
 import { and, asc, desc, eq, gt, gte, inArray, sql } from 'drizzle-orm';
 import type { AnyDb } from '../db/client';
-import { events, gameTables, tableSessionAttendance, tableSessions } from '../db/schema';
+import {
+  events,
+  gameTables,
+  registrations,
+  tableSessionAttendance,
+  tableSessions,
+  tableSessionSignups,
+} from '../db/schema';
 import { nextWeeklySession, weeklyInterval } from './schedule';
 import { SESSION_OUTCOME, tableSessionMachine } from '../../tables/session-machine';
 import { applyTransition } from '../state/transition';
@@ -23,6 +30,8 @@ export type Attendance = { present: string[]; absent: string[] };
  * The session that started at `startsAt` is over: it happened (`held`, with who showed up when the
  * GM said) or did not (`not_held`). Takes the scheduled row of that date, or the table's earliest
  * scheduled one; a table with none (made before sessions were tracked, or missed) gets the row now.
+ * A session held with nobody saying who came records its players as present (`seatedPlayers`), so it
+ * stays theirs, badges included, if they leave the table later.
  */
 export async function closeSession(
   tx: AnyDb,
@@ -64,8 +73,10 @@ export async function closeSession(
     sessionId = created.id;
   }
 
+  const present =
+    attendance?.present ?? (status === 'held' ? await seatedPlayers(tx, table.id, sessionId) : []);
   const rows = [
-    ...(attendance?.present ?? []).map((playerId) => ({ sessionId, playerId, attended: true })),
+    ...present.map((playerId) => ({ sessionId, playerId, attended: true })),
     ...(attendance?.absent ?? []).map((playerId) => ({ sessionId, playerId, attended: false })),
   ];
   if (rows.length > 0) {
@@ -145,6 +156,38 @@ export async function reviveSessions(tx: AnyDb, rows: Row[], startsAt: Date): Pr
     from: 'cancelled',
     event: 'REOPEN',
   });
+}
+
+/**
+ * Who stands for a session nobody answered about: at a Campanha aberta with sign-ups, whoever was
+ * going; otherwise every confirmed player, but one already marked absent from a one-shot.
+ */
+async function seatedPlayers(tx: AnyDb, tableId: string, sessionId: string): Promise<string[]> {
+  const going = await tx
+    .select({ id: tableSessionSignups.playerId })
+    .from(tableSessionSignups)
+    .innerJoin(gameTables, eq(gameTables.id, tableSessionSignups.tableId))
+    .where(
+      and(
+        eq(tableSessionSignups.sessionId, sessionId),
+        eq(tableSessionSignups.status, 'going'),
+        // The GM may have changed the kind since; the sign-ups stay.
+        eq(gameTables.kind, 'open'),
+      ),
+    );
+  if (going.length > 0) return going.map(({ id }) => id);
+  const seated = await tx
+    .select({ id: registrations.playerId })
+    .from(registrations)
+    .innerJoin(gameTables, eq(gameTables.id, registrations.tableId))
+    .where(
+      and(
+        eq(registrations.tableId, tableId),
+        eq(registrations.status, 'confirmed'),
+        sql`(${gameTables.kind} <> 'one_shot' or ${registrations.attended} is distinct from false)`,
+      ),
+    );
+  return seated.map(({ id }) => id);
 }
 
 const WEEK = 7 * 24 * 3_600_000;
@@ -343,7 +386,8 @@ export type SessionRow = {
   movedFrom: Date | null;
   /** For quem mestra, a session that happened: how many of the seated players came. */
   present: { count: number; of: number } | null;
-  /** For a player, a session that happened: whether they were there (null when nobody said). */
+  /** For a player, a session that happened: whether they were there. Closed without an answer, it
+   * says so of everyone with a place (null for one closed before that was recorded). */
   attended: boolean | null;
   /** A campanha aberta's session ahead: its places (`withSeats`); absent or null otherwise. */
   seats?: SessionSeats | null;

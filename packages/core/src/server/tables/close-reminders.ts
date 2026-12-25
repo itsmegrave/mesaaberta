@@ -195,7 +195,7 @@ async function autoClose(db: AnyDb, table: DueTable, now: Date): Promise<string 
     });
     if (!moved) return null;
     const updated = moved.rows[0] as { durationMinutes: number };
-    // Held, with nobody said absent: the session's attendance is left unrecorded.
+    // Held, with nobody said absent: `closeSession` records everyone with a seat as present.
     await closeSession(
       tx as unknown as AnyDb,
       { id: table.id, startsAt: table.startsAt, durationMinutes: updated.durationMinutes },

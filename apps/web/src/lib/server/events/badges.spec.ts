@@ -11,12 +11,15 @@ import {
   registrations,
   reports,
   systems,
+  tableSessionAttendance,
+  tableSessions,
+  tableSessionSignups,
   tags,
   userBadges,
 } from '@mesaaberta/core/server/db/schema';
 import { createTestDb } from '../db/test-db';
 import { badgeHandler, badgeNoticeHandler } from '@mesaaberta/core/server/badges/handlers';
-import { BADGES } from '@mesaaberta/core/server/badges/catalog';
+import { BADGES, statsFor } from '@mesaaberta/core/server/badges/catalog';
 import type { DomainEvent, StoredEvent } from '@mesaaberta/core/server/events/types';
 
 let test: Awaited<ReturnType<typeof createTestDb>>;
@@ -55,6 +58,9 @@ const stored = (event: DomainEvent): StoredEvent => ({
   attempts: 0,
 });
 
+/** Before sessions were tracked, when a concluded table counts as one. */
+const untracked = { createdAt: new Date('2026-08-01T00:00:00Z') };
+
 /** A concluded table with its players; `absent` are marked as not having shown up. */
 async function concluded(
   players: string[],
@@ -76,6 +82,7 @@ async function concluded(
       gmId: gm,
       systemId: system,
       status: 'concluded',
+      ...untracked,
       ...(inPerson ? { modality: 'in_person' as const, locationArea: 'Centro' } : {}),
     })
     .returning();
@@ -267,6 +274,7 @@ describe('badges-v1, phase 2', () => {
         gmId: gm,
         systemId: system,
         status,
+        ...untracked,
       })
       .returning();
     if (players.length)
@@ -479,6 +487,186 @@ describe('badges-v1, phase 2', () => {
     expect(await held(p1)).toContain('curator');
     await test.db.delete(tags).where(eq(tags.id, tag.id));
   });
+});
+
+describe('counting by session', () => {
+  const day = (n: number) => new Date(Date.UTC(2026, 10, n, 20));
+
+  /** A table still going, with players who got their seat on the given day (the 1st by default). */
+  async function campaign(
+    players: Record<string, Partial<typeof registrations.$inferInsert>>,
+    values: Partial<typeof gameTables.$inferInsert> = {},
+  ) {
+    const slug = `session-${++counter}`;
+    const [table] = await test.db
+      .insert(gameTables)
+      .values({
+        slug,
+        title: slug,
+        kind: 'campaign',
+        capacity: 5,
+        startsAt: day(28),
+        durationMinutes: 180,
+        timezone: 'America/Sao_Paulo',
+        gmId: gm,
+        systemId: systemIds[0],
+        status: 'active',
+        // Only a campaign repeats (a check on the table says so).
+        recurrence: (values.kind ?? 'campaign') === 'campaign' ? 'weekly' : null,
+        ...values,
+      })
+      .returning();
+    const seats = Object.entries(players).map(([playerId, seat]) => ({
+      tableId: table.id,
+      playerId,
+      status: 'confirmed' as const,
+      createdAt: day(1),
+      ...seat,
+    }));
+    if (seats.length) await test.db.insert(registrations).values(seats);
+    return table;
+  }
+
+  async function session(
+    table: { id: string },
+    n: number,
+    attendance: Record<string, boolean> = {},
+    status: 'held' | 'not_held' | 'scheduled' = 'held',
+  ) {
+    const [row] = await test.db
+      .insert(tableSessions)
+      .values({ tableId: table.id, startsAt: day(n), durationMinutes: 180, status })
+      .returning();
+    const rows = Object.entries(attendance).map(([playerId, attended]) => ({
+      sessionId: row.id,
+      playerId,
+      attended,
+    }));
+    if (rows.length) await test.db.insert(tableSessionAttendance).values(rows);
+    return row;
+  }
+
+  const played = (who: string) => statsFor(test.db, who).sessionsPlayed();
+  const run = () => statsFor(test.db, gm).sessionsRun();
+
+  it('awards the players and the GM of a campaign still going when a session is held', async () => {
+    const table = await campaign({ [p1]: {} });
+    for (let n = 2; n <= 6; n += 1) await session(table, n, { [p1]: true });
+    const event = stored({
+      type: 'TableSessionHeld',
+      payload: {
+        tableId: table.id,
+        slug: table.slug,
+        title: table.title,
+        nextStartsAt: day(28).toISOString(),
+      },
+    });
+
+    expect(badgeHandler.types).toContain('TableSessionHeld');
+    await badgeHandler.handle(event, test.db);
+    expect(await held(p1)).toEqual(expect.arrayContaining(['first-table', 'regular-player-1']));
+    expect(await held(gm)).toEqual(expect.arrayContaining(['gm-first', 'gm-master-1']));
+  });
+
+  it('counts only held sessions, and one per session once the table is concluded', async () => {
+    const table = await campaign({ [p1]: {} }, { status: 'concluded' });
+    await session(table, 2);
+    await session(table, 3);
+    await session(table, 4, {}, 'not_held');
+    await session(table, 5, {}, 'scheduled');
+
+    expect(await played(p1)).toBe(2);
+    expect(await run()).toBe(2);
+  });
+
+  it('leaves out the sessions a player missed or that came before their seat', async () => {
+    const table = await campaign({ [p1]: { attended: false }, [p2]: { createdAt: day(3) } });
+    await session(table, 2, { [p1]: false });
+    // Closed before attendance was recorded: a past absence says nothing about this session.
+    await session(table, 4);
+
+    expect(await played(p1)).toBe(1);
+    expect(await played(p2)).toBe(1);
+  });
+
+  it('keeps the sessions of someone who left the table after playing', async () => {
+    const table = await campaign({});
+    await session(table, 2, { [p1]: true });
+
+    expect(await played(p1)).toBe(1);
+    expect(await run()).toBe(1);
+    expect(await statsFor(test.db, gm).playersWelcomed()).toBe(1);
+  });
+
+  it('counts a Campanha aberta session for who was going, or the roster when nobody signed up', async () => {
+    const table = await campaign({ [p1]: {}, [p2]: {} }, { kind: 'open', sessionSize: 3 });
+    const { id: sessionId } = await session(table, 2);
+    await test.db.insert(tableSessionSignups).values([
+      { sessionId, tableId: table.id, playerId: p1, status: 'going' },
+      { sessionId, tableId: table.id, playerId: p2, status: 'waiting' },
+    ]);
+    expect(await played(p1)).toBe(1);
+    expect(await played(p2)).toBe(0);
+
+    await session(table, 3);
+    expect(await played(p2)).toBe(1);
+  });
+
+  it('gives the GM nothing for a session nobody played', async () => {
+    const empty = await campaign({});
+    await session(empty, 2);
+    const missed = await campaign({ [p1]: {} });
+    await session(missed, 2, { [p1]: false });
+
+    expect(await run()).toBe(0);
+  });
+
+  it('counts systems, in-person sessions, people and full tables from the first held session', async () => {
+    const table = await campaign(
+      { [p1]: {}, [p2]: {} },
+      { capacity: 2, modality: 'in_person', locationArea: 'Centro' },
+    );
+    await session(table, 2);
+    await session(table, 3);
+    const stats = statsFor(test.db, gm);
+
+    expect(await stats.systemsRun()).toBe(1);
+    expect(await stats.inPersonSessions()).toBe(2);
+    expect(await stats.playersWelcomed()).toBe(2);
+    expect(await stats.fullTablesRun()).toBe(1);
+    expect(await statsFor(test.db, p1).systemsPlayed()).toBe(1);
+  });
+
+  it('counts nothing for a campaign finished with no session held', async () => {
+    const table = await campaign({ [p1]: {} }, { status: 'concluded' });
+    await session(table, 2, {}, 'not_held');
+
+    expect(await played(p1)).toBe(0);
+    expect(await run()).toBe(0);
+  });
+
+  it('counts a one-shot once, for a seat given after it began too', async () => {
+    const table = await campaign(
+      { [p1]: { createdAt: day(3) }, [p2]: { attended: false } },
+      { kind: 'one_shot', status: 'concluded', startsAt: day(2) },
+    );
+    await session(table, 2);
+
+    expect(await played(p1)).toBe(1);
+    expect(await statsFor(test.db, p1).oneShotsPlayed()).toBe(1);
+    expect(await played(p2)).toBe(0);
+  });
+
+  it.each(['disabled', 'cancelled', 'removed'] as const)(
+    'starts the word kept over at a table %s',
+    async (status) => {
+      for (let n = 1; n <= 3; n += 1) await campaign({}, { status: 'concluded', startsAt: day(n) });
+      await campaign({}, { status, startsAt: day(4) });
+      await campaign({}, { status: 'concluded', startsAt: day(5) });
+
+      expect(await statsFor(test.db, gm).tablesKeptInARow()).toBe(1);
+    },
+  );
 });
 
 describe('badge-notice-v1', () => {

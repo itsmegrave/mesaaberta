@@ -13,8 +13,14 @@ import { ruleBadges } from './rules';
 export type BadgeKind = 'rule' | 'backfill' | 'manual';
 
 /** Every badge id there is, in the catalog's order (the extensions' after), with how it is given. */
-export const knownBadges = (): readonly { badgeId: string; kind: BadgeKind }[] => [
-  ...ruleBadges().map((rule) => ({ badgeId: rule.id, kind: 'rule' as const })),
+export const knownBadges = (
+  rules = ruleBadges(),
+): readonly { badgeId: string; kind: BadgeKind }[] => [
+  // An extension's badge that no event triggers is given by its own admin action.
+  ...rules.map((rule) => ({
+    badgeId: rule.id,
+    kind: rule.triggers.length > 0 ? ('rule' as const) : ('manual' as const),
+  })),
   { badgeId: PIONEER_BADGE, kind: 'backfill' },
   ...MANUAL_BADGES.map((badgeId) => ({ badgeId, kind: 'manual' as const })),
 ];

@@ -227,8 +227,16 @@ async function markAttendance(
       .set({ attended: false })
       .where(and(inTable, inArray(registrations.playerId, absent)));
   }
-  const missed = seated.filter(({ id }) => !present.has(id)).map(({ id }) => id);
-  return { absent, session: { present: here, absent: missed } };
+  // A rating says they played some session of a table that goes on, not this one.
+  const came = keepPresent ? new Set(presentPlayerIds) : present;
+  const ids = seated.map(({ id }) => id);
+  return {
+    absent,
+    session: {
+      present: ids.filter((id) => came.has(id)),
+      absent: ids.filter((id) => !came.has(id)),
+    },
+  };
 }
 
 /**

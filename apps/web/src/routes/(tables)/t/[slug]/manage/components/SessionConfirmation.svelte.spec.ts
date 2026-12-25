@@ -92,11 +92,24 @@ describe('SessionConfirmation', () => {
     expect(new FormData(form).getAll('present')).toEqual([players[0].playerId]);
   });
 
-  it('locks a player who already rated as present, and still sends them', async () => {
+  it('lets a player who rated a table that goes on be absent this time', async () => {
     render(SessionConfirmation, {
       next: '/t/mesa/manage',
       players: [players[0], { ...players[1], rated: true }],
       multi: true,
+      step: 'presenca',
+    });
+    await openAttendance();
+
+    await page.getByRole('checkbox', { name: /^bia/ }).click();
+    const form = page.getByRole('checkbox', { name: /^ana/ }).element().closest('form')!;
+    expect(new FormData(form).getAll('present')).toEqual([players[0].playerId]);
+  });
+
+  it('locks a one-shot player who already rated as present, and still sends them', async () => {
+    render(SessionConfirmation, {
+      next: '/t/mesa/manage',
+      players: [players[0], { ...players[1], rated: true }],
       step: 'presenca',
     });
     await openAttendance();

@@ -33,7 +33,7 @@ export type HistoryEntry = {
   bug: boolean;
 };
 
-/** `retentionDays`: events are deleted after it, so a history reaches back only that far. */
+/** `retentionDays`: a history reaches back that far; removals from a table stay longer. */
 export type History = { entries: HistoryEntry[]; more: boolean; retentionDays: number };
 
 /**
