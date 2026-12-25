@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import * as Sentry from '@sentry/node';
 import { setRequestContextStore } from '@mesaaberta/contracts';
 import { Hono } from 'hono';
-import { routePath } from 'hono/route';
+import { routeName } from '../route-name';
 import {
   sentryOptionsForApp,
   sentryReleaseFor,
@@ -61,7 +61,7 @@ app.use('*', async (c, next) => {
   const started = performance.now();
   await next();
   metrics.observe({
-    route: routePath(c, -1) === '/*' ? '/unmatched' : routePath(c, -1),
+    route: routeName(c) === '/*' ? '/unmatched' : routeName(c),
     method: c.req.method,
     status: c.res.status,
     seconds: (performance.now() - started) / 1000,

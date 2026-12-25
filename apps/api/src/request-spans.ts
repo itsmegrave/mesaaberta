@@ -1,5 +1,5 @@
 import { createMiddleware } from 'hono/factory';
-import { routePath } from 'hono/route';
+import { routeName } from './route-name';
 
 type Span = unknown;
 
@@ -36,8 +36,7 @@ export const requestSpans = (sdk: RequestSpanSdk) =>
               { op: 'http.server', name: c.req.method, forceTransaction: true },
               async (span) => {
                 await next();
-                // -1 is the matched route; without it this is the middleware's own `/*`.
-                const route = routePath(c, -1) === '/*' ? '/unmatched' : routePath(c, -1);
+                const route = routeName(c) === '/*' ? '/unmatched' : routeName(c);
                 sdk.updateSpanName(span, `${c.req.method} ${route}`);
                 sdk.setHttpStatus(span, c.res.status);
               },
