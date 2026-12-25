@@ -3,7 +3,7 @@ import { can, playerRatingOpen, type Actor } from '../auth/policy';
 import { loadManage } from '../tables/manage';
 import { listWaitlist } from '../registrations/waitlist';
 import { instantToLocal, nextWeeklySession, weeklyInterval } from '../tables/schedule';
-import { listSessions } from '../tables/sessions';
+import { afterClosing, listSessions } from '../tables/sessions';
 import { withSeats } from '../tables/session-signups';
 
 function nextSessionOf(
@@ -45,6 +45,15 @@ export async function readManage(db: AnyDb, actor: Actor | null, slug: string, n
             session.startsAt > now,
         ) ?? null)
       : null;
+  // What a table closed as not held would go on from: its own date when still ahead (edited after
+  // closing), or the first session the closing cancelled.
+  const closed = table.status === 'not_held' ? await afterClosing(db, manage.table) : null;
+  const reopensAt = closed
+    ? [
+        table.startsAt,
+        ...(closed.edited ? [] : closed.cancelled.map(({ startsAt }) => startsAt)),
+      ].find((date) => date > now)
+    : undefined;
   return {
     table,
     // A concluded table is frozen (its ratings describe it as it was): no edit link to a 403.
@@ -56,11 +65,18 @@ export async function readManage(db: AnyDb, actor: Actor | null, slug: string, n
       tableStatus: manage.table.status,
       kind: manage.table.kind,
     }),
+    // Closed as not held by mistake: the GM may open it again.
+    canReopen: can(actor, 'table:reopen', {
+      gmId,
+      tableStatus: manage.table.status,
+      kind: manage.table.kind,
+    }),
     // The next session after this one, in the table's zone, to prefill the answer: the next one
     // already scheduled, or a weekly campaign's next date.
     nextSession:
       (scheduledNext && instantToLocal(scheduledNext.startsAt, manage.table.timezone)) ??
-      nextSessionOf(manage.table, now),
+      (reopensAt && instantToLocal(reopensAt, table.timezone)) ??
+      nextSessionOf({ ...manage.table, startsAt: closed?.ruleDate ?? manage.table.startsAt }, now),
     // The next session is already on the list: "A mesa continua?" shows it instead of asking.
     scheduledNext: scheduledNext && {
       number: scheduledNext.number,

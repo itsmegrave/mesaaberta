@@ -13,6 +13,7 @@ describe('table lifecycle', () => {
     ['draft', 'DISABLE', 'disabled'],
     ['active', 'DISABLE', 'disabled'],
     ['not_held', 'DISABLE', 'disabled'],
+    ['not_held', 'REOPEN', 'active'],
   ] as const)('moves %s to the right status on %s', (from, event, to) => {
     expect(nextStatus(from, event)).toBe(to);
   });
@@ -28,6 +29,8 @@ describe('table lifecycle', () => {
     ['concluded', 'DISABLE'],
     ['disabled', 'DISABLE'],
     ['active', 'PUBLISH'],
+    ['concluded', 'REOPEN'],
+    ['disabled', 'REOPEN'],
   ] as const)('has no move from %s on %s: an answer is only asked once', (from, event) => {
     expect(nextStatus(from, event)).toBeNull();
   });

@@ -107,6 +107,13 @@ export const confirmationActions = {
     'postpone',
     ({ startsAtLocal }) => ({ startsAtLocal }),
   ),
+  // The GM opens again a campaign or adventure closed as not held.
+  reopen: confirmationAction(
+    postponeSchema,
+    ['startsAtLocal', 'next'],
+    'reopen',
+    ({ startsAtLocal }) => ({ startsAtLocal }),
+  ),
 };
 
 /** Gerenciar mesa → Sessões is on for the person (`use_table_sessions`). */

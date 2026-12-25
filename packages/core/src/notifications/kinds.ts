@@ -139,6 +139,8 @@ export type TableMetadata = {
   startsAtTo?: string;
   startsAt?: string;
   window?: '24h' | '1h';
+  /** The table was closed as not held and is open again, from `startsAtTo`. */
+  reopened?: 'true';
 };
 
 /** The fields a change notice names, in the order it names them. Only what players see. */

@@ -22,6 +22,7 @@ stateDiagram-v2
   awaiting_confirmation --> active: POSTPONE
   awaiting_confirmation --> concluded: FINISH
   awaiting_confirmation --> disabled: DISABLE
+  not_held --> active: REOPEN
   not_held --> disabled: DISABLE
   draft --> active: PUBLISH
   draft --> disabled: DISABLE
@@ -38,9 +39,9 @@ stateDiagram-v2
   scheduled --> held: HELD
   scheduled --> not_held: NOT_HELD
   scheduled --> cancelled: CANCEL
+  cancelled --> scheduled: REOPEN
   held --> [*]
   not_held --> [*]
-  cancelled --> [*]
 ```
 
 ## Report (denúncia)
