@@ -6,6 +6,7 @@ import { failFrom } from '#lib/server/fail-from.js';
 import { validateStringForm } from '#lib/forms/contract.js';
 import { writeViaApi } from '#lib/server/api-write.js';
 import { NotFound } from '@mesaaberta/core/server/errors';
+import { currentReviewYear } from '@mesaaberta/core/profile/year-review';
 import { routes } from '@mesaaberta/core/routes';
 import { normalizeUsername } from '@mesaaberta/core/profile/username';
 import { pageNumber } from '@mesaaberta/core/admin/catalog';
@@ -102,8 +103,8 @@ export const load: PageServerLoad = async ({ locals, params, setHeaders, url }) 
     follow,
     followers: previewing ? null : followers,
     isOwner: data.isOwner && !previewing,
-    // The owner's Retrospectiva of this year (`use_year_review`).
-    reviewYear: reviewOn && data.isOwner && !previewing ? new Date().getUTCFullYear() : null,
+    // The owner's Retrospectiva of this year, or of the last one through January (`use_year_review`).
+    reviewYear: reviewOn && data.isOwner && !previewing ? currentReviewYear(new Date()) : null,
     previewing,
     canonical: indexingPolicy(url, siteOf(locals.env, locals.log).APP_ORIGIN).canonical!,
   };

@@ -51,14 +51,14 @@
       <h1
         class="mt-1 text-3xl leading-tight font-semibold tracking-tight wrap-break-word md:text-4xl"
       >
-        {empty ? m.year_review_heading_empty({ who }) : m.year_review_heading({ who, year })}
+        {empty ? m.year_review_heading_empty({ who, year }) : m.year_review_heading({ who, year })}
       </h1>
     </div>
   </header>
 
   {#if empty}
     <p class="mt-6 text-muted">
-      {data.own ? m.year_review_empty_own() : m.year_review_empty()}
+      {data.own ? m.year_review_empty_own({ year }) : m.year_review_empty()}
       {#if data.own}<a href="/tables" class="font-semibold text-link underline underline-offset-4"
           >{m.year_review_find_table()}</a
         >{/if}
