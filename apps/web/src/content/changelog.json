@@ -13,6 +13,11 @@
         "kind": "new",
         "title": "Reabrir mesa",
         "description": "Encerrou como não realizada por engano? Em Gerenciar mesa, escolha a próxima data e a campanha, aventura ou Campanha aberta volta a ficar aberta, com quem já tinha vaga."
+      },
+      {
+        "kind": "improved",
+        "title": "Retrospectiva até o fim de janeiro",
+        "description": "O link da Retrospectiva no seu perfil mudava para o ano novo na noite de 31 de dezembro, ainda sem nada para mostrar. Agora ele fica em 2026 até o fim de janeiro."
       }
     ]
   },

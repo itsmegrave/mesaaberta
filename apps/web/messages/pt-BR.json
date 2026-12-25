@@ -3969,8 +3969,8 @@
   "year_review_link": "Retrospectiva {year}",
   "year_review_title": "Retrospectiva {year}",
   "year_review_heading": "O {year} de {who} nas mesas",
-  "year_review_heading_empty": "{who} ainda não fechou uma mesa este ano",
-  "year_review_empty_own": "Quando uma mesa sua for concluída, ela aparece aqui.",
+  "year_review_heading_empty": "Nenhuma mesa concluída de {who} em {year}",
+  "year_review_empty_own": "Quando uma mesa sua de {year} for concluída, ela aparece aqui.",
   "year_review_empty": "Volte depois: as mesas aparecem aqui quando são concluídas.",
   "year_review_find_table": "Encontre uma mesa",
   "year_review_played": [
