@@ -41,6 +41,11 @@
   <BadgeMedal icon={row.look.icon} mark={row.look.mark} size={40} />
 {/snippet}
 
+{#snippet name(row: Row)}
+  <a href={`/admin/badges/${row.badgeId}`} class="link-underline font-semibold">{row.look.name()}</a
+  >
+{/snippet}
+
 <AdminPage title={m.admin_badges_title()} lede={m.admin_badges_lede()}>
   <DataTable
     {rows}
@@ -59,7 +64,7 @@
         <div class="flex items-center gap-3">
           {@render medal(row)}
           <div class="min-w-0">
-            <p class="font-semibold">{row.look.name()}</p>
+            {@render name(row)}
             <p class="text-muted">{row.badgeId}</p>
           </div>
         </div>
@@ -74,7 +79,7 @@
     {#snippet card(row: Row, action: Snippet | undefined)}
       <ListCard {action}>
         {#snippet media()}{@render medal(row)}{/snippet}
-        {#snippet title()}{row.look.name()}{/snippet}
+        {#snippet title()}{@render name(row)}{/snippet}
         {#snippet meta()}
           <p class="truncate">{kindLabel(row.kind)}</p>
           <p class="tabular-nums">

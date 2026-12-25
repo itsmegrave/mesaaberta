@@ -21,7 +21,9 @@ describe('admin badges page', () => {
 
     await expect.element(page.getByRole('heading', { name: 'Conquistas', level: 1 })).toBeVisible();
     const table = page.getByRole('table');
-    await expect.element(table.getByText('Primeira mesa')).toBeVisible();
+    await expect
+      .element(table.getByRole('link', { name: 'Primeira mesa' }))
+      .toHaveAttribute('href', '/admin/badges/first-table');
     await expect.element(table.getByText('Por regra')).toBeVisible();
     await expect.element(table.getByText('1.234')).toBeVisible();
     await expect.element(table.getByText('Só retroativa')).toBeVisible();

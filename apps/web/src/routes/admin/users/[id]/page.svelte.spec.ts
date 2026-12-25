@@ -194,6 +194,7 @@ describe('admin user page', () => {
           },
         ],
         grantable: [],
+        progress: [],
       },
     });
 
@@ -210,13 +211,50 @@ describe('admin user page', () => {
   });
 
   it('offers the manual badges the person does not have', async () => {
-    show({ badges: { held: [], grantable: ['community-helper'] } });
+    show({ badges: { held: [], grantable: ['community-helper'], progress: [] } });
 
     await expect.element(page.getByText('Nenhuma conquista ainda.')).toBeVisible();
     await page.getByRole('button', { name: 'Conceder Ajuda na comunidade' }).click();
     await expect
       .element(page.getByRole('dialog').getByText(/Conceder Ajuda na comunidade a @ana/))
       .toBeVisible();
+  });
+
+  it('shows what the rules count toward the missing badges, and what keeps one away', async () => {
+    const at = new Date('2026-11-12T12:00:00Z');
+    show({
+      badges: {
+        held: [],
+        grantable: [],
+        progress: [
+          { badgeId: 'regular-player-2', current: 7, goal: 25, blocker: null },
+          {
+            badgeId: 'reliable-player',
+            current: 12,
+            goal: 10,
+            blocker: { reason: 'no_show', at, until: new Date('2027-05-11T12:00:00Z') },
+          },
+          {
+            badgeId: 'beloved-gm',
+            current: 10,
+            goal: 10,
+            blocker: null,
+            rating: { score: 4.46, needs: 4.5 },
+          },
+          { badgeId: 'gm-first', current: 1, goal: 1, blocker: { reason: 'revoked', at } },
+        ],
+      },
+    });
+
+    const missing = page.getByRole('region', { name: 'O que falta' });
+    await expect.element(missing.getByText('7 de 25 sessões')).toBeVisible();
+    await expect
+      .element(missing.getByRole('progressbar', { name: '7 de 25 sessões' }))
+      .toBeVisible();
+    await expect.element(missing.getByText('10 de 10 sessões')).toBeVisible();
+    await expect.element(missing.getByText(/Travada até 11 de mai. de 2027/)).toBeVisible();
+    await expect.element(missing.getByText('Nota 4,4 · 10 de 10 avaliações')).toBeVisible();
+    await expect.element(missing.getByText(/Revogada em 12 de nov. de 2026/)).toBeVisible();
   });
 
   it('has no badges panel while badges are off', async () => {

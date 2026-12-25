@@ -172,7 +172,7 @@ Web turns the dates back with `revivedDates` (`api-read.ts`).
 The admin pages read no database in web; each route is behind the admin guard, takes the page's filters as the query string, and answers a 404 past the last page:
 
 - `GET /v1/admin-reads/counts`: what waits beside each section (`adminCounts`, now in core).
-- `GET /v1/admin-reads/{badges,audit,reports,bugs,places,claims,crowdfundings,partners,tools}`, `GET /v1/admin-reads/reports/:id` and `GET /v1/admin-reads/tools/:id` (one tool for the edit form).
+- `GET /v1/admin-reads/{badges,audit,reports,bugs,places,claims,crowdfundings,partners,tools}`, `GET /v1/admin-reads/badges/:id?page=` (one badge's goal, ladder and holders), `GET /v1/admin-reads/reports/:id` and `GET /v1/admin-reads/tools/:id` (one tool for the edit form).
 - `GET /v1/admin-reads/catalog?kind=&q=&status=&page=&size=&sort=` (the console, with the approved entries of that kind) and `GET /v1/admin-reads/queue` (suggestions waiting, recent decisions, the approved catalog).
 - `GET /v1/admin-reads/announcements` (audience sizes and history) and `GET /v1/admin-reads/recipients?q=` (usernames).
 - `GET /v1/admin-reads/users/:id?badges=1` and `GET /v1/admin-reads/tables/:id` (one person or table, with history; badges only while `use_badges` is on for the admin).
