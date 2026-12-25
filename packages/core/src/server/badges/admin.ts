@@ -2,7 +2,7 @@ import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { BadgeDecision } from '../../badges/grants';
 import { pageNumber } from '../../admin/catalog';
-import { PAGE_SIZES } from '../../admin/list';
+import { pageSizeOf } from '../../admin/list';
 import { authorize, type Actor } from '../auth/policy';
 import type { AnyDb } from '../db/client';
 import { profiles, userBadges } from '../db/schema';
@@ -82,7 +82,7 @@ export async function badgeAdmin(
   const badge = catalog.find((entry) => entry.badgeId === badgeId);
   if (!badge) return null;
   const page = pageNumber(params.get('page'));
-  const pageSize = PAGE_SIZES[0];
+  const pageSize = pageSizeOf(params);
   if (page > Math.max(1, Math.ceil(badge.holders / pageSize))) return null;
 
   const rules = ruleBadges();

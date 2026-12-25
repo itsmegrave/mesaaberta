@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { events, notifications, profiles, userBadges } from '@mesaaberta/core/server/db/schema';
 import { createTestDb } from '../db/test-db';
 import {
@@ -239,6 +239,25 @@ describe('badgeAdmin', () => {
       goal: null,
       holders: [{ source: 'backfill' }],
     });
+  });
+
+  it('answers the size that "Mostrar mais" asks for', async () => {
+    const people = Array.from({ length: 24 }, (_, i) => ({
+      id: `00000000-0000-4000-8000-0000000071${String(i).padStart(2, '0')}`,
+      username: `holder${i}`,
+    }));
+    await test.db.insert(profiles).values(people);
+    await test.db
+      .insert(userBadges)
+      .values(people.map(({ id }) => ({ profileId: id, badgeId: 'first-table' })));
+    expect((await page('first-table'))!.holders).toHaveLength(20);
+    expect((await page('first-table', 'size=50'))!.holders).toHaveLength(25);
+    await test.db.delete(profiles).where(
+      inArray(
+        profiles.id,
+        people.map(({ id }) => id),
+      ),
+    );
   });
 
   it('is null for an unknown badge or a page past the last, and for admins only', async () => {

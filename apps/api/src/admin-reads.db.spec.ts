@@ -93,6 +93,7 @@ describe('GET /v1/admin-reads', () => {
     expect((await get('/badges')).status).toBe(200);
     expect(await (await get('/badges/regular-player-2')).json()).toMatchObject({ goal: 25 });
     expect((await get('/badges/nope')).status).toBe(404);
+    expect((await get('/badges/regular-player-2', member)).status).toBe(403);
     expect((await get('/audit')).status).toBe(200);
     expect((await get('/reports')).status).toBe(200);
     expect((await get('/audit?page=99')).status).toBe(404);

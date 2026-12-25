@@ -42,8 +42,7 @@
 {/snippet}
 
 {#snippet name(row: Row)}
-  <a href={`/admin/badges/${row.badgeId}`} class="font-semibold hover:underline"
-    >{row.look.name()}</a
+  <a href={`/admin/badges/${row.badgeId}`} class="link-underline font-semibold">{row.look.name()}</a
   >
 {/snippet}
 

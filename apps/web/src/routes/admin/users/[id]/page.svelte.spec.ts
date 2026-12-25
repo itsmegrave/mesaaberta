@@ -236,10 +236,10 @@ describe('admin user page', () => {
           },
           {
             badgeId: 'beloved-gm',
-            current: 6,
+            current: 10,
             goal: 10,
             blocker: null,
-            rating: { score: 4.3, needs: 4.5 },
+            rating: { score: 4.46, needs: 4.5 },
           },
           { badgeId: 'gm-first', current: 1, goal: 1, blocker: { reason: 'revoked', at } },
         ],
@@ -253,7 +253,7 @@ describe('admin user page', () => {
       .toBeVisible();
     await expect.element(missing.getByText('10 de 10 sessões')).toBeVisible();
     await expect.element(missing.getByText(/Travada até 11 de mai. de 2027/)).toBeVisible();
-    await expect.element(missing.getByText('Nota 4,3 · 6 de 10 avaliações')).toBeVisible();
+    await expect.element(missing.getByText('Nota 4,4 · 10 de 10 avaliações')).toBeVisible();
     await expect.element(missing.getByText(/Revogada em 12 de nov. de 2026/)).toBeVisible();
   });
 

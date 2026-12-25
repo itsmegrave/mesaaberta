@@ -49,7 +49,7 @@
 </script>
 
 {#snippet person(row: Row)}
-  <a href={`/admin/users/${row.id}`} class="font-semibold hover:underline"
+  <a href={`/admin/users/${row.id}`} class="link-underline font-semibold"
     >{row.username ? atHandle(row.username) : m.admin_profile_no_username()}</a
   >
 {/snippet}

@@ -15,7 +15,11 @@
 
   const date = (value: Date) =>
     new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeZone: timezone }).format(value);
-  const score = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 });
+  // Rounded down: 4,46 must not read as the 4,5 the rule asks for.
+  const score = new Intl.NumberFormat(getLocale(), {
+    maximumFractionDigits: 1,
+    roundingMode: 'floor',
+  });
   // A badge with no artwork yet is not shown, as on the profile.
   const rows = $derived(
     progress.flatMap((row) => {
@@ -44,7 +48,7 @@
       <BadgeMedal icon={row.look.icon} mark={row.look.mark} size={40} locked />
       <div class="grid min-w-0 flex-1 gap-2 md:grid-cols-[1fr_16rem] md:items-center md:gap-4">
         <div class="min-w-0">
-          <a href={`/admin/badges/${row.badgeId}`} class="font-semibold hover:underline"
+          <a href={`/admin/badges/${row.badgeId}`} class="link-underline font-semibold"
             >{row.look.name()}</a
           >
           <p class="text-sm text-muted">{row.look.goal?.() ?? row.look.description()}</p>

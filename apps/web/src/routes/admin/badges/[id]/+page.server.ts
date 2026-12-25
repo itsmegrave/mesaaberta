@@ -13,13 +13,12 @@ export const load: PageServerLoad = async ({ locals, url, params, setHeaders }) 
   setHeaders({ 'cache-control': 'private, no-store' });
   const profile = (await locals.getProfile())!;
   if (!(await badgesEnabled(locals, profile))) error(404, 'Not found');
-  const page = url.searchParams.get('page');
   return {
     badge: revivedDates(
       await readFromApi<NonNullable<Awaited<ReturnType<typeof badgeAdmin>>>>(
         locals,
         profile.id,
-        `/v1/admin-reads/badges/${encodeURIComponent(params.id)}${page ? `?${new URLSearchParams({ page })}` : ''}`,
+        `/v1/admin-reads/badges/${encodeURIComponent(params.id)}?${url.searchParams}`,
       ),
     ),
   };
