@@ -41,8 +41,17 @@
   import { syncBrowserTimezone } from '#lib/time/browser-timezone.js';
   import { keepFullAccount } from '#lib/components/shell/last-account.js';
   import { onMount } from 'svelte';
+  import { provideBugReport } from '#lib/bug-report.js';
+  import BugReportDialog from '#lib/components/report/BugReportDialog.svelte';
 
   let { children, data: layoutData } = $props();
+  let reportingBug = $state(false);
+  provideBugReport({
+    get available() {
+      return !!layoutData.bugReports;
+    },
+    open: () => (reportingBug = true),
+  });
   const accountQuery = pageQuery(() => layoutData.accountRead ?? { summary: null }, client);
   // While the api cannot read the profile, the server sends a bare account for the same person:
   // the menu keeps the one it showed last (picture, admin link, counts) until the api answers.
@@ -233,6 +242,7 @@
 
       <MAToaster />
       <UnsavedChangesDialog />
+      {#if data.bugReports}<BugReportDialog bind:open={reportingBug} />{/if}
       {#if data.account && !data.maintenance && !isUnder(page.url.pathname, '/messages') && !isUnder(page.url.pathname, '/m')}
         <!-- Its own chunk: the chat (thread, composer, emoji picker) loads only for the signed-in. -->
         {#await import('#lib/components/chat/ChatDrawer.svelte') then { default: ChatDrawer }}

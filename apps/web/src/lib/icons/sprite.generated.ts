@@ -26,6 +26,7 @@ export const ICON_NAMES: ReadonlySet<string> = new Set([
   'game-icons:black-knight-helm',
   'game-icons:shop',
   'game-icons:hourglass',
+  'game-icons:ladybug',
   'square-pen',
   'moon',
   'sun',

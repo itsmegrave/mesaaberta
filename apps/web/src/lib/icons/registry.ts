@@ -94,6 +94,7 @@ import GameLaurelsIcon from '@iconify-svelte/game-icons/laurels';
 import GamePodiumIcon from '@iconify-svelte/game-icons/podium';
 import EyeOffIcon from '@iconify-svelte/reicon/eye-off-filled';
 import GameOpenTreasureChestIcon from '@iconify-svelte/game-icons/open-treasure-chest';
+import GameLadybugIcon from '@iconify-svelte/game-icons/ladybug';
 import GameToolboxIcon from '@iconify-svelte/game-icons/toolbox';
 import GameCardPlayIcon from '@iconify-svelte/game-icons/card-play';
 import GameBookCoverIcon from '@iconify-svelte/game-icons/book-cover';
@@ -154,6 +155,8 @@ export const ICONS = {
   'game-icons:shop': GameShopIcon,
   // Lista de espera.
   'game-icons:hourglass': GameHourglassIcon,
+  // Relatar bug.
+  'game-icons:ladybug': GameLadybugIcon,
   'square-pen': SquarePenIcon,
   moon: MoonIcon,
   sun: SunIcon,

@@ -95,6 +95,8 @@ export async function listReports(db: AnyDb, actor: Actor | null, params: URLSea
       partner: partners.name,
       // The "Onde jogar" place a place report is about.
       place: places.name,
+      // The page and browser a bug report was made from.
+      bugContext: reports.bugContext,
       reporter: reporter.username,
     })
     .from(reports)

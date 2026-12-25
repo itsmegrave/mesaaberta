@@ -53,6 +53,14 @@ export const REPORT_LIMIT = {
   windowSeconds: 86_400,
 } as const satisfies RateLimit;
 
+// A bug report is no accusation, so it has its own count: running into several bugs in a day must
+// not use up the reports about people.
+export const BUG_REPORT_LIMIT = {
+  events: ['BugReported'],
+  max: 10,
+  windowSeconds: 86_400,
+} as const satisfies RateLimit;
+
 // Sharing a campaign is occasional and goes live unreviewed, so a handful a day is a generous
 // session and more is someone filling the list.
 export const CROWDFUNDING_LIMIT = {

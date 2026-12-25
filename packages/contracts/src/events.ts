@@ -170,6 +170,7 @@ export type DomainEvent =
   | { type: 'CatalogEntryDisabled'; payload: CatalogDecision }
   // A member reported a table or a player. The details stay on the report row, admins only.
   | { type: 'ReportFiled'; payload: ReportFiled }
+  | { type: 'BugReported'; payload: { reportId: string } }
   // An admin took a report up, or closed it. `reporterId` is who hears the outcome; the reported
   // party is never told who reported them.
   | { type: 'ReportReviewing'; payload: ReportClosure }

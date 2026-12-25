@@ -96,6 +96,8 @@
         return m.history_event_BadgeRevoked({ user, badge: badgeName(entry.badgeId) });
       case 'ReportFiled':
         return m.history_event_ReportFiled();
+      case 'BugReported':
+        return m.history_event_BugReported();
       case 'ReportReviewing':
         return m.history_event_ReportReviewing();
       case 'ReportResolved':

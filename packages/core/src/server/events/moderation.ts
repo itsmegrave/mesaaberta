@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { activeAdmins } from '../auth/policy';
 import type { AnyDb } from '../db/client';
 import {
@@ -8,6 +8,7 @@ import {
   partners,
   places,
   profiles,
+  reports,
   tools,
 } from '../db/schema';
 import { ownersOf } from '../partners/owners';
@@ -19,6 +20,7 @@ type ModerationEvent = Extract<
   {
     type:
       | 'ReportFiled'
+      | 'BugReported'
       | 'ReportResolved'
       | 'ReportDismissed'
       | 'TableClosedByModeration'
@@ -51,7 +53,8 @@ async function recipientsOf(db: AnyDb, event: ModerationEvent) {
       .where(eq(gameTables.id, event.payload.tableId));
     return table ? [table.gmId] : [];
   }
-  if (event.type !== 'ReportFiled') return [event.payload.reporterId];
+  if (event.type !== 'ReportFiled' && event.type !== 'BugReported')
+    return [event.payload.reporterId];
   const admins = await db.select({ id: profiles.id }).from(profiles).where(activeAdmins());
   return admins.map((admin) => admin.id);
 }
@@ -68,6 +71,7 @@ export const moderationHandler: Handler = {
   name: 'moderation-notifications-v1',
   types: [
     'ReportFiled',
+    'BugReported',
     'ReportResolved',
     'ReportDismissed',
     'TableClosedByModeration',
@@ -82,7 +86,7 @@ export const moderationHandler: Handler = {
   async handle(event, db) {
     const moderation = event as ModerationEvent;
     const type: NotificationType =
-      moderation.type === 'ReportFiled'
+      moderation.type === 'ReportFiled' || moderation.type === 'BugReported'
         ? 'report_filed_admin'
         : moderation.type === 'TableClosedByModeration' ||
             moderation.type === 'CrowdfundingRemoved' ||
@@ -166,6 +170,14 @@ export const moderationHandler: Handler = {
     }
 
     const reportId = 'reportId' in moderation.payload ? moderation.payload.reportId : null;
+    // A bug report is worded as one, both to the admins and to whoever sent it.
+    const [bug] =
+      reportId && (type === 'report_filed_admin' || type === 'report_resolved')
+        ? await db
+            .select({ id: reports.id })
+            .from(reports)
+            .where(and(eq(reports.id, reportId), eq(reports.targetType, 'bug')))
+        : [];
     await db
       .insert(notifications)
       .values(
@@ -200,7 +212,7 @@ export const moderationHandler: Handler = {
                     slug: moderation.payload.slug,
                     title: moderation.payload.title,
                   }
-                : { reportId },
+                : { reportId, ...(bug ? { bug: 'true' } : {}) },
           createdAt: event.createdAt,
         })),
       )

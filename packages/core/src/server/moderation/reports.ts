@@ -17,7 +17,11 @@ import {
 } from '@mesaaberta/core/server/db/schema';
 import { Invalid, NotFound } from '@mesaaberta/core/server/errors';
 import { recordEvent } from '@mesaaberta/core/server/events/outbox';
-import { enforceRateLimit, REPORT_LIMIT } from '@mesaaberta/core/server/rate-limit';
+import {
+  BUG_REPORT_LIMIT,
+  enforceRateLimit,
+  REPORT_LIMIT,
+} from '@mesaaberta/core/server/rate-limit';
 import { isMember } from '../messages/access';
 import { publicName } from '../db/public-name';
 import { isTableDown } from '../../tables/status-values';
@@ -262,5 +266,40 @@ export async function fileMessageReport(
     );
   });
 
+  return { eventId };
+}
+
+/**
+ * A member reports a bug in the site, with the page they were on and their browser. It joins the
+ * admins' report queue but counts against its own limit (BUG_REPORT_LIMIT). The report is its own
+ * target, so nothing stops a second bug on the same page. Returns the `BugReported` event.
+ */
+export async function fileBugReport(
+  db: AnyDb,
+  actor: Actor | null,
+  { details, page, browser }: { details: string; page: string; browser: string },
+  { now = new Date() }: { now?: Date } = {},
+): Promise<{ eventId: string }> {
+  authorize(actor, 'bug:report');
+  const eventId = await db.transaction(async (tx) => {
+    const t = tx as unknown as AnyDb;
+    await enforceRateLimit(t, actor!.id, BUG_REPORT_LIMIT, now);
+    const id = crypto.randomUUID();
+    await t.insert(reports).values({
+      id,
+      reporterId: actor!.id,
+      targetType: 'bug',
+      targetId: id,
+      reason: 'other',
+      details,
+      bugContext: { page, browser },
+      createdAt: now,
+    });
+    return recordEvent(
+      t,
+      { type: 'BugReported', actorId: actor!.id, payload: { reportId: id } },
+      { now },
+    );
+  });
   return { eventId };
 }

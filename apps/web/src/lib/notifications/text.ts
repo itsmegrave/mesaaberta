@@ -205,9 +205,11 @@ export function notificationText(item: Shown, timeZone = 'America/Sao_Paulo'): s
         return m.notification_system_suggestion_rejected({ name: item.metadata.name ?? '' });
       return m.notification_catalog_suggestion_rejected({ name: item.metadata.name ?? '' });
     case 'report_filed_admin':
-      return m.notification_report_filed_admin();
+      return item.metadata.bug
+        ? m.notification_bug_reported_admin()
+        : m.notification_report_filed_admin();
     case 'report_resolved':
-      return m.notification_report_resolved();
+      return item.metadata.bug ? m.notification_bug_closed() : m.notification_report_resolved();
     case 'partner_invited':
       return m.notification_partner_invited({ player, partner: item.metadata.partner ?? '' });
     case 'partner_invitation_accepted':

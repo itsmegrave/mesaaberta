@@ -51,18 +51,21 @@
   const campaign = $derived(report.crowdfunding);
   const partner = $derived(report.partner);
   const place = $derived(report.place);
+  const bug = $derived(report.report.bugContext);
   const target = $derived(
-    kind === 'crowdfunding'
-      ? (campaign?.name ?? m.admin_report_crowdfunding_gone())
-      : kind === 'partner'
-        ? (partner?.name ?? m.admin_report_partner_gone())
-        : kind === 'place'
-          ? (place?.name ?? m.admin_report_place_gone())
-          : isTable
-            ? m.admin_reports_target_table({ table: report.table?.title ?? '' })
-            : kind === 'message'
-              ? m.admin_reports_target_message({ name: handle(report.player?.username ?? null) })
-              : handle(report.player?.username ?? null),
+    kind === 'bug'
+      ? m.admin_reports_target_bug({ page: bug?.page ?? '' })
+      : kind === 'crowdfunding'
+        ? (campaign?.name ?? m.admin_report_crowdfunding_gone())
+        : kind === 'partner'
+          ? (partner?.name ?? m.admin_report_partner_gone())
+          : kind === 'place'
+            ? (place?.name ?? m.admin_report_place_gone())
+            : isTable
+              ? m.admin_reports_target_table({ table: report.table?.title ?? '' })
+              : kind === 'message'
+                ? m.admin_reports_target_message({ name: handle(report.player?.username ?? null) })
+                : handle(report.player?.username ?? null),
   );
   // What a message or person report copied of the conversation, oldest first.
   const excerpt = $derived(report.report.excerpt);
@@ -93,19 +96,23 @@
     <p class="flex flex-wrap items-center gap-3">
       <StatusBadge status={`report:${report.report.status}` as Status} />
       <span class="text-sm text-muted">
-        {kind === 'crowdfunding'
-          ? m.admin_report_kind_crowdfunding()
-          : kind === 'partner'
-            ? m.admin_report_kind_partner()
-            : kind === 'place'
-              ? m.admin_report_kind_place()
-              : isTable
-                ? m.admin_report_kind_table()
-                : kind === 'message'
-                  ? m.admin_report_kind_message()
-                  : kind === 'person'
-                    ? m.admin_report_kind_person()
-                    : m.admin_report_kind_player()} · {reasonLabel(report.report.reason, kind)}
+        {kind === 'bug'
+          ? m.admin_report_kind_bug()
+          : kind === 'crowdfunding'
+            ? m.admin_report_kind_crowdfunding()
+            : kind === 'partner'
+              ? m.admin_report_kind_partner()
+              : kind === 'place'
+                ? m.admin_report_kind_place()
+                : isTable
+                  ? m.admin_report_kind_table()
+                  : kind === 'message'
+                    ? m.admin_report_kind_message()
+                    : kind === 'person'
+                      ? m.admin_report_kind_person()
+                      : m.admin_report_kind_player()}{kind === 'bug'
+          ? ''
+          : ` · ${reasonLabel(report.report.reason, kind)}`}
       </span>
     </p>
   {/snippet}
@@ -114,7 +121,11 @@
     <div class="grid content-start gap-6">
       <Panel title={m.admin_report_what()}>
         <DetailList layout="label" class="mt-4 border-y border-surface-200-800">
-          <DetailRow label={m.report_reason()}>{reasonLabel(report.report.reason, kind)}</DetailRow>
+          {#if kind !== 'bug'}
+            <DetailRow label={m.report_reason()}
+              >{reasonLabel(report.report.reason, kind)}</DetailRow
+            >
+          {/if}
           <!-- Text the reporter typed: shown as text, never as markup. -->
           <DetailRow label={m.admin_report_details()} class="wrap-break-word whitespace-pre-line">
             {report.report.details || m.admin_report_no_details()}
@@ -137,6 +148,14 @@
 
       <Panel title={m.admin_report_context()}>
         <DetailList layout="label" class="mt-4 border-y border-surface-200-800">
+          {#if bug}
+            <DetailRow label={m.admin_report_bug_page()}>
+              <a class="anchor font-semibold break-all" href={bug.page}>{bug.page}</a>
+            </DetailRow>
+            <DetailRow label={m.admin_report_bug_browser()} class="wrap-break-word"
+              >{bug.browser}</DetailRow
+            >
+          {/if}
           {#if report.player}
             <DetailRow label={m.admin_report_profile()} class="flex flex-wrap items-center gap-2">
               <AdminPersonLink person={report.player} />

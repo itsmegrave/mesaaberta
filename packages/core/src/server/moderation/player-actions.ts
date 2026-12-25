@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import {
+  BUG_CONTEXT_MAX,
+  bugReportSchema,
   partnerIdSchema,
   reportCrowdfundingSchema,
   reportPartnerSchema,
@@ -11,7 +13,7 @@ import type { AnyDb } from '../db/client';
 import { fileCrowdfundingReport } from '../crowdfunding/service';
 import { filePartnerReport, withdrawPartner } from '../partners/service';
 import { filePlaceReport } from '../places/service';
-import { fileReport } from './reports';
+import { fileBugReport, fileReport } from './reports';
 
 /**
  * What a signed-in member does about someone else's table, partner or campaign, and the one thing a
@@ -57,6 +59,17 @@ export const playerModerationActions = {
       actor: Actor | null,
       { id, reason, details }: z.output<typeof reportCrowdfundingSchema>,
     ) => [(await fileCrowdfundingReport(db, actor, id, { reason, details })).eventId],
+  },
+  /** "Relatar bug", from any page. The web Worker adds the browser from the request's own header. */
+  bug: {
+    schema: bugReportSchema.extend({
+      browser: z.string().transform((value) => value.slice(0, BUG_CONTEXT_MAX)),
+    }),
+    apply: async (
+      db: AnyDb,
+      actor: Actor | null,
+      data: z.output<typeof bugReportSchema> & { browser: string },
+    ) => [(await fileBugReport(db, actor, data)).eventId],
   },
   /** The submitter takes their own partner off. */
   withdrawPartner: {

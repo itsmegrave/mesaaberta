@@ -26,6 +26,7 @@ const shell = {
   directories: { systems: false, gms: false, places: false, players: false, matches: false },
   beginners: false,
   overdrive: false,
+  bugReports: false,
   viewer,
   site: {
     APP_ORIGIN: 'https://mesaaberta.app',
@@ -341,6 +342,27 @@ describe('+layout.svelte', () => {
     });
 
     const accountMenu = () => page.getByRole('navigation', { name: 'Menu da conta' });
+
+    it('opens "Relatar bug" from the account menu and the footer, where it is on', async () => {
+      const data = { authEnabled: true, ...shell, account: memberAccount };
+      const off = await render(Layout, { children, data });
+      const trigger = page.getByRole('button', { name: 'Relatar bug' });
+      await expect.element(navigation().getByRole('button', { name: /Ana Souza/i })).toBeVisible();
+      expect(trigger.elements()).toHaveLength(0);
+
+      await off.unmount();
+      await render(Layout, { children, data: { ...data, bugReports: true } });
+      await expect
+        .element(page.getByRole('contentinfo').getByRole('button', { name: 'Relatar bug' }))
+        .toBeVisible();
+      await navigation()
+        .getByRole('button', { name: /Ana Souza/i })
+        .click();
+      await accountMenu().getByRole('button', { name: 'Relatar bug' }).click();
+
+      await expect.element(page.getByRole('dialog', { name: 'Relatar bug' })).toBeVisible();
+      await expect.element(accountMenu()).not.toBeInTheDocument();
+    });
 
     it('links to the dashboard and profile from the account menu', async () => {
       render(Layout, {

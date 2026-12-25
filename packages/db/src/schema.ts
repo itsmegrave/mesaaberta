@@ -8,7 +8,7 @@ import { WIDGET_STATUSES } from './widget-status';
 import { CROWDFUNDING_STATUSES, LISTING_STATUSES } from './listing-status';
 import { REGISTRATION_STATUSES, SESSION_SIGNUP_STATUSES } from './seat-status';
 import { EVENT_REVIEWS } from './event-review';
-import type { ReportExcerpt } from './report-excerpt';
+import type { BugContext, ReportExcerpt } from './report-excerpt';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -1097,6 +1097,7 @@ export const reportTarget = pgEnum('report_target', [
   'message',
   'person',
   'place',
+  'bug',
 ]);
 export const reportReason = pgEnum('report_reason', [
   'spam',
@@ -1143,6 +1144,8 @@ export const reports = pgTable(
     // A `message` or `person` report: a copy of the messages the reporter saw, taken when they
     // reported (`ReportExcerpt`). An admin reads this, never the conversation itself.
     excerpt: jsonb('excerpt').$type<ReportExcerpt>(),
+    // A `bug` report: the page it was made on and the browser. Its `target_id` is the report's own id.
+    bugContext: jsonb('bug_context').$type<BugContext>(),
     ...timestamps,
   },
   (report) => [

@@ -103,6 +103,8 @@ type Resources = {
   'partner:add': undefined;
   /** Suggesting a tool for "Ferramentas": any signed-in member. An admin approves it first. */
   'tool:suggest': undefined;
+  /** Reporting a bug in the site itself: any signed-in member. */
+  'bug:report': undefined;
   /**
    * Editing or withdrawing a partner, and choosing who looks after it: only those accounts
    * (`ownersOf`: the submitter alone until someone accepts an invite).
@@ -270,6 +272,7 @@ const rules: { [A in Action]: (actor: Actor, resource: Resources[A]) => boolean 
     campaign !== undefined && actor.id !== campaign.submitterId,
   'partner:add': () => true,
   'tool:suggest': () => true,
+  'bug:report': () => true,
   'partner:edit': (actor, partner) => partner !== undefined && partner.ownerIds.includes(actor.id),
   'partner:report': (actor, partner) =>
     partner !== undefined && !partner.ownerIds.includes(actor.id),

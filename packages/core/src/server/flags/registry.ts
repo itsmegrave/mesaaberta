@@ -195,6 +195,11 @@ export const flagDefaults = {
   // everyone): once the CEP is found, an empty "Rua e número" is filled with the street it is on.
   // Off: only the neighbourhood, city and state come from the CEP. Targeted by the person's id.
   use_cep_street: false,
+  // "Relatar bug" beside the breadcrumbs, in the account menu and in the footer, a new feature
+  // (created on for everyone): a bug joins the admins' report queue with the page and the browser.
+  // Off: no button, and its action refuses; bugs already sent stay in the queue. Signed-in people
+  // only. Targeted by the person's id.
+  use_bug_reports: false,
 } as const satisfies Record<string, boolean>;
 
 export type FlagName = keyof typeof flagDefaults;

@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-25",
+    "title": "Relatar bug ficou mais fácil",
+    "summary": "Achou algo quebrado? Agora dá para avisar a equipe sem sair da página.",
+    "changes": [
+      {
+        "kind": "new",
+        "title": "Botão “Relatar bug”",
+        "description": "Ele fica no topo das páginas de mesas, perfis, lugares e parceiros, no menu da conta e no rodapé. Conte o que aconteceu; o endereço da página e o navegador vão junto, e você recebe um aviso quando o relato for analisado."
+      }
+    ]
+  },
+  {
     "date": "2026-12-15",
     "title": "Início mais arrumado",
     "summary": "O Início de quem entrou na conta ficou mais enxuto: menos repetição e menos espaço vazio.",

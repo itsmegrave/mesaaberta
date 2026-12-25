@@ -254,7 +254,14 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
       const [row] = await db
         .select({ total: count() })
         .from(reports)
-        .where(and(eq(reports.reporterId, profileId), eq(reports.status, 'resolved')));
+        .where(
+          and(
+            eq(reports.reporterId, profileId),
+            eq(reports.status, 'resolved'),
+            // Guarding the tables is about people and listings, not the site's own bugs.
+            ne(reports.targetType, 'bug'),
+          ),
+        );
       return row.total;
     }),
     campaignsAdded: memo(async () => {

@@ -9,8 +9,10 @@
   import Icon from '#lib/components/ui/Icon.svelte';
   import ThemeToggle from '#lib/components/shell/ThemeToggle.svelte';
   import OverdrivePedal from '#lib/components/shell/OverdrivePedal.svelte';
+  import { bugReport } from '#lib/bug-report.js';
   import { m } from '#lib/paraglide/messages.js';
 
+  const bug = bugReport();
   let {
     name,
     username,
@@ -142,6 +144,19 @@
     <OverdrivePedal variant="menu" />
     <div role="separator" class="my-1 h-px bg-surface-200-800"></div>
 
+    {#if bug?.available}
+      <MAButton
+        size="custom"
+        class={item}
+        onclick={() => {
+          close();
+          bug.open();
+        }}
+      >
+        <Icon name="game-icons:ladybug" size={20} />
+        {m.bug_report_trigger()}
+      </MAButton>
+    {/if}
     <MAForm method="POST" action="/logout" class="m-0" onsubmit={() => (signingOut = true)}>
       <MAButton type="submit" size="custom" submitting={signingOut} class={item}>
         <Icon name="game-icons:exit-door" size={20} />

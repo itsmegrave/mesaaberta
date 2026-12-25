@@ -93,6 +93,21 @@ describe('api report routes over a database', () => {
     expect(response.status).toBe(200);
   });
 
+  it('files a bug with its page and a browser cut to size, and refuses an empty one', async () => {
+    const bug = { details: 'O mapa não abre.', page: '/pp/taverna', browser: 'x'.repeat(5000) };
+    expect((await post('bug', bug, ana)).status).toBe(200);
+    const [row] = await test.db.select().from(reports).where(eq(reports.targetType, 'bug'));
+    expect(row).toMatchObject({
+      reporterId: ana,
+      details: 'O mapa não abre.',
+      bugContext: { page: '/pp/taverna', browser: 'x'.repeat(300) },
+    });
+
+    expect((await post('bug', { ...bug, details: ' ' }, ana)).status).toBe(400);
+    expect((await post('bug', { ...bug, page: '//evil.example' }, ana)).status).toBe(400);
+    expect((await post('bug', bug)).status).toBe(401);
+  });
+
   it('lets only the submitter withdraw a partner', async () => {
     expect((await post('withdrawPartner', { id: partnerId }, bia)).status).toBe(403);
 

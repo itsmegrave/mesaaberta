@@ -10,8 +10,8 @@ type Open = typeof createDb;
 
 /**
  * What a signed-in member does about someone else's table, partner or campaign, and withdrawing
- * their own partner (Trello #120): `POST /:action` with `table`, `partner`, `crowdfunding` or
- * `withdrawPartner`, looked up in core's `playerModerationActions`, the registry the web form
+ * their own partner (Trello #120), and a bug in the site: `POST /:action` with `table`, `partner`,
+ * `place`, `crowdfunding`, `bug` or `withdrawPartner`, looked up in core's `playerModerationActions`, the registry the web form
  * actions run. Answers `{ eventIds }` for the web Worker to dispatch, or the refusal the service
  * made (`already_reported`, `rate_limited`, `forbidden`, `not_found`).
  */
