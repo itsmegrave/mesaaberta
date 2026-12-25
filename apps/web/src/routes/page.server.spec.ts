@@ -4,7 +4,8 @@ import { createTestDb } from '#lib/server/db/test-db.js';
 import { actorsOnly, apiOver } from '#lib/server/db/test-api.js';
 import { listNewTables, listUpcomingTables } from '@mesaaberta/core/server/tables/queries';
 import { readHome } from '@mesaaberta/core/server/reads/home';
-import { load } from './+page.server';
+import { profiles, reports } from '@mesaaberta/core/server/db/schema';
+import { actions, load } from './+page.server';
 
 vi.mock('@mesaaberta/core/server/reads/home', () => ({ readHome: vi.fn() }));
 
@@ -145,5 +146,46 @@ describe('the home page load', () => {
       follows: false,
     });
     expect(listed).not.toHaveBeenCalled();
+  });
+});
+
+describe('the "Relatar bug" action', () => {
+  const me = '00000000-0000-4000-8000-000000000901';
+  const send = (on: boolean) => {
+    const profile = { id: me, username: 'relatora', role: 'member', status: 'active' };
+    return actions.reportBug({
+      ...event(),
+      url: new URL('https://x.test/?/reportBug'),
+      request: new Request('https://x.test/?/reportBug', {
+        method: 'POST',
+        headers: { 'user-agent': 'Firefox de teste' },
+        body: new URLSearchParams({ details: 'O botão sumiu', page: '/t/mesa', browser: 'outro' }),
+      }),
+      locals: {
+        ...event().locals,
+        getUser: async () => ({ id: me }),
+        getProfile: async () => profile,
+        flags: { isEnabled: async (name: string) => on && name === 'use_bug_reports' },
+      },
+    } as never);
+  };
+
+  it('stores nothing while the flag is off', async () => {
+    await test.db.insert(profiles).values({ id: me, username: 'relatora' });
+
+    expect(await send(false)).toMatchObject({ status: 403 });
+    expect(await test.db.select().from(reports)).toEqual([]);
+  });
+
+  it('files the report with the browser from the request, not from the form', async () => {
+    await send(true);
+
+    expect(await test.db.select().from(reports)).toEqual([
+      expect.objectContaining({
+        targetType: 'bug',
+        details: 'O botão sumiu',
+        bugContext: { page: '/t/mesa', browser: 'Firefox de teste' },
+      }),
+    ]);
   });
 });

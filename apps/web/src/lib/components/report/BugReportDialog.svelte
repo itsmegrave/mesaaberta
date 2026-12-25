@@ -23,6 +23,11 @@
     schema: bugReportSchema,
     refresh: false,
     errorMessage: m.bug_report_error,
+    // A redirect (the session ended) or an error page means nothing was saved: say so here and keep
+    // the text, instead of thanking the person or swapping the page behind the dialog.
+    onResult: ({ type }) => {
+      if (type === 'redirect' || type === 'error') throw new Error(type);
+    },
     onSuccess: () => {
       open = false;
       form.reset();

@@ -150,7 +150,8 @@
         class={item}
         onclick={() => {
           close();
-          bug.open();
+          // After the sheet closed, so the dialog hands focus back to the menu button and not to nothing.
+          setTimeout(bug.open, 0);
         }}
       >
         <Icon name="game-icons:ladybug" size={20} />

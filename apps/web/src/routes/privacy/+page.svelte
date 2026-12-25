@@ -72,6 +72,10 @@
       hora, como pede o Marco Civil da Internet (art. 15).
     </li>
     <li>
+      Quando você relata um bug: o texto que escrever, o endereço da página em que estava e o seu
+      navegador, para a nossa equipe corrigir o erro. Apagamos esses dados se você excluir a conta.
+    </li>
+    <li>
       Contadores de uso por pessoa (por exemplo, quantas mesas você abriu na última hora), para
       limitar abusos.
     </li>
