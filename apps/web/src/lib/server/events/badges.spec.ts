@@ -631,7 +631,7 @@ describe('counting by session', () => {
     const stats = statsFor(test.db, gm);
 
     expect(await stats.systemsRun()).toBe(1);
-    expect(await stats.inPersonSessions()).toBe(2);
+    expect(await statsFor(test.db, gm).sessionsRun({ modality: 'in_person' })).toBe(2);
     expect(await stats.playersWelcomed()).toBe(2);
     expect(await stats.fullTablesRun()).toBe(1);
     expect(await statsFor(test.db, p1).systemsPlayed()).toBe(1);
@@ -653,7 +653,7 @@ describe('counting by session', () => {
     await session(table, 2);
 
     expect(await played(p1)).toBe(1);
-    expect(await statsFor(test.db, p1).oneShotsPlayed()).toBe(1);
+    expect(await statsFor(test.db, p1).sessionsPlayed({ kind: 'one_shot' })).toBe(1);
     expect(await played(p2)).toBe(0);
   });
 
@@ -664,7 +664,7 @@ describe('counting by session', () => {
       await campaign({}, { status, startsAt: day(4) });
       await campaign({}, { status: 'concluded', startsAt: day(5) });
 
-      expect(await statsFor(test.db, gm).tablesKeptInARow()).toBe(1);
+      expect(await statsFor(test.db, gm).tablesKeptInARow(10)).toBe(1);
     },
   );
 });

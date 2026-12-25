@@ -107,6 +107,7 @@
     not_found: m.moderation_err_changed,
     banned: m.moderation_err_banned,
     forbidden: m.moderation_err_forbidden,
+    ladder_order: m.admin_badge_rule_err_ladder,
   };
   const say = (code?: string) => (code ? (codes[code]?.() ?? m.admin_dialog_error()) : undefined);
   // svelte-ignore state_referenced_locally

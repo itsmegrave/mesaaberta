@@ -3491,12 +3491,10 @@
   "admin_badge_checked_manual": "Nunca: quem entrega é a equipe.",
   "admin_badge_counts_played": "Cada sessão realizada que a pessoa jogou, em mesa única ou em campanha.",
   "admin_badge_counts_systems_played": "Os sistemas diferentes das sessões que a pessoa jogou.",
-  "admin_badge_counts_in_person": "Cada sessão presencial que a pessoa jogou ou mestrou.",
   "admin_badge_counts_ratings_given": "Cada avaliação que a pessoa enviou.",
   "admin_badge_counts_run": "Cada sessão realizada que a pessoa mestrou com pelo menos uma pessoa jogando.",
   "admin_badge_counts_joined": "A ordem de quem terminou o cadastro.",
   "admin_badge_counts_partner": "Uma parceria enviada pela pessoa, aprovada e no ar.",
-  "admin_badge_counts_one_shots": "Cada sessão de one-shot que a pessoa jogou.",
   "admin_badge_counts_score": "A nota da pessoa ao mestrar e quantas avaliações ela recebeu.",
   "admin_badge_counts_full": "Cada mesa com todas as vagas confirmadas em que a pessoa mestrou uma sessão. Uma campanha conta uma vez.",
   "admin_badge_counts_systems_run": "Os sistemas diferentes das sessões que a pessoa mestrou.",
@@ -3505,6 +3503,304 @@
   "admin_badge_counts_reports": "Cada denúncia da pessoa que a equipe aceitou.",
   "admin_badge_counts_campaigns": "Cada financiamento que a pessoa divulgou e que continua no ar.",
   "admin_badge_counts_catalog": "Cada sugestão ao catálogo que a equipe aprovou.",
+  "badge_rule_sessions_played_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 sessão",
+        "count=*": "{count} sessões"
+      }
+    }
+  ],
+  "badge_rule_sessions_played_goal": "Jogar {amount}.",
+  "badge_rule_sessions_played_earned": "Jogou {amount}.",
+  "badge_rule_tables_played_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 mesa",
+        "count=*": "{count} mesas diferentes"
+      }
+    }
+  ],
+  "badge_rule_tables_played_goal": "Jogar {amount}.",
+  "badge_rule_tables_played_earned": "Jogou {amount}.",
+  "badge_rule_systems_played_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 sistema",
+        "count=*": "{count} sistemas diferentes"
+      }
+    }
+  ],
+  "badge_rule_systems_played_goal": "Jogar {amount}.",
+  "badge_rule_systems_played_earned": "Jogou {amount}.",
+  "badge_rule_sessions_run_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 sessão",
+        "count=*": "{count} sessões"
+      }
+    }
+  ],
+  "badge_rule_sessions_run_goal": "Mestrar {amount}.",
+  "badge_rule_sessions_run_earned": "Mestrou {amount}.",
+  "badge_rule_tables_run_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 mesa",
+        "count=*": "{count} mesas diferentes"
+      }
+    }
+  ],
+  "badge_rule_tables_run_goal": "Mestrar {amount}.",
+  "badge_rule_tables_run_earned": "Mestrou {amount}.",
+  "badge_rule_systems_run_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 sistema",
+        "count=*": "{count} sistemas diferentes"
+      }
+    }
+  ],
+  "badge_rule_systems_run_goal": "Mestrar {amount}.",
+  "badge_rule_systems_run_earned": "Mestrou {amount}.",
+  "badge_rule_full_tables_run_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 mesa com todos os lugares ocupados",
+        "count=*": "{count} mesas com todos os lugares ocupados"
+      }
+    }
+  ],
+  "badge_rule_full_tables_run_goal": "Mestrar {amount}.",
+  "badge_rule_full_tables_run_earned": "Mestrou {amount}.",
+  "badge_rule_players_welcomed_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 pessoa",
+        "count=*": "{count} pessoas diferentes"
+      }
+    }
+  ],
+  "badge_rule_players_welcomed_goal": "Mestrar para {amount}.",
+  "badge_rule_players_welcomed_earned": "Mestrou para {amount}.",
+  "badge_rule_sessions_joined_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 sessão",
+        "count=*": "{count} sessões"
+      }
+    }
+  ],
+  "badge_rule_sessions_joined_goal": "Jogar ou mestrar {amount}.",
+  "badge_rule_sessions_joined_earned": "Jogou ou mestrou {amount}.",
+  "badge_rule_ratings_given_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 avaliação",
+        "count=*": "{count} avaliações"
+      }
+    }
+  ],
+  "badge_rule_ratings_given_goal": "Enviar {amount}.",
+  "badge_rule_ratings_given_earned": "Enviou {amount}.",
+  "badge_rule_partners_approved_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "uma parceria aprovada",
+        "count=*": "{count} parcerias aprovadas"
+      }
+    }
+  ],
+  "badge_rule_partners_approved_goal": "Ter {amount}.",
+  "badge_rule_partners_approved_earned": "Teve {amount}.",
+  "badge_rule_reports_upheld_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "uma denúncia aceita pela equipe",
+        "count=*": "{count} denúncias aceitas pela equipe"
+      }
+    }
+  ],
+  "badge_rule_reports_upheld_goal": "Ter {amount}.",
+  "badge_rule_reports_upheld_earned": "Teve {amount}.",
+  "badge_rule_campaigns_added_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 financiamento coletivo",
+        "count=*": "{count} financiamentos coletivos"
+      }
+    }
+  ],
+  "badge_rule_campaigns_added_goal": "Divulgar {amount}.",
+  "badge_rule_campaigns_added_earned": "Divulgou {amount}.",
+  "badge_rule_catalog_approved_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "uma sugestão ao catálogo aprovada",
+        "count=*": "{count} sugestões ao catálogo aprovadas"
+      }
+    }
+  ],
+  "badge_rule_catalog_approved_goal": "Ter {amount}.",
+  "badge_rule_catalog_approved_earned": "Teve {amount}.",
+  "badge_rule_reliable_sessions_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 sessão",
+        "count=*": "{count} sessões"
+      }
+    }
+  ],
+  "badge_rule_reliable_sessions_goal": "Jogar {amount}, sem falta confirmada nem remoção de mesa nos últimos 6 meses.",
+  "badge_rule_reliable_sessions_earned": "Jogou {amount}, sem falta confirmada nem remoção de mesa nos últimos 6 meses.",
+  "badge_rule_tables_kept_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 mesa",
+        "count=*": "{count} mesas seguidas"
+      }
+    }
+  ],
+  "badge_rule_tables_kept_goal": "Mestrar {amount} sem cancelar.",
+  "badge_rule_tables_kept_earned": "Mestrou {amount} sem cancelar.",
+  "badge_rule_beloved_ratings_amount": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 avaliação",
+        "count=*": "{count} avaliações"
+      }
+    }
+  ],
+  "badge_rule_beloved_ratings_goal": "Chegar à nota 4,5 nas mesas que mestra, com pelo menos {amount}.",
+  "badge_rule_beloved_ratings_earned": "Chegou à nota 4,5 nas mesas que mestrou, com pelo menos {amount}.",
+  "badge_rule_progress": "{current} de {amount}",
+  "badge_rule_at": "{amount} em {tables}",
+  "badge_rule_tables_online": "{tables} online",
+  "badge_rule_tables_in_person": "{tables} presenciais",
+  "badge_rule_any_tables": "mesas",
+  "badge_rule_campaigns": "campanhas",
+  "badge_rule_one_shots": "one-shots",
+  "badge_rule_adventures": "aventuras",
+  "badge_rule_open_campaigns": "campanhas abertas",
+  "admin_badge_rule_edit": "Editar regra",
+  "admin_badge_rule_edit_tab": "{badge}: editar regra | Mesa Aberta",
+  "admin_badge_rule_edited": "Regra editada",
+  "admin_badge_paused": "Pausada",
+  "admin_badge_paused_text": "Ninguém ganha enquanto estiver pausada.",
+  "admin_badge_rule_shape": "Quando a conquista acontece",
+  "admin_badge_rule_by_amount": "Por quantidade",
+  "admin_badge_rule_by_event": "Por acontecimento",
+  "admin_badge_rule_after": "Após",
+  "admin_badge_rule_amount": "Quantidade",
+  "admin_badge_rule_times": "Quantas vezes",
+  "admin_badge_rule_object": "O que conta",
+  "admin_badge_rule_play": "Jogar",
+  "admin_badge_rule_run": "Mestrar",
+  "admin_badge_rule_join": "Jogar ou mestrar",
+  "admin_badge_rule_sessions": "Sessões",
+  "admin_badge_rule_tables": "Mesas diferentes",
+  "admin_badge_rule_systems": "Sistemas diferentes",
+  "admin_badge_rule_full": "Mesas cheias",
+  "admin_badge_rule_people": "Pessoas diferentes",
+  "admin_badge_rule_event_rating": "Enviar uma avaliação",
+  "admin_badge_rule_event_partner": "Ter uma parceria aprovada",
+  "admin_badge_rule_event_report": "Ter uma denúncia aceita",
+  "admin_badge_rule_event_campaign": "Divulgar um financiamento coletivo",
+  "admin_badge_rule_event_catalog": "Ter uma sugestão ao catálogo aprovada",
+  "admin_badge_rule_kind": "Tipo de mesa",
+  "admin_badge_rule_any_kind": "Qualquer tipo",
+  "admin_badge_rule_modality": "Modalidade",
+  "admin_badge_rule_any_modality": "Qualquer modalidade",
+  "admin_badge_rule_own": "Esta conquista tem uma regra própria. Só a quantidade muda.",
+  "admin_badge_rule_result": "Como a regra fica",
+  "admin_badge_rule_preview": "Prévia",
+  "admin_badge_rule_preview_gain": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=0": "Ninguém ganharia agora.",
+        "count=1": "1 pessoa ganharia agora.",
+        "count=*": "{count} pessoas ganhariam agora."
+      }
+    }
+  ],
+  "admin_badge_rule_preview_paused": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=0": "Ninguém ganharia ao retomar.",
+        "count=1": "1 pessoa ganharia ao retomar.",
+        "count=*": "{count} pessoas ganhariam ao retomar."
+      }
+    }
+  ],
+  "admin_badge_rule_preview_note": "Quem já tem a conquista não perde. As novas chegam sem aviso no sino.",
+  "admin_badge_rule_preview_pending": "Contando quem ganharia.",
+  "admin_badge_rule_preview_error": "Não deu para calcular a prévia. Mude a regra ou recarregue a página.",
+  "admin_badge_rule_preview_invalid": "Complete a regra para ver a prévia.",
+  "admin_badge_rule_reason_hint": "Fica na auditoria com a regra de antes e a de depois.",
+  "admin_badge_rule_save": "Salvar regra",
+  "admin_badge_rule_saved": "Regra salva. Quem já cumpre ganha a conquista em alguns minutos.",
+  "admin_badge_rule_err_goal": "Use um número inteiro de {min} a {max}.",
+  "admin_badge_rule_err_ladder": "Na escada, cada degrau precisa pedir mais que o anterior e menos que o seguinte.",
+  "admin_badge_rule_err_unchanged": "A regra já é esta.",
+  "admin_badge_rule_err_reason": "Escreva o motivo, com até {max} caracteres.",
+  "admin_badge_rule_pause": "Pausar conquista",
+  "admin_badge_rule_pause_title": "Pausar {badge}?",
+  "admin_badge_rule_pause_text": "Ninguém novo ganha até você retomar. Quem já tem não perde.",
+  "admin_badge_rule_pause_done": "Conquista pausada.",
+  "admin_badge_rule_resume": "Retomar conquista",
+  "admin_badge_rule_resume_title": "Retomar {badge}?",
+  "admin_badge_rule_resume_text": "Quem já cumpre a regra ganha a conquista, sem aviso no sino.",
+  "admin_badge_rule_resume_done": "Conquista retomada.",
+  "admin_badge_rule_reset": "Voltar à regra padrão",
+  "admin_badge_rule_reset_title": "Voltar {badge} à regra padrão?",
+  "admin_badge_rule_reset_text": "Quem já tem a conquista não perde. Quem cumpre a regra padrão ganha, sem aviso no sino.",
+  "admin_badge_rule_reset_done": "Regra padrão de volta.",
+  "audit_badge_rule": "{badge}: regra mudou de \"{before}\" para \"{after}\"",
+  "audit_badge_paused": "{badge}: conquista pausada",
+  "audit_badge_resumed": "{badge}: conquista retomada",
+  "audit_badge_rule_reason": "Motivo: {reason}",
+  "admin_badge_counts_tables_played": "Cada mesa diferente em que a pessoa jogou uma sessão. Uma campanha conta uma vez.",
+  "admin_badge_counts_tables_run": "Cada mesa diferente em que a pessoa mestrou uma sessão. Uma campanha conta uma vez.",
+  "admin_badge_counts_joined_sessions": "Cada sessão que a pessoa jogou ou mestrou.",
+  "admin_badge_rule_where": "Em quais mesas",
   "admin_badge_excludes_played": "Sessão em que quem mestra marcou falta, sessão cancelada e sessão de antes de a pessoa entrar na mesa.",
   "admin_badge_excludes_run": "Sessão cancelada e sessão em que ninguém jogou.",
   "admin_badge_excludes_reliable": "Falta confirmada ou remoção de mesa nos últimos 6 meses trava a conquista, mesmo com a meta batida.",

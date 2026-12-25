@@ -15,7 +15,8 @@ import { routes } from '../../routes';
 import { recordEvent } from '../events/outbox';
 import type { Handler, StoredEvent } from '../events/types';
 import { meets, statsFor, type BadgeDefinition } from './catalog';
-import { ruleBadges } from './rules';
+import { backfillBadges } from './backfill';
+import { awardable, currentRules } from './rules';
 
 /** Who an event may have earned a badge for. */
 async function candidates(db: AnyDb, event: StoredEvent): Promise<string[]> {
@@ -104,6 +105,7 @@ export async function awardBadges(
           badgeId: rule.id,
           awardedAt: event.createdAt,
           sourceEventId: event.id,
+          earnedBy: rule.saved?.rule,
         })
         .onConflictDoNothing()
         .returning({ id: userBadges.badgeId });
@@ -137,11 +139,31 @@ export const badgeHandler: Handler = {
     'CatalogEntryApproved',
   ],
   async handle(event, db) {
-    const rules = ruleBadges().filter((rule) => rule.triggers.includes(event.type));
+    const rules = awardable(await currentRules(db)).filter((rule) =>
+      rule.triggers.includes(event.type),
+    );
     if (rules.length === 0) return;
     for (const profileId of await candidates(db, event)) {
       await awardBadges(db, profileId, rules, event);
     }
+  },
+};
+
+/**
+ * After an admin changes a badge's rule or resumes it: gives it to who qualifies now, untold, as the
+ * preview said. It reads the rule as it is by then, so a retry or two changes in a row end the same.
+ */
+export const badgeRuleHandler: Handler = {
+  name: 'badge-rule-v1',
+  types: ['BadgeRuleChanged'],
+  async handle(event, db) {
+    if (event.type !== 'BadgeRuleChanged') return;
+    await backfillBadges(db, {
+      apply: true,
+      only: event.payload.badgeId,
+      now: event.createdAt,
+      sourceEventId: event.id,
+    });
   },
 };
 

@@ -168,6 +168,7 @@ export async function exportAccount(db: AnyDb, userId: string, email: string, no
         hidden: userBadges.hidden,
         revokedAt: userBadges.revokedAt,
         revokeReason: userBadges.revokeReason,
+        earnedBy: userBadges.earnedBy,
         grantedByAdmin: isNotNull(userBadges.grantedBy),
       })
       .from(userBadges)

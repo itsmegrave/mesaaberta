@@ -45,6 +45,7 @@ import { removeTableMember } from '@mesaaberta/core/server/messages/service';
 import { reportSubject } from './reports';
 import type { PlaceKind } from '../../places/types';
 export { liftExpiredBans } from '@mesaaberta/core/server/moderation/bans';
+import type { BadgeRuleFact } from '@mesaaberta/contracts';
 import type { Changes, EventType } from '@mesaaberta/core/server/events/types';
 import { releaseSessionSeats } from '../tables/session-signups';
 import { syncTableSessions } from '../tables/sessions';
@@ -821,6 +822,7 @@ export const AUDIT_EVENT_TYPES = [
   'AccountBanLifted',
   'BadgeGranted',
   'BadgeRevoked',
+  'BadgeRuleChanged',
   'TableClosedByModeration',
   'CatalogEntryCreated',
   'CatalogEntryApproved',
@@ -855,6 +857,7 @@ const AUDIT_KIND_TYPES: Record<Exclude<AuditKind, 'all'>, readonly EventType[]> 
     'CatalogEntryRenamed',
     'CatalogEntryMerged',
     'CatalogEntryDisabled',
+    'BadgeRuleChanged',
   ],
   announcements: ['SystemAnnouncementSent'],
   // Who opened which section. Not a decision, so only under its own kind and never in `all`.
@@ -960,6 +963,11 @@ export async function auditLog(db: AnyDb, actor: Actor | null, params: URLSearch
         eventType: typeof facts.eventType === 'string' ? facts.eventType : null,
         section: typeof facts.section === 'string' ? facts.section : null,
         badgeId: typeof facts.badgeId === 'string' ? facts.badgeId : null,
+        reason: row.type === 'BadgeRuleChanged' ? String(facts.reason ?? '') : null,
+        badgeRule:
+          row.type === 'BadgeRuleChanged' && facts.before && facts.after
+            ? { before: facts.before as BadgeRuleFact, after: facts.after as BadgeRuleFact }
+            : null,
         // A table edit says what it changed; private fields were stored only as changed.
         changes:
           (row.type === 'TableUpdated' || row.type === 'TableEdited') && facts.changes

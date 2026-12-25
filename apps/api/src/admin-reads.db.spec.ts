@@ -94,6 +94,11 @@ describe('GET /v1/admin-reads', () => {
     expect(await (await get('/badges/regular-player-2')).json()).toMatchObject({ goal: 25 });
     expect((await get('/badges/nope')).status).toBe(404);
     expect((await get('/badges/regular-player-2', member)).status).toBe(403);
+    const preview = '/badges/regular-player-2/preview?count=sessions_played&goal=';
+    expect(await (await get(`${preview}3`)).json()).toEqual({ gain: 0 });
+    expect((await get(`${preview}0`)).status).toBe(400);
+    expect((await get(`${preview}3`, member)).status).toBe(403);
+    expect((await get('/badges/first-100/preview?count=sessions_played&goal=3')).status).toBe(404);
     expect((await get('/audit')).status).toBe(200);
     expect((await get('/reports')).status).toBe(200);
     expect((await get('/audit?page=99')).status).toBe(404);

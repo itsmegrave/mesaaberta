@@ -167,6 +167,7 @@ describe('the admin reads', () => {
     expect(catalog.find((badge) => badge.badgeId === 'first-table')).toEqual({
       badgeId: 'first-table',
       kind: 'rule',
+      paused: false,
       holders: 1,
       revoked: 1,
     });

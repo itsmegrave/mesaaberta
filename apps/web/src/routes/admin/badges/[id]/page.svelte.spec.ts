@@ -8,6 +8,9 @@ const badge = {
   badgeId: 'regular-player-2',
   kind: 'rule',
   goal: 25,
+  rule: { count: 'sessions_played', goal: 25 },
+  saved: false,
+  paused: false,
   triggers: ['TableConcluded', 'TableSessionHeld'],
   ladder: [
     { badgeId: 'regular-player-1', goal: 5, holders: 268 },
@@ -58,6 +61,7 @@ describe('admin badge page', () => {
       badgeId: 'community-helper',
       kind: 'manual',
       goal: null,
+      rule: null,
       triggers: [],
       ladder: [],
       total: 0,

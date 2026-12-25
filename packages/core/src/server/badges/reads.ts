@@ -2,7 +2,8 @@ import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { AnyDb } from '../db/client';
 import { userBadges } from '../db/schema';
 import { statsFor } from './catalog';
-import { ruleBadges } from './rules';
+import type { BadgeRule } from '../../badges/rule';
+import { awardable, currentRules, storedRule } from './rules';
 
 export type HeldBadge = {
   badgeId: string;
@@ -10,6 +11,8 @@ export type HeldBadge = {
   hidden: boolean;
   /** Given by the backfill, so `awardedAt` is the run's time and not when it was earned. */
   backfilled: boolean;
+  /** The rule an admin had saved when it was earned; left out for the one in code. */
+  rule?: BadgeRule;
 };
 
 /**
@@ -28,6 +31,7 @@ export async function heldBadges(
       hidden: userBadges.hidden,
       sourceEventId: userBadges.sourceEventId,
       grantedBy: userBadges.grantedBy,
+      earnedBy: userBadges.earnedBy,
     })
     .from(userBadges)
     .where(
@@ -43,6 +47,7 @@ export async function heldBadges(
     awardedAt: row.awardedAt,
     hidden: row.hidden,
     backfilled: row.sourceEventId === null && row.grantedBy === null,
+    rule: storedRule(row.badgeId, row.earnedBy) ?? undefined,
   }));
 }
 
@@ -62,7 +67,7 @@ export async function badgeProgress(db: AnyDb, profileId: string): Promise<Badge
     ).map((row) => row.id),
   );
   const stats = statsFor(db, profileId);
-  const rules = ruleBadges();
+  const rules = awardable(await currentRules(db));
   const next = rules.filter(
     (rule) =>
       !rule.unlisted &&

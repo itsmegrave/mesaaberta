@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  events,
   follows,
   gameTables,
   playerInvitations,
@@ -97,6 +98,17 @@ beforeAll(async () => {
     badgeId: 'first-table',
     awardedAt: at(-3),
     sourceEventId: '00000000-0000-4000-8000-000000000e01',
+  });
+  // One an admin's rule change gave: silent, so not in the feed either.
+  const [change] = await test.db
+    .insert(events)
+    .values({ type: 'BadgeRuleChanged', payload: {} })
+    .returning({ id: events.id });
+  await test.db.insert(userBadges).values({
+    profileId: followed,
+    badgeId: 'regular-player-1',
+    awardedAt: at(-2),
+    sourceEventId: change.id,
   });
 });
 afterAll(() => test.close());
