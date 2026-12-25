@@ -23,6 +23,11 @@
         "kind": "improved",
         "title": "Retrospectiva até o fim de janeiro",
         "description": "O link da Retrospectiva no seu perfil mudava para o ano novo na noite de 31 de dezembro, ainda sem nada para mostrar. Agora ele fica em 2026 até o fim de janeiro."
+      },
+      {
+        "kind": "fixed",
+        "title": "Conquistas no tema Overdrive",
+        "description": "No tema Overdrive, todas as conquistas voltam a mostrar o símbolo na medalha."
       }
     ]
   },
