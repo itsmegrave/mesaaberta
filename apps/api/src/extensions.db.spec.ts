@@ -172,6 +172,22 @@ describe('api extension routes over a database', () => {
       expect(queuePost.mock.lastCall?.[3]).toEqual({ confirmed: true });
     });
 
+    it('hands a carousel over in order, and refuses more images than one takes', async () => {
+      const slides = (count: number) =>
+        Array.from({ length: count }, (_, index) => `https://example.com/${index + 2}.jpg`);
+      queuePost.mockResolvedValueOnce({ status: 'queued', id: 'p2', kind: 'image', items: 3 });
+      const sent = await send({ ...reel, moreMediaUrls: slides(2), confirmed: true });
+      expect(await sent.json()).toMatchObject({ status: 'queued', items: 3 });
+      expect(queuePost.mock.lastCall?.[2]).toMatchObject({
+        media: { url: reel.mediaUrl },
+        more: [{ url: 'https://example.com/2.jpg' }, { url: 'https://example.com/3.jpg' }],
+      });
+      expect((await send({ ...reel, moreMediaUrls: slides(10) })).status).toBe(400);
+      expect((await send({ ...reel, moreMediaUrls: ['http://example.com/a.jpg'] })).status).toBe(
+        400,
+      );
+    });
+
     it('refuses a member, bad data, a refused media and a build without the method', async () => {
       expect((await send(reel, member)).status).toBe(403);
       expect((await send({ ...reel, mediaUrl: 'http://example.com/a.mp4' })).status).toBe(400);
