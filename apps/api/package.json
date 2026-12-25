@@ -19,7 +19,7 @@
     "aws4fetch": "*",
     "drizzle-orm": "^0.45.4",
     "fast-png": "*",
-    "hono": "^4.13.16",
+    "hono": "^5.0.4",
     "ical.js": "*",
     "jpeg-js": "*",
     "pg-boss": "*",
