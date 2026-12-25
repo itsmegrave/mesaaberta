@@ -1146,6 +1146,11 @@ export const reports = pgTable(
     excerpt: jsonb('excerpt').$type<ReportExcerpt>(),
     // A `bug` report: the page it was made on and the browser. Its `target_id` is the report's own id.
     bugContext: jsonb('bug_context').$type<BugContext>(),
+    // A `bug` report an admin grouped under another one about the same problem. Always points at the
+    // group's first report, never at one that is itself grouped.
+    duplicateOf: uuid('duplicate_of').references((): AnyPgColumn => reports.id, {
+      onDelete: 'set null',
+    }),
     ...timestamps,
   },
   (report) => [
@@ -1157,6 +1162,7 @@ export const reports = pgTable(
     index('reports_status_created_idx').on(report.status, report.createdAt),
     index('reports_subject_idx').on(report.subjectId),
     index('reports_table_idx').on(report.tableId),
+    index('reports_duplicate_of_idx').on(report.duplicateOf),
     // Mirror REPORT_DETAILS_MAX and RESOLUTION_NOTE_MAX in apps/web/src/lib/moderation/reports.
     check('reports_details_length', sql`char_length(${report.details}) <= 1000`),
     check('reports_resolution_note_length', sql`char_length(${report.resolutionNote}) <= 1000`),

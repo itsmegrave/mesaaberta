@@ -7,16 +7,20 @@ vi.mock('../auth/guard', () => ({
 }));
 vi.mock('../admin-access', () => ({ requireAdmin: async () => undefined }));
 
-import { partnerActions } from './admin-actions';
+import { moderationDecisions } from '@mesaaberta/core/server/moderation/decisions';
+import { bugActions, partnerActions } from './admin-actions';
 import { dispatchEvent } from '@mesaaberta/core/server/events/dispatcher';
 
 const partner = '00000000-0000-4000-8000-000000000b01';
 const admin = { id: '00000000-0000-4000-8000-000000000b02', role: 'admin', status: 'active' };
 
-function approve(api?: (request: Request) => Promise<Response>) {
+function approve(
+  api?: (request: Request) => Promise<Response>,
+  fields: Record<string, string> = { id: partner },
+) {
   const tasks: Array<(db: unknown) => Promise<unknown>> = [];
   const form = new FormData();
-  form.set('id', partner);
+  for (const [name, value] of Object.entries(fields)) form.set(name, value);
   const event = {
     request: new Request('https://test/admin/partners?/approve', { method: 'POST', body: form }),
     url: new URL('https://test/admin/partners'),
@@ -46,6 +50,18 @@ describe('admin moderation actions', () => {
     expect(await request.json()).toMatchObject({ id: partner });
     expect(tasks).toHaveLength(0);
     expect(dispatchEvent).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['bug.group', bugActions.group, { ids: `${partner},${admin.id}` }],
+    ['partner.setTypes', partnerActions.setTypes, { id: partner, types: 'publisher,shop' }],
+  ] as const)('send the list of %s as the text the api checks again', async (name, act, fields) => {
+    const api = vi.fn(async (_request: Request) => Response.json({ eventIds: [] }));
+
+    await act(approve(api, fields).event);
+
+    const sent = await api.mock.calls[0][0].json();
+    expect(moderationDecisions[name].schema.safeParse(sent).success).toBe(true);
   });
 
   it("show the api's refusal on the form and never decide a second time", async () => {

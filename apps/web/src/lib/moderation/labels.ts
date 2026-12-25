@@ -11,7 +11,7 @@ export const reasonLabel = (reason: ReportReason, target: ReportTarget = 'table'
     harassment: m.report_reason_harassment,
     inappropriate_content: m.report_reason_inappropriate_content,
     no_show: m.report_reason_no_show,
-    other: target === 'bug' ? m.admin_report_kind_bug : m.report_reason_other,
+    other: m.report_reason_other,
     broken_link: m.report_reason_broken_link,
     scam: m.report_reason_scam,
     off_topic: m.report_reason_off_topic,

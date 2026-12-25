@@ -39,40 +39,34 @@
   const isCampaign = (row: Report) => row.targetType === 'crowdfunding';
   const isPartner = (row: Report) => row.targetType === 'partner';
   const isPlace = (row: Report) => row.targetType === 'place';
-  const isBug = (row: Report) => row.targetType === 'bug';
-  const bugOf = (row: Report) => m.admin_reports_target_bug({ page: row.bugContext?.page ?? '' });
   const iconOf = (row: Report) =>
-    isBug(row)
-      ? ('game-icons:ladybug' as const)
-      : isCampaign(row)
-        ? ('game-icons:open-treasure-chest' as const)
-        : isPartner(row)
-          ? ('game-icons:trade' as const)
-          : isPlace(row)
-            ? ('game-icons:position-marker' as const)
-            : isTable(row)
-              ? ('game-icons:tavern-sign' as const)
-              : row.targetType === 'message' || row.targetType === 'person'
-                ? ('game-icons:scroll-quill' as const)
-                : ('game-icons:meeple' as const);
+    isCampaign(row)
+      ? ('game-icons:open-treasure-chest' as const)
+      : isPartner(row)
+        ? ('game-icons:trade' as const)
+        : isPlace(row)
+          ? ('game-icons:position-marker' as const)
+          : isTable(row)
+            ? ('game-icons:tavern-sign' as const)
+            : row.targetType === 'message' || row.targetType === 'person'
+              ? ('game-icons:scroll-quill' as const)
+              : ('game-icons:meeple' as const);
   const targetOf = (row: Report) =>
-    isBug(row)
-      ? bugOf(row)
-      : isCampaign(row)
-        ? (row.crowdfunding ?? m.admin_report_crowdfunding())
-        : isPartner(row)
-          ? (row.partner ?? m.admin_report_partner())
-          : isPlace(row)
-            ? (row.place ?? m.admin_report_place())
-            : isTable(row)
-              ? m.admin_reports_target_table({ table: row.table ?? '' })
-              : row.targetType === 'message'
-                ? m.admin_reports_target_message({
-                    name: row.player ? atHandle(row.player) : m.admin_profile_no_username(),
-                  })
-                : row.player
-                  ? atHandle(row.player)
-                  : m.admin_profile_no_username();
+    isCampaign(row)
+      ? (row.crowdfunding ?? m.admin_report_crowdfunding())
+      : isPartner(row)
+        ? (row.partner ?? m.admin_report_partner())
+        : isPlace(row)
+          ? (row.place ?? m.admin_report_place())
+          : isTable(row)
+            ? m.admin_reports_target_table({ table: row.table ?? '' })
+            : row.targetType === 'message'
+              ? m.admin_reports_target_message({
+                  name: row.player ? atHandle(row.player) : m.admin_profile_no_username(),
+                })
+              : row.player
+                ? atHandle(row.player)
+                : m.admin_profile_no_username();
   const href = (row: Report) => `/admin/reports/${row.id}`;
   const badge = (row: Report) => `report:${row.status}` as Status;
   const menuOf = (row: Report): KebabItem[] => [
@@ -101,7 +95,6 @@
     { slug: 'place', name: m.admin_reports_target_place_option() },
     { slug: 'message', name: m.admin_reports_target_message_option() },
     { slug: 'person', name: m.admin_reports_target_person_option() },
-    { slug: 'bug', name: m.admin_reports_target_bug_option() },
   ];
 </script>
 
@@ -151,9 +144,7 @@
         <div class="flex items-center gap-3">
           <Media kind="icon" icon={iconOf(row)} />
           <div class="min-w-0">
-            {#if isBug(row)}
-              <a class="block truncate link-underline" href={href(row)}>{targetOf(row)}</a>
-            {:else if isCampaign(row)}
+            {#if isCampaign(row)}
               <a class="block truncate link-underline" href={href(row)}>{targetOf(row)}</a>
               <p class="truncate text-muted">{m.admin_report_kind_crowdfunding()}</p>
             {:else if isPartner(row)}

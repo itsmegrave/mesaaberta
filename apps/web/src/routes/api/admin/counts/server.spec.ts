@@ -6,6 +6,7 @@ import { GET } from './+server';
 vi.mock('#lib/server/admin/counts.js', () => ({
   adminCounts: vi.fn(async () => ({
     reports: 2,
+    bugs: 0,
     queue: 1,
     connections: 0,
     events: 3,
@@ -29,6 +30,7 @@ describe('GET /api/admin/counts', () => {
     const response = await GET(event(admin) as Parameters<typeof GET>[0]);
     expect(await response.json()).toEqual({
       reports: 2,
+      bugs: 0,
       queue: 1,
       connections: 0,
       events: 3,

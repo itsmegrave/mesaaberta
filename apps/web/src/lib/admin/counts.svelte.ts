@@ -9,6 +9,7 @@ import type { AdminCounts } from './sections';
 export const ADMIN_COUNTS_KEY = ['admin-counts'] as const;
 export const NO_COUNTS: AdminCounts = {
   reports: 0,
+  bugs: 0,
   queue: 0,
   connections: 0,
   events: 0,

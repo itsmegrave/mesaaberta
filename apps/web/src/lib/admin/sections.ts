@@ -4,6 +4,8 @@ import { m } from '#lib/paraglide/messages.js';
 
 export type AdminCounts = {
   reports: number;
+  /** Bugs people reported on the site. */
+  bugs: number;
   queue: number;
   connections: number;
   events: number;
@@ -125,6 +127,12 @@ export function adminGroups(
       key: 'log',
       label: m.admin_group_log(),
       sections: [
+        {
+          path: '/admin/bugs',
+          label: m.admin_bugs_title(),
+          icon: 'game-icons:ladybug',
+          count: counts.bugs,
+        },
         { path: '/admin/audit', label: m.admin_audit_title(), icon: 'clock' },
         {
           path: '/admin/events',

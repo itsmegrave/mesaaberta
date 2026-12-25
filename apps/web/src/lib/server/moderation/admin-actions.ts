@@ -14,7 +14,17 @@ function decide(name: ModerationDecisionName, fields: readonly string[]) {
   return moderationAction(
     schema,
     fields,
-    { path: `/v1/admin/moderation/${name}` },
+    {
+      path: `/v1/admin/moderation/${name}`,
+      // The api checks the form with the same schema, so a list goes back to the text it came as.
+      body: (data) =>
+        Object.fromEntries(
+          Object.entries(data).map(([field, value]) => [
+            field,
+            Array.isArray(value) ? value.join(',') : value,
+          ]),
+        ),
+    },
     { admin: true },
   );
 }
@@ -30,6 +40,12 @@ export const reportActions = {
   removePlace: decide('place.remove', ['id', 'reason', 'note', 'reportId']),
   restorePlace: decide('place.restore', ['id', 'note', 'reportId']),
   ban: decide('report.ban', ['id', 'duration', 'reason']),
+};
+
+/** Grouping bugs about the same problem and taking one out, for `/admin/bugs`. */
+export const bugActions = {
+  group: decide('bug.group', ['ids']),
+  ungroup: decide('bug.ungroup', ['id']),
 };
 
 /** Banning and revoking from the user's page, `/admin/users/[id]`. */

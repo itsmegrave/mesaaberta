@@ -21,6 +21,7 @@ vi.mock('$app/state', () => ({
       viewer: { timezone: 'America/Sao_Paulo' },
       adminCounts: {
         reports: 0,
+        bugs: 0,
         queue: 0,
         connections: 0,
         events: 0,

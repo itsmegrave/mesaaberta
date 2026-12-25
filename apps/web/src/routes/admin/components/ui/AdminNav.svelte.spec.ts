@@ -6,6 +6,7 @@ import AdminNav from './AdminNav.svelte';
 
 const counts = {
   reports: 3,
+  bugs: 0,
   queue: 0,
   connections: 1,
   events: 0,

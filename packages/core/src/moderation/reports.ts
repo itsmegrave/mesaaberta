@@ -146,6 +146,17 @@ export const closeReportSchema = z.object({
 /** An admin action that names only the report. */
 export const reportIdSchema = z.object({ id: uuid });
 
+/** How many bug reports one grouping takes: a page of the list. */
+export const BUG_GROUP_MAX = 100;
+
+/** Grouping bug reports about the same problem: their ids as one comma-separated text field. */
+export const groupBugsSchema = z.object({
+  ids: z
+    .string()
+    .transform((value) => [...new Set(value.split(','))])
+    .pipe(z.array(uuid).min(2).max(BUG_GROUP_MAX)),
+});
+
 /** Closing a reported table: the justification is required, and only its GM reads it. */
 export const closeTableSchema = z.object({
   id: uuid,

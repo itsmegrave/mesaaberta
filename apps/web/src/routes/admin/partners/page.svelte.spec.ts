@@ -44,6 +44,7 @@ const row = {
   contactId: 'u1',
   pendingInvites: 0,
   reports: 0,
+  bugs: 0,
   withdrawn: false,
   links: [{ network: 'instagram', url: 'https://instagram.com/taligado' }],
 };

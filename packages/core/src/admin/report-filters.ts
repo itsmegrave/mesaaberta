@@ -6,8 +6,13 @@ import { pageSizeOf, sortOf } from './list';
 export const REPORT_FILTERS = ['waiting', 'resolved', 'dismissed', 'all'] as const;
 export type ReportFilter = (typeof REPORT_FILTERS)[number];
 
-/** What a report is about, or any. */
-export const REPORT_TARGETS = ['all', ...TARGETS] as const;
+/** What a report is about, or any. Bugs are not here: they have a list of their own (`/admin/bugs`). */
+export const REPORT_TARGETS = [
+  'all' as const,
+  ...TARGETS.filter(
+    (target): target is Exclude<(typeof TARGETS)[number], 'bug'> => target !== 'bug',
+  ),
+];
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
 export const REPORT_SORTS = ['filed'] as const;

@@ -16,6 +16,7 @@ const entry = (over: Partial<HistoryEntry> = {}): HistoryEntry => ({
   autoClosed: false,
   changes: null,
   badgeId: null,
+  bug: false,
   ...over,
 });
 const show = (entries: HistoryEntry[], more = false, showTable = false) =>

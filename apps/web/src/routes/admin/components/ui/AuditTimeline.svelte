@@ -99,11 +99,15 @@
       case 'BugReported':
         return m.history_event_BugReported();
       case 'ReportReviewing':
-        return m.history_event_ReportReviewing();
+        return entry.bug ? m.history_event_bug_reviewing() : m.history_event_ReportReviewing();
       case 'ReportResolved':
-        return m.history_event_ReportResolved();
+        return entry.bug ? m.history_event_bug_resolved() : m.history_event_ReportResolved();
       case 'ReportDismissed':
-        return m.history_event_ReportDismissed();
+        return entry.bug ? m.history_event_bug_dismissed() : m.history_event_ReportDismissed();
+      case 'BugsGrouped':
+        return m.history_event_BugsGrouped();
+      case 'BugUngrouped':
+        return m.history_event_BugUngrouped();
       case 'SystemAnnouncementSent':
         return m.history_event_SystemAnnouncementSent();
       case 'CatalogEntryCreated':

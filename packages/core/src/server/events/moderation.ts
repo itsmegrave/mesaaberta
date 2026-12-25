@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { activeAdmins } from '../auth/policy';
 import type { AnyDb } from '../db/client';
 import {
@@ -8,7 +8,6 @@ import {
   partners,
   places,
   profiles,
-  reports,
   tools,
 } from '../db/schema';
 import { ownersOf } from '../partners/owners';
@@ -171,13 +170,8 @@ export const moderationHandler: Handler = {
 
     const reportId = 'reportId' in moderation.payload ? moderation.payload.reportId : null;
     // A bug report is worded as one, both to the admins and to whoever sent it.
-    const [bug] =
-      reportId && (type === 'report_filed_admin' || type === 'report_resolved')
-        ? await db
-            .select({ id: reports.id })
-            .from(reports)
-            .where(and(eq(reports.id, reportId), eq(reports.targetType, 'bug')))
-        : [];
+    const bug =
+      moderation.type === 'BugReported' || ('bug' in moderation.payload && moderation.payload.bug);
     await db
       .insert(notifications)
       .values(
@@ -190,7 +184,7 @@ export const moderationHandler: Handler = {
           type,
           link:
             type === 'report_filed_admin'
-              ? `/admin/reports/${reportId}`
+              ? `/admin/${bug ? 'bugs' : 'reports'}/${reportId}`
               : moderation.type === 'PlaceApproved'
                 ? `/pp/${moderation.payload.slug}`
                 : moderation.type === 'ToolApproved'
