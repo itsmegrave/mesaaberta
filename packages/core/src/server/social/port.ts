@@ -18,8 +18,19 @@ export const SOCIAL_CAPTION_MAX = 2200;
 /** Where the media of a post comes from: a public https address, or a file an admin uploaded. */
 export type SocialMedia = { url: string } | { bytes: Uint8Array; type: string };
 
-/** A post an admin writes by hand (an image or a video), not a table's announcement. */
-export type SocialPostInput = { caption: string; media: SocialMedia; createdBy: string };
+/** The most images one carousel takes (Instagram's limit). */
+export const SOCIAL_CAROUSEL_MAX = 10;
+
+/**
+ * A post an admin writes by hand (an image, a video or a carousel), not a table's announcement.
+ * `more` holds a carousel's images after the first (`media`), in order; a carousel has only images.
+ */
+export type SocialPostInput = {
+  caption: string;
+  media: SocialMedia;
+  more?: SocialMedia[];
+  createdBy: string;
+};
 
 /** What the media turned out to be once the connector read it. */
 export type SocialMediaKind = 'image' | 'video';
@@ -27,11 +38,13 @@ export type SocialMediaKind = 'image' | 'video';
 /**
  * What asking for a post did. Without `confirmed` nothing is saved: the connector reads the media
  * and answers what it would post, and to which account, for the person to confirm. A refusal names
- * the field and a code (`media`: `unreachable`, `too_large`, `unsupported`; `caption`: `too_long`).
+ * the field and a code (`media`: `unreachable`,
+ * `too_large`, `too_many`, `unsupported`; `caption`: `too_long`).
+ * `items` is how many images a carousel has; a post of one file has none.
  */
 export type SocialPostAnswer =
-  | { step: 'confirm'; account: string; kind: SocialMediaKind; bytes: number }
-  | { status: 'queued'; id: string; kind: SocialMediaKind }
+  | { step: 'confirm'; account: string; kind: SocialMediaKind; bytes: number; items?: number }
+  | { status: 'queued'; id: string; kind: SocialMediaKind; items?: number }
   | { status: 'unavailable' }
   | { invalid: { field: 'media' | 'caption'; code: string } };
 
@@ -72,7 +85,7 @@ export interface SocialPublisher {
   /** The cron's drain of queued publications. Returns how many it handled. */
   publishDue(db: AnyDb, env: object | undefined, now?: Date): Promise<number>;
   /**
-   * A hand-written post (an image or a video), persisted for the background worker like a table's.
+   * A hand-written post (an image, a video or a carousel), persisted for the background worker like a table's.
    * Optional: a connector without it answers `unavailable`.
    */
   queuePost?(

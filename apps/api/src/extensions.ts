@@ -4,7 +4,7 @@ import type { createDb, DatabaseEnv } from '@mesaaberta/core/server/db/client';
 import { connectionStringFrom, createDb as openDb } from '@mesaaberta/core/server/db/client';
 import { logger } from '@mesaaberta/core/server/logger';
 import { socialFor, type SocialEnv } from '@mesaaberta/core/server/social/index';
-import { SOCIAL_CAPTION_MAX } from '@mesaaberta/core/server/social/port';
+import { SOCIAL_CAPTION_MAX, SOCIAL_CAROUSEL_MAX } from '@mesaaberta/core/server/social/port';
 import {
   extensionById,
   extensions,
@@ -15,14 +15,22 @@ import { afterAnswer, apiFlags, type FlagsEnv } from './flags';
 
 type Open = typeof createDb;
 
+const MEDIA_URL = z
+  .string()
+  .trim()
+  .max(2048)
+  .url()
+  .refine((url) => url.startsWith('https://'));
+
 const SOCIAL_POST = z.object({
   caption: z.string().trim().min(1).max(SOCIAL_CAPTION_MAX),
-  mediaUrl: z
-    .string()
-    .trim()
-    .max(2048)
-    .url()
-    .refine((url) => url.startsWith('https://')),
+  mediaUrl: MEDIA_URL,
+  // A carousel's images after the first, in order.
+  moreMediaUrls: z
+    .array(MEDIA_URL)
+    .max(SOCIAL_CAROUSEL_MAX - 1)
+    .optional()
+    .default([]),
   confirmed: z.boolean().optional().default(false),
 });
 
@@ -77,7 +85,7 @@ export function extensionRoutes(open: Open = openDb, installed: readonly Extensi
     return c.json({ eventIds: [] }, 202);
   });
 
-  // A hand-written post (an image or a video, by a public https address) on the deployment's
+  // A hand-written post (an image, a video or a carousel, by public https addresses) on the deployment's
   // social account, for the MCP's post_on_social. Without `confirmed` it saves nothing and answers
   // what it would post; with it, it queues the post for the cron. The connector reads the media.
   app.post('/social/posts', async (c) => {
@@ -89,11 +97,16 @@ export function extensionRoutes(open: Open = openDb, installed: readonly Extensi
     const social = socialFor(c.env as SocialEnv, installed);
     if (!social.queuePost || !social.configured(c.env))
       return c.json({ error: 'unavailable' }, 503);
-    const { caption, mediaUrl, confirmed } = parsed.data;
+    const { caption, mediaUrl, moreMediaUrls, confirmed } = parsed.data;
     const answer = await social.queuePost(
       c.get('db'),
       c.env,
-      { caption, media: { url: mediaUrl }, createdBy: c.get('actorId') },
+      {
+        caption,
+        media: { url: mediaUrl },
+        ...(moreMediaUrls.length ? { more: moreMediaUrls.map((url) => ({ url })) } : {}),
+        createdBy: c.get('actorId'),
+      },
       { confirmed },
     );
     if ('invalid' in answer)

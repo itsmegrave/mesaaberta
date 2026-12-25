@@ -100,6 +100,23 @@ describe('notificationText', () => {
     ).toBe('Uma conquista nova chegou ao seu perfil.');
   });
 
+  it('says a table reopened, and when it goes on, even on the date it already had', () => {
+    const at = '2026-10-10T22:00:00.000Z';
+    expect(
+      notificationText(
+        shown({
+          metadata: {
+            title: 'Rio',
+            changed: 'startsAt',
+            reopened: 'true',
+            startsAtFrom: at,
+            startsAtTo: at,
+          },
+        }),
+      ),
+    ).toMatch(/^A mesa Rio foi reaberta\. A próxima sessão é sábado, 10 de outubro.+19:00/);
+  });
+
   it('says what changed on a table, with the old and new start in the viewer timezone', () => {
     const base = { tableId: 't', slug: 'mesa', title: 'Mesa do Dragão' };
     const moved = shown({

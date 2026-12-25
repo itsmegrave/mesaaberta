@@ -741,6 +741,24 @@ describe('post_on_social', () => {
     });
   });
 
+  it('sends the other images of a carousel, in order', async () => {
+    const { call, seen } = setUp({
+      answers: {
+        '/v1/admin/social/posts': { body: { eventIds: [], step: 'confirm', items: 3 } },
+      },
+    });
+    const more = ['https://example.com/2.jpg', 'https://example.com/3.jpg'];
+    expect(await call('post_on_social', { ...reel, more_media_urls: more })).toEqual({
+      isError: false,
+      body: { step: 'confirm', items: 3 },
+    });
+    expect(seen.find((request) => request.method === 'POST')?.body).toEqual({
+      ...sent,
+      moreMediaUrls: more,
+      confirmed: false,
+    });
+  });
+
   it('passes on what the connector refused and refuses an http address itself', async () => {
     const { call, seen } = setUp({
       answers: {

@@ -8,8 +8,8 @@ to the api and nothing more: no database, no business rule, no store and no secr
 tool reads except `add_tool`, which adds and approves a tool in Ferramentas, `send_announcement`,
 which sends a notification as Admin > Notificações does, `create_poll` and `close_poll`, which
 publish and end a poll as Admin > Enquetes does, `create_popup` and `close_popup`, the same for a
-popup, and `post_on_social`, which posts an image or a
-video on the site's social account through the installed connector. Other writes (asking for a
+popup, and `post_on_social`, which posts an image, a
+video or a carousel on the site's social account through the installed connector. Other writes (asking for a
 seat, the GM's answers, messages) come in a later phase, each one confirmed by the person before it
 runs.
 
@@ -93,9 +93,10 @@ at most once a day (`page`); `image_url` is a public https picture the extension
 stores. The `no_passkey` group aims one at people who sign in without a passkey. Popups also need
 `use_popups`. `list_popups` answers counts (shown, button pressed, hidden for good), never who.
 
-`post_on_social` takes a caption and the public https address of a JPEG or an MP4 (25 MB at
-most). The connector reads the file itself: unconfirmed it saves nothing and answers
-`{ step: "confirm", network, account, kind, bytes }`, which the client shows the person with the
+`post_on_social` takes a caption and the public https address of a JPEG or an MP4 (20 MB at
+most). `more_media_urls` makes it a carousel: up to nine more JPEGs, in order (20 MB in all). The
+connector reads the files itself: unconfirmed it saves nothing and answers
+`{ step: "confirm", network, account, kind, bytes, items }`, which the client shows the person with the
 caption before calling again with `confirmed: true`. Then it answers `{ status: "queued", id }` and
 the worker's cron publishes it; `get_social_post` answers where it stands (`published` with its
 `permalink`, `failed`, or `uncertain` when the outcome is unknown and an admin checks the account).

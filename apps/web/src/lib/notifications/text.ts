@@ -97,7 +97,12 @@ function signupText(
 
 /** A table change, as specific as the notice's metadata allows; older notices stay generic. */
 function tableChangeText(table: string, metadata: Record<string, string>, timeZone: string) {
-  const { startsAtFrom, startsAtTo, changed } = metadata;
+  const { startsAtFrom, startsAtTo, changed, reopened } = metadata;
+  if (reopened && startsAtTo)
+    return m.notification_table_reopened({
+      table,
+      when: formatSession(new Date(startsAtTo), timeZone, getLocale()),
+    });
   if (startsAtFrom && startsAtTo) {
     const from = formatSession(new Date(startsAtFrom), timeZone, getLocale());
     const to = formatSession(new Date(startsAtTo), timeZone, getLocale());

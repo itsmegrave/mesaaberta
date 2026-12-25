@@ -172,12 +172,6 @@ services:
       migrate: { condition: service_completed_successfully }
       supabase: { condition: service_started }
       api: { condition: service_healthy }
-    # Any answer means it listens; without this, `up --wait` returns before the server is up.
-    healthcheck:
-      test: ['CMD', 'bun', '-e', "await fetch('http://127.0.0.1:3000/healthz')"]
-      interval: 2s
-      timeout: 3s
-      retries: 20
 
   worker:
     build: { context: ., dockerfile: apps/worker/Dockerfile }
@@ -197,8 +191,8 @@ services:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
     depends_on:
-      web: { condition: service_healthy }
-      supabase: { condition: service_started }
+      - web
+      - supabase
 
 volumes:
   db-data:

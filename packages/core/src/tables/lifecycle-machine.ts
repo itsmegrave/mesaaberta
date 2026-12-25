@@ -11,6 +11,7 @@ export type LifecycleEvent =
   | 'NOT_HELD'
   | 'POSTPONE'
   | 'FINISH'
+  | 'REOPEN'
   | 'PUBLISH'
   | 'DISABLE';
 
@@ -42,7 +43,8 @@ export const tableLifecycle = createMachine({
       },
     },
     concluded: {},
-    not_held: { on: { DISABLE: 'disabled' } },
+    // `REOPEN`: the GM closed a campaign or adventure by mistake, and gives it a new date.
+    not_held: { on: { REOPEN: 'active', DISABLE: 'disabled' } },
     disabled: {},
     // The split of `disabled` (no move leads here yet; the writes switch over in a later release).
     cancelled: {},

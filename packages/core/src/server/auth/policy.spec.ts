@@ -25,6 +25,22 @@ describe('can', () => {
     });
   });
 
+  describe('table:reopen', () => {
+    const closed = { gmId: 'gm', tableStatus: 'not_held' as const, kind: 'campaign' as const };
+    it.each([
+      ['its GM', gm, closed, true],
+      ['an admin', admin, closed, true],
+      ['another member', member, closed, false],
+      ['an anonymous visitor', null, closed, false],
+      ['a suspended GM', suspendedGm, closed, false],
+      ['a one-shot', gm, { ...closed, kind: 'one_shot' as const }, false],
+      ['a table still going', gm, { ...closed, tableStatus: 'active' as const }, false],
+      ['a table taken down', gm, { ...closed, tableStatus: 'removed' as const }, false],
+    ])('for %s: %s', (_case, who, resource, allowed) => {
+      expect(can(who, 'table:reopen', resource)).toBe(allowed);
+    });
+  });
+
   describe('admin:access', () => {
     it.each([
       ['an admin', admin, true],

@@ -12,7 +12,7 @@ import { ANNOUNCEMENT_LIMITS } from '@mesaaberta/core/notifications/announcement
 import { plainToHtml } from '@mesaaberta/core/text/rich';
 import { SEGMENTS } from '@mesaaberta/core/audience/segments';
 import { z } from 'zod';
-import { SOCIAL_CAPTION_MAX } from '@mesaaberta/core/server/social/port';
+import { SOCIAL_CAPTION_MAX, SOCIAL_CAROUSEL_MAX } from '@mesaaberta/core/server/social/port';
 import { queryOf, type ApiAnswer, type ApiReader, type ApiWriter } from './api';
 
 /** What a tool needs: the api as the caller, and the caller's flags. */
@@ -926,11 +926,12 @@ export function registerTools(server: McpServer, context: ToolContext) {
     {
       title: "Post on Mesa Aberta's social account",
       description:
-        "Posts an image or a video (a Reel on Instagram) on the site's own social account, " +
+        "Posts an image, a video (a Reel on Instagram) or a carousel on the site's own social account, " +
         'through its connector. Admins only. `media_url` is a public https address of the file ' +
-        '(a JPEG image, or an MP4 video: H.264, 9:16, 3 s to 15 min; up to 25 MB). Two steps: ' +
+        '(a JPEG image, or an MP4 video: H.264, 9:16, 3 s to 15 min; up to 20 MB). For a carousel, `more_media_urls` lists ' +
+        'the JPEG images after the first, in order (20 MB in all). Two steps: ' +
         'without `confirmed` it posts nothing and answers `{ step: "confirm", network, account, ' +
-        'kind, bytes }` after reading the file; show the person the caption, the file and the ' +
+        'kind, bytes, items }` after reading the files; show the person the caption, the files and the ' +
         'account, and call again with `confirmed: true` only after they say to post. It is public ' +
         'and cannot be taken back here. Then it is queued: the background job publishes it within ' +
         'minutes; get_social_post tells where it stands. Write the caption in Brazilian Portuguese.',
@@ -942,17 +943,29 @@ export function registerTools(server: McpServer, context: ToolContext) {
           .max(2048)
           .regex(/^https:\/\/\S+$/)
           .describe('A public https address that answers the file itself.'),
+        more_media_urls: z
+          .array(
+            z
+              .string()
+              .trim()
+              .max(2048)
+              .regex(/^https:\/\/\S+$/),
+          )
+          .max(SOCIAL_CAROUSEL_MAX - 1)
+          .optional()
+          .describe('A carousel: its images after `media_url`, in order.'),
         confirmed: z.boolean().optional(),
       },
       annotations: { ...ASK_FIRST, openWorldHint: true },
     },
-    async ({ caption, media_url, confirmed }) =>
+    async ({ caption, media_url, more_media_urls, confirmed }) =>
       answer(
         'post_on_social',
         () =>
           write('/v1/admin/social/posts', {
             caption,
             mediaUrl: media_url,
+            ...(more_media_urls?.length ? { moreMediaUrls: more_media_urls } : {}),
             confirmed: confirmed ?? false,
           }),
         (answered) => {

@@ -12,7 +12,14 @@ import type { Changes } from '../events/types';
 import { tableLifecycle, type LifecycleEvent } from '../../tables/lifecycle-machine';
 import { cancelPendingInvitations } from '../invitations/service';
 import { markedPresentAt } from './attendance';
-import { closeSession, nextScheduledAfter, syncTableSessions, type Attendance } from './sessions';
+import {
+  closeSession,
+  nextScheduledAfter,
+  afterClosing,
+  reviveSessions,
+  syncTableSessions,
+  type Attendance,
+} from './sessions';
 import { markNeverPlayedAbsent, playersOfSession } from './session-signups';
 import { localToInstant, nextWeeklySession, weeklyInterval } from './schedule';
 import {
@@ -448,6 +455,68 @@ export async function skipSession(
  */
 export const markTableNotHeld = (db: AnyDb, actor: Actor | null, slug: string) =>
   answer(db, actor, slug, 'NOT_HELD', () => ({}), 'TableNotHeld', undefined, undefined, 'not_held');
+
+/**
+ * The GM opens a campaign or adventure again after closing it as not held: it goes on from
+ * `startsAtLocal` (in the table's zone) with the players it had, who hear about the date as with a
+ * postponement. Throws `Invalid` for a date that is not in the future or that overlaps a copy.
+ */
+export async function reopenTable(
+  db: AnyDb,
+  actor: Actor | null,
+  slug: string,
+  startsAtLocal: string,
+  now = new Date(),
+): Promise<{ eventId: string }> {
+  const [found] = await db.select().from(gameTables).where(eq(gameTables.slug, slug));
+  if (!found) throw new NotFound(`no table with slug "${slug}"`);
+  const allowed = (table: typeof found) =>
+    authorize(actor, 'table:reopen', {
+      gmId: table.gmId,
+      tableStatus: table.status,
+      kind: table.kind,
+    });
+  allowed(found);
+
+  const eventId = await db.transaction(async (transaction) => {
+    const tx = transaction as unknown as AnyDb;
+    await lockTableSchedule(tx, found.gmId);
+    const { table, linked } = await lockTableFamily(tx, found.id);
+    allowed(table);
+    const startsAt = localToInstant(startsAtLocal, table.timezone);
+    if (startsAt <= now) throw new Invalid('startsAtLocal', 'in_the_past');
+    assertTableSchedule(linked, { ...table, startsAt }, table.id);
+
+    const reopened = await applyTransition(tx, {
+      table: gameTables,
+      status: gameTables.status,
+      where: eq(gameTables.id, table.id),
+      machine: tableLifecycle,
+      from: 'not_held',
+      event: 'REOPEN',
+      set: { startsAt, icalSequence: table.icalSequence + 1 },
+    });
+    if (!reopened) throw new Forbidden('table:reopen');
+    const { cancelled, ruleDate } = await afterClosing(tx, table);
+    await reviveSessions(tx, cancelled, startsAt);
+    await syncTableSessions(tx, [table.id], { grid: ruleDate });
+    return recordEvent(tx, {
+      type: 'TableUpdated',
+      actorId: actor!.id,
+      payload: {
+        tableId: table.id,
+        slug: table.slug,
+        title: table.title,
+        // The date is always there, moved or not: the players' notice says when the table goes on.
+        changes: {
+          status: { from: table.status, to: 'active' },
+          startsAt: { from: table.startsAt.toISOString(), to: startsAt.toISOString() },
+        },
+      },
+    });
+  });
+  return { eventId };
+}
 
 /**
  * The GM moves the session to a new date, read in the table's own zone, and the table is open
