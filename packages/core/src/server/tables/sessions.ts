@@ -83,19 +83,25 @@ export async function closeSession(
 type Row = { id: string; startsAt: Date; pinned: boolean; movedFrom: Date | null };
 
 /**
- * The next sessions that closing a table as not held cancelled, in order. Nothing else writes a
+ * What closing a table as not held left: the next sessions it cancelled, in order, and a date to
+ * count the weekly rule from. An extra session is on a day of its own, so that is a cancelled date
+ * the rule wrote, or the table's own date when the GM edited it since or no such date is left.
+ * Nothing else writes a
  * session of a closed table, so they are the ones cancelled since the session that did not happen
  * was closed; a session the GM called off before that is not one of them.
  */
-export async function cancelledByClosing(db: AnyDb, tableId: string): Promise<Row[]> {
+export async function afterClosing(
+  db: AnyDb,
+  table: { id: string; startsAt: Date },
+): Promise<{ cancelled: Row[]; edited: boolean; ruleDate: Date }> {
   const [last] = await db
-    .select({ closedAt: tableSessions.updatedAt })
+    .select({ startsAt: tableSessions.startsAt, closedAt: tableSessions.updatedAt })
     .from(tableSessions)
-    .where(and(eq(tableSessions.tableId, tableId), eq(tableSessions.status, 'not_held')))
+    .where(and(eq(tableSessions.tableId, table.id), eq(tableSessions.status, 'not_held')))
     .orderBy(desc(tableSessions.updatedAt))
     .limit(1);
-  if (!last) return [];
-  return db
+  if (!last) return { cancelled: [], edited: false, ruleDate: table.startsAt };
+  const cancelled = await db
     .select({
       id: tableSessions.id,
       startsAt: tableSessions.startsAt,
@@ -105,20 +111,15 @@ export async function cancelledByClosing(db: AnyDb, tableId: string): Promise<Ro
     .from(tableSessions)
     .where(
       and(
-        eq(tableSessions.tableId, tableId),
+        eq(tableSessions.tableId, table.id),
         eq(tableSessions.status, 'cancelled'),
         gte(tableSessions.updatedAt, last.closedAt),
       ),
     )
     .orderBy(asc(tableSessions.startsAt));
-}
-
-/** A date the weekly rule wrote, among these sessions: extra ones are on days of their own. */
-export function ruleDateOf(rows: Row[]): Date | undefined {
-  for (const row of rows) {
-    const date = row.pinned ? row.movedFrom : row.startsAt;
-    if (date) return date;
-  }
+  const edited = last.startsAt.getTime() !== table.startsAt.getTime();
+  const written = cancelled.map((row) => (row.pinned ? row.movedFrom : row.startsAt)).find(Boolean);
+  return { cancelled, edited, ruleDate: (!edited && written) || table.startsAt };
 }
 
 /**

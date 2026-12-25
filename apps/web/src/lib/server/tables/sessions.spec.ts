@@ -551,6 +551,29 @@ describe('table sessions follow the table', () => {
       ).toEqual(dates);
     });
 
+    it('follows the day and time the GM gave the table after closing it', async () => {
+      const { table } = await closedWith();
+      await updateTable(
+        test.db,
+        gm,
+        table.slug,
+        input({ kind: 'open', recurrence: 'FREQ=WEEKLY', startsAtLocal: '2026-10-09T20:00' }),
+      );
+      const suggested = async (at: string) =>
+        (await readManage(test.db, gm, table.slug, new Date(at))).nextSession;
+      expect(await suggested('2026-10-05T12:00:00Z')).toBe('2026-10-09T20:00');
+      expect(await suggested('2026-10-12T12:00:00Z')).toBe('2026-10-16T20:00');
+
+      await reopenTable(test.db, gm, table.slug, '2026-10-09T20:00', now);
+
+      const rows = await sessionsOf(table.id);
+      expect(
+        rows
+          .filter(({ status }) => status === 'scheduled')
+          .map(({ startsAt }) => startsAt.toISOString().slice(5, 16)),
+      ).toEqual(['10-09T23:00', '10-16T23:00', '10-23T23:00', '10-30T23:00']);
+    });
+
     it('refuses anyone but the GM, a past date, and a one-shot', async () => {
       const { table } = await closedWith();
       await expect(
