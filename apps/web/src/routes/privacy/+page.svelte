@@ -192,6 +192,10 @@
     </li>
     <li>Registros internos dos avisos enviados pelas mesas: até 90 dias depois de processados.</li>
     <li>
+      Registro de quem mestra ter tirado alguém de uma mesa: 6 meses, porque a conquista “Presença
+      confiável” considera esse período.
+    </li>
+    <li>
       Notificações do sino (o que mudou nas suas mesas e nos seus pedidos de vaga): até 90 dias, e
       somem na hora se a conta for apagada.
     </li>

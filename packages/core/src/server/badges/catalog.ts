@@ -5,15 +5,21 @@ import {
   countDistinct,
   desc,
   eq,
+  exists,
   gte,
   inArray,
   isNotNull,
   isNull,
   lt,
+  lte,
   ne,
+  notExists,
   or,
   sql,
+  type SQL,
 } from 'drizzle-orm';
+import { unionAll } from 'drizzle-orm/pg-core';
+import { TABLE_DOWN_STATUSES } from '@mesaaberta/db/table-status';
 import type { AnyDb } from '../db/client';
 import {
   crowdfundings,
@@ -27,6 +33,9 @@ import {
   registrations,
   reports,
   systems,
+  tableSessionAttendance,
+  tableSessions,
+  tableSessionSignups,
   tags,
 } from '../db/schema';
 import { gmRatings } from '../ratings/service';
@@ -38,28 +47,28 @@ export type BadgeStats = {
    * do not, such as an extension's badge reading its own tables.
    */
   readonly person: { readonly db: AnyDb; readonly profileId: string };
-  /** Concluded sessions played as a confirmed player, unless the GM marked the person absent. */
+  /** Sessions held that the person played (`playsOf`). */
   sessionsPlayed(): Promise<number>;
   /** How many different systems those sessions used. */
   systemsPlayed(): Promise<number>;
-  /** Concluded tables the person ran as GM. */
-  tablesRun(): Promise<number>;
-  /** Concluded in-person tables the person ran, or played unless marked absent. */
-  inPersonTables(): Promise<number>;
+  /** Sessions held that the person ran for at least one player. */
+  sessionsRun(): Promise<number>;
+  /** In-person sessions the person ran or played, counted like the two above. */
+  inPersonSessions(): Promise<number>;
   ratingsGiven(): Promise<number>;
   /** Whether a partner the person submitted is on the page. */
   hasApprovedPartner(): Promise<boolean>;
   /** Whether the person is among the first `FIRST_MEMBERS` to finish signing up, by signup date. */
   joinedEarly(): Promise<boolean>;
-  /** Concluded one-shots played, counted like `sessionsPlayed`. */
+  /** One-shots played, counted like `sessionsPlayed`. */
   oneShotsPlayed(): Promise<number>;
   /** The GM's score and how many ratings it rests on (`gmRatings`). */
   gmRating(): Promise<{ score: number | null; count: number }>;
-  /** Concluded tables the person ran with every seat taken by a confirmed player. */
+  /** Tables the person ran a session of, with every seat taken by a confirmed player. */
   fullTablesRun(): Promise<number>;
-  /** How many different systems the concluded tables the person ran used. */
+  /** How many different systems the sessions the person ran used. */
   systemsRun(): Promise<number>;
-  /** Different people who played at a concluded table the person ran, unless marked absent. */
+  /** Different people who played a session the person ran. */
   playersWelcomed(): Promise<number>;
   /** The person's reports that an admin accepted (resolved, not dismissed). */
   reportsUpheld(): Promise<number>;
@@ -107,58 +116,151 @@ const memo = <T>(load: () => Promise<T>): (() => Promise<T>) => {
   return () => (pending ??= load());
 };
 
+const heldSession = and(eq(tableSessions.tableId, gameTables.id), eq(tableSessions.status, 'held'));
+
+const going = (db: AnyDb, who?: SQL) =>
+  db
+    .select({ one: sql`1` })
+    .from(tableSessionSignups)
+    .where(
+      and(
+        eq(tableSessionSignups.sessionId, tableSessions.id),
+        eq(tableSessionSignups.status, 'going'),
+        who,
+      ),
+    );
+
+/**
+ * Who played which session, one row each, at the tables `where` picks:
+ * - whoever the GM said was there, even if they left the table since;
+ * - when nothing was said about them (a session the sweeper held), whoever had the seat by then,
+ *   and at a Campanha aberta with sign-ups only who was going. `registrations.attended` is about
+ *   the whole table, so it only speaks for a session where that is the same thing, a one-shot;
+ * - a table concluded with no session on record (from before they were tracked) counts as one.
+ */
+function playsOf(db: AnyDb, where: { playerId: string } | { gmId: string }) {
+  const by = (playerId: typeof registrations.playerId | typeof tableSessionAttendance.playerId) =>
+    'playerId' in where ? eq(playerId, where.playerId) : eq(gameTables.gmId, where.gmId);
+  const notAbsent = sql`${registrations.attended} is distinct from false`;
+  const recorded = db
+    .select({
+      tableId: tableSessions.tableId,
+      sessionId: tableSessions.id,
+      playerId: tableSessionAttendance.playerId,
+    })
+    .from(tableSessionAttendance)
+    .innerJoin(tableSessions, eq(tableSessions.id, tableSessionAttendance.sessionId))
+    .innerJoin(gameTables, heldSession)
+    .where(and(by(tableSessionAttendance.playerId), eq(tableSessionAttendance.attended, true)));
+  const seated = db
+    .select({
+      tableId: registrations.tableId,
+      sessionId: tableSessions.id,
+      playerId: registrations.playerId,
+    })
+    .from(registrations)
+    .innerJoin(gameTables, eq(gameTables.id, registrations.tableId))
+    .leftJoin(tableSessions, heldSession)
+    .where(
+      and(
+        by(registrations.playerId),
+        eq(registrations.status, 'confirmed'),
+        or(
+          and(isNull(tableSessions.id), eq(gameTables.status, 'concluded'), notAbsent),
+          and(
+            isNotNull(tableSessions.id),
+            notExists(
+              db
+                .select({ one: sql`1` })
+                .from(tableSessionAttendance)
+                .where(
+                  and(
+                    eq(tableSessionAttendance.sessionId, tableSessions.id),
+                    eq(tableSessionAttendance.playerId, registrations.playerId),
+                  ),
+                ),
+            ),
+            or(
+              and(eq(gameTables.kind, 'one_shot'), notAbsent),
+              and(
+                ne(gameTables.kind, 'one_shot'),
+                lte(registrations.createdAt, tableSessions.startsAt),
+                or(
+                  ne(gameTables.kind, 'open'),
+                  exists(going(db, eq(tableSessionSignups.playerId, registrations.playerId))),
+                  notExists(going(db)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  return unionAll(recorded, seated).as('plays');
+}
+
+const inPerson = sql<number>`count(*) filter (where ${gameTables.modality} = 'in_person')`.mapWith(
+  Number,
+);
+
 export function statsFor(db: AnyDb, profileId: string): BadgeStats {
-  // The sessions a person took part in: a seat that was confirmed and not marked absent.
-  const played = () =>
-    db
-      .select({ total: count(), systems: countDistinct(gameTables.systemId) })
-      .from(registrations)
-      .innerJoin(gameTables, eq(gameTables.id, registrations.tableId))
+  const played = memo(async () => {
+    const plays = playsOf(db, { playerId: profileId });
+    const [row] = await db
+      .select({
+        total: count(),
+        systems: countDistinct(gameTables.systemId),
+        inPerson,
+        oneShots: sql<number>`count(*) filter (where ${gameTables.kind} = 'one_shot')`.mapWith(
+          Number,
+        ),
+      })
+      .from(plays)
+      .innerJoin(gameTables, eq(gameTables.id, plays.tableId));
+    return row;
+  });
+  // A session nobody played does not count: the sweeper holds a campaign without players too.
+  const ran = memo(async () => {
+    const plays = playsOf(db, { gmId: profileId });
+    const [row] = await db
+      .select({
+        total: count(),
+        systems: countDistinct(gameTables.systemId),
+        inPerson,
+        full: sql<number>`count(distinct ${gameTables.id}) filter (where ${gameTables.capacity} <= (
+          select count(*) from ${registrations}
+          where ${registrations.tableId} = ${gameTables.id} and ${registrations.status} = 'confirmed'
+        ))`.mapWith(Number),
+      })
+      .from(gameTables)
+      .leftJoin(tableSessions, heldSession)
       .where(
         and(
-          eq(registrations.playerId, profileId),
-          eq(registrations.status, 'confirmed'),
-          eq(gameTables.status, 'concluded'),
-          or(isNull(registrations.attended), ne(registrations.attended, false)),
+          eq(gameTables.gmId, profileId),
+          or(
+            and(isNull(tableSessions.id), eq(gameTables.status, 'concluded')),
+            inArray(tableSessions.id, db.select({ id: plays.sessionId }).from(plays)),
+          ),
         ),
       );
-  const sessions = memo(async () => (await played())[0]);
+    return row;
+  });
   return {
     person: { db, profileId },
-    sessionsPlayed: async () => (await sessions()).total,
-    systemsPlayed: async () => (await sessions()).systems,
-    tablesRun: memo(async () => {
+    sessionsPlayed: async () => (await played()).total,
+    systemsPlayed: async () => (await played()).systems,
+    oneShotsPlayed: async () => (await played()).oneShots,
+    sessionsRun: async () => (await ran()).total,
+    systemsRun: async () => (await ran()).systems,
+    fullTablesRun: async () => (await ran()).full,
+    inPersonSessions: async () => (await played()).inPerson + (await ran()).inPerson,
+    playersWelcomed: memo(async () => {
+      const plays = playsOf(db, { gmId: profileId });
       const [row] = await db
-        .select({ total: count() })
-        .from(gameTables)
-        .where(and(eq(gameTables.gmId, profileId), eq(gameTables.status, 'concluded')));
+        .select({ total: countDistinct(plays.playerId) })
+        .from(plays)
+        .where(ne(plays.playerId, profileId));
       return row.total;
-    }),
-    inPersonTables: memo(async () => {
-      const [asPlayer] = await db
-        .select({ total: count() })
-        .from(registrations)
-        .innerJoin(gameTables, eq(gameTables.id, registrations.tableId))
-        .where(
-          and(
-            eq(registrations.playerId, profileId),
-            eq(registrations.status, 'confirmed'),
-            eq(gameTables.status, 'concluded'),
-            eq(gameTables.modality, 'in_person'),
-            or(isNull(registrations.attended), ne(registrations.attended, false)),
-          ),
-        );
-      const [asGm] = await db
-        .select({ total: count() })
-        .from(gameTables)
-        .where(
-          and(
-            eq(gameTables.gmId, profileId),
-            eq(gameTables.status, 'concluded'),
-            eq(gameTables.modality, 'in_person'),
-          ),
-        );
-      return asPlayer.total + asGm.total;
     }),
     ratingsGiven: memo(async () => {
       const [row] = await db
@@ -188,67 +290,9 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
         );
       return before.total < FIRST_MEMBERS;
     }),
-    oneShotsPlayed: memo(async () => {
-      const [row] = await db
-        .select({ total: count() })
-        .from(registrations)
-        .innerJoin(gameTables, eq(gameTables.id, registrations.tableId))
-        .where(
-          and(
-            eq(registrations.playerId, profileId),
-            eq(registrations.status, 'confirmed'),
-            eq(gameTables.status, 'concluded'),
-            eq(gameTables.kind, 'one_shot'),
-            or(isNull(registrations.attended), ne(registrations.attended, false)),
-          ),
-        );
-      return row.total;
-    }),
     gmRating: memo(async () => {
       const rating = (await gmRatings(db, [profileId])).get(profileId);
       return { score: rating?.score ?? null, count: rating?.count ?? 0 };
-    }),
-    fullTablesRun: memo(async () => {
-      const confirmed = db
-        .select({ total: count() })
-        .from(registrations)
-        .where(
-          and(eq(registrations.tableId, gameTables.id), eq(registrations.status, 'confirmed')),
-        );
-      const [row] = await db
-        .select({ total: count() })
-        .from(gameTables)
-        .where(
-          and(
-            eq(gameTables.gmId, profileId),
-            eq(gameTables.status, 'concluded'),
-            sql`${gameTables.capacity} <= (${confirmed})`,
-          ),
-        );
-      return row.total;
-    }),
-    systemsRun: memo(async () => {
-      const [row] = await db
-        .select({ total: countDistinct(gameTables.systemId) })
-        .from(gameTables)
-        .where(and(eq(gameTables.gmId, profileId), eq(gameTables.status, 'concluded')));
-      return row.total;
-    }),
-    playersWelcomed: memo(async () => {
-      const [row] = await db
-        .select({ total: countDistinct(registrations.playerId) })
-        .from(registrations)
-        .innerJoin(gameTables, eq(gameTables.id, registrations.tableId))
-        .where(
-          and(
-            eq(gameTables.gmId, profileId),
-            eq(gameTables.status, 'concluded'),
-            eq(registrations.status, 'confirmed'),
-            ne(registrations.playerId, profileId),
-            or(isNull(registrations.attended), ne(registrations.attended, false)),
-          ),
-        );
-      return row.total;
     }),
     reportsUpheld: memo(async () => {
       const [row] = await db
@@ -291,7 +335,7 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
         .where(
           and(
             eq(gameTables.gmId, profileId),
-            inArray(gameTables.status, ['concluded', 'not_held', 'disabled']),
+            inArray(gameTables.status, ['concluded', 'not_held', ...TABLE_DOWN_STATUSES]),
           ),
         )
         .orderBy(desc(gameTables.startsAt), desc(gameTables.id))
@@ -342,7 +386,7 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
   };
 }
 
-const ATTENDANCE: readonly EventType[] = ['TableConcluded'];
+const ATTENDANCE: readonly EventType[] = ['TableConcluded', 'TableSessionHeld'];
 
 /** How far back a no-show report keeps the "Presença confiável" away. */
 const RELIABLE_MONTHS = 6;
@@ -390,7 +434,7 @@ export const BADGES: readonly BadgeDefinition[] = [
     id: 'in-person-table',
     triggers: ATTENDANCE,
     goal: 1,
-    measure: (stats) => stats.inPersonTables(),
+    measure: (stats) => stats.inPersonSessions(),
   },
   {
     id: 'thoughtful-critic',
@@ -398,8 +442,8 @@ export const BADGES: readonly BadgeDefinition[] = [
     goal: 10,
     measure: (stats) => stats.ratingsGiven(),
   },
-  { id: 'gm-first', triggers: ATTENDANCE, goal: 1, measure: (stats) => stats.tablesRun() },
-  ...ladder('gm-master', [5, 25, 100], (stats) => stats.tablesRun()),
+  { id: 'gm-first', triggers: ATTENDANCE, goal: 1, measure: (stats) => stats.sessionsRun() },
+  ...ladder('gm-master', [5, 25, 100], (stats) => stats.sessionsRun()),
   {
     id: 'first-100',
     triggers: ['ProfileUpdated'],

@@ -155,6 +155,11 @@ describe('revokeBadge', () => {
 });
 
 describe('the admin reads', () => {
+  it('says an extension badge that no event triggers is given by the team', () => {
+    const badge = { id: 'by-hand', triggers: [], goal: 1, measure: async () => 0 };
+    expect(knownBadges([badge])[0]).toEqual({ badgeId: 'by-hand', kind: 'manual' });
+  });
+
   it("counts each badge's holders and revocations, every known badge listed", async () => {
     const catalog = await badgeCatalogAdmin(test.db, staff);
     expect(catalog.map((badge) => badge.badgeId)).toEqual(knownBadges().map((b) => b.badgeId));

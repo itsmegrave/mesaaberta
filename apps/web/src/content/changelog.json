@@ -23,6 +23,11 @@
         "kind": "improved",
         "title": "Retrospectiva até o fim de janeiro",
         "description": "O link da Retrospectiva no seu perfil mudava para o ano novo na noite de 31 de dezembro, ainda sem nada para mostrar. Agora ele fica em 2026 até o fim de janeiro."
+      },
+      {
+        "kind": "fixed",
+        "title": "Campanhas contam para as conquistas",
+        "description": "As conquistas de jogar e de mestrar só contavam mesas encerradas. Agora cada sessão realizada conta, mesmo com a campanha em andamento, para quem jogou e para quem mestrou."
       }
     ]
   },

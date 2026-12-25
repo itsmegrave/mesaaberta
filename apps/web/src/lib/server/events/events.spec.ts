@@ -9,6 +9,7 @@ import {
   backoffSeconds,
   CONNECTION_RETENTION_DAYS,
   pruneEvents,
+  REMOVAL_RETENTION_DAYS,
   RETENTION_DAYS,
   sweepEvents,
 } from '@mesaaberta/core/server/events/dispatcher';
@@ -423,6 +424,25 @@ describe('pruneEvents', () => {
     expect(await row(recent)).toBeDefined();
     // Never processed: it still has work to do, whatever its age.
     expect(await row(pending)).toBeDefined();
+  });
+
+  it('keeps a removal from a table for the six months "Presença confiável" looks back, but not a departure', async () => {
+    const left = (reason: 'left' | 'removed') => ({
+      type: 'PlayerLeft' as const,
+      payload: { tableId: crypto.randomUUID(), slug: 'x', playerId: crypto.randomUUID(), reason },
+      processedAt: t0,
+    });
+    const [departure, removal] = await test.db
+      .insert(events)
+      .values([left('left'), left('removed')])
+      .returning({ id: events.id });
+
+    await pruneEvents(test.db, days(RETENTION_DAYS + 1));
+    expect(await row(departure.id)).toBeUndefined();
+    expect(await row(removal.id)).toBeDefined();
+
+    await pruneEvents(test.db, days(REMOVAL_RETENTION_DAYS + 1));
+    expect(await row(removal.id)).toBeUndefined();
   });
 
   it('keeps UserSignedIn (the connection log) past the general retention, deleting it only after CONNECTION_RETENTION_DAYS', async () => {

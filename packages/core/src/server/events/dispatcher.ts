@@ -432,22 +432,33 @@ export const RETENTION_DAYS = 90;
  */
 export const CONNECTION_RETENTION_DAYS = 180;
 
+/**
+ * Days a finished `PlayerLeft` event stays when the GM removed the player: "Presença confiável"
+ * looks six months back. The privacy policy promises this too; keep them in step.
+ */
+export const REMOVAL_RETENTION_DAYS = 180;
+
+const isRemoval = sql`(${events.type} = 'PlayerLeft' and ${events.payload}->>'reason' = 'removed')`;
+
 const finishedBefore = (cutoff: Date) =>
   or(lt(events.processedAt, cutoff), lt(events.failedAt, cutoff));
 
 /**
  * Deletes the events that finished (processed, or given up on) more than their retention period
- * ago: `CONNECTION_RETENTION_DAYS` for `UserSignedIn`, `RETENTION_DAYS` for everything else.
+ * ago: `CONNECTION_RETENTION_DAYS` for `UserSignedIn`, `REMOVAL_RETENTION_DAYS` for a
+ * player's removal, `RETENTION_DAYS` for everything else.
  * Pending events stay, whatever their age. Returns how many were deleted.
  */
 export async function pruneEvents(db: AnyDb, now = new Date()): Promise<number> {
   const cutoff = new Date(now.getTime() - RETENTION_DAYS * 24 * 3600 * 1000);
   const connectionCutoff = new Date(now.getTime() - CONNECTION_RETENTION_DAYS * 24 * 3600 * 1000);
+  const removalCutoff = new Date(now.getTime() - REMOVAL_RETENTION_DAYS * 24 * 3600 * 1000);
   const deleted = await db
     .delete(events)
     .where(
       or(
-        and(ne(events.type, 'UserSignedIn'), finishedBefore(cutoff)),
+        and(ne(events.type, 'UserSignedIn'), sql`not ${isRemoval}`, finishedBefore(cutoff)),
+        and(isRemoval, finishedBefore(removalCutoff)),
         and(eq(events.type, 'UserSignedIn'), finishedBefore(connectionCutoff)),
       ),
     )
