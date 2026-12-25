@@ -9,6 +9,8 @@
   import { AUDIT_KINDS, type AuditKind } from '@mesaaberta/core/admin/report-filters';
   import { atHandle } from '@mesaaberta/core/profile/handle';
   import type { AuditLog } from '@mesaaberta/core/server/moderation/admin';
+  import type { BadgeRule } from '@mesaaberta/core/badges/rule';
+  import { goalText } from '#lib/badges/rule-texts.js';
   import { presentationOf } from '#lib/badges/presentation.js';
   import { m } from '#lib/paraglide/messages.js';
   import { getLocale } from '#lib/paraglide/runtime.js';
@@ -71,6 +73,17 @@
         return m.audit_badge_granted({ user, badge: badgeName(entry.badgeId) });
       case 'BadgeRevoked':
         return m.audit_badge_revoked({ user, badge: badgeName(entry.badgeId) });
+      case 'BadgeRuleChanged': {
+        const badge = badgeName(entry.badgeId);
+        const { before, after } = entry.badgeRule!;
+        if (before.paused !== after.paused)
+          return after.paused ? m.audit_badge_paused({ badge }) : m.audit_badge_resumed({ badge });
+        return m.audit_badge_rule({
+          badge,
+          before: goalText(before.rule as BadgeRule),
+          after: goalText(after.rule as BadgeRule),
+        });
+      }
       case 'TableClosedByModeration':
         return m.audit_table_closed({ table });
       case 'TableDisabled':
@@ -155,6 +168,7 @@
                 {/if}
               </p>
               <p class="text-sm text-muted">
+                {#if entry.reason}{m.audit_badge_rule_reason({ reason: entry.reason })}<br />{/if}
                 {#if entry.by}<UserText
                     text={m.admin_decision_by({ username: entry.by })}
                     username={entry.by}

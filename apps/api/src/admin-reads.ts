@@ -15,6 +15,9 @@ import { eq } from 'drizzle-orm';
 import { adminCounts } from '@mesaaberta/core/server/admin/counts';
 import { adminTable } from '@mesaaberta/core/server/admin/tables';
 import { tableHistory } from '@mesaaberta/core/server/admin/history';
+import { NotFound } from '@mesaaberta/core/server/errors';
+import { badgeRuleSchema } from '@mesaaberta/core/badges/rule';
+import { previewBadgeRule } from '@mesaaberta/core/server/badges/rule-admin';
 import { badgeAdmin, badgeCatalogAdmin } from '@mesaaberta/core/server/badges/admin';
 import { auditLog, listReports, reportDetail } from '@mesaaberta/core/server/moderation/admin';
 import {
@@ -101,6 +104,18 @@ export function adminReadRoutes(open: Open = createDb) {
       new URL(c.req.url).searchParams,
     );
     return badge ? c.json(badge) : c.json({ error: 'not_found' }, 404);
+  });
+
+  // How many people a rule in the query string would give the badge to now.
+  app.get('/badges/:id/preview', async (c) => {
+    const parsed = badgeRuleSchema.safeParse({ ...c.req.query(), badgeId: c.req.param('id') });
+    if (!parsed.success) return c.json({ error: 'invalid' }, 400);
+    try {
+      return c.json(await previewBadgeRule(c.get('db'), c.get('actor'), parsed.data));
+    } catch (error) {
+      if (error instanceof NotFound) return c.json({ error: 'not_found' }, 404);
+      throw error;
+    }
   });
 
   // The audit log and the reports list, for the filters in the query string (a page past the last

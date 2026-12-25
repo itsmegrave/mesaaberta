@@ -1,7 +1,8 @@
-import { and, desc, eq, gte, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, isNull, notExists, sql } from 'drizzle-orm';
 import { unionAll } from 'drizzle-orm/pg-core';
 import type { AnyDb } from '../db/client';
 import {
+  events,
   follows,
   gameTables,
   notifications,
@@ -174,6 +175,15 @@ async function followedFeed(db: AnyDb, personId: string, now: Date) {
         eq(userBadges.hidden, false),
         // A backfill's date is the run's, not when it was earned: it is no news.
         isNotNull(userBadges.sourceEventId),
+        // Neither is one that came from an admin changing the badge's rule.
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(events)
+            .where(
+              and(eq(events.id, userBadges.sourceEventId), eq(events.type, 'BadgeRuleChanged')),
+            ),
+        ),
         gte(userBadges.awardedAt, since),
         eq(profiles.status, 'active'),
       ),

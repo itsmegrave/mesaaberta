@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { ZodType, z } from 'zod';
 import { badgeDecisionSchema } from '../../badges/grants';
+import { badgeRuleActionSchema, saveBadgeRuleSchema } from '../../badges/rule';
 import {
   accountSchema,
   approvePartnerSchema,
@@ -21,6 +22,7 @@ import {
 } from '../../moderation/reports';
 import type { Actor } from '../auth/policy';
 import { grantBadge, revokeBadge } from '../badges/admin';
+import { pauseBadge, resetBadgeRule, resumeBadge, saveBadgeRule } from '../badges/rule-admin';
 import { removeCrowdfunding } from '../crowdfunding/admin';
 import type { AnyDb } from '../db/client';
 import { reports } from '../db/schema';
@@ -145,6 +147,23 @@ export const moderationDecisions = {
   'badge.revoke': decision({
     schema: badgeDecisionSchema,
     apply: (db, actor, data) => revokeBadge(db, actor, data),
+  }),
+  // A badge's rule, from `/admin/badges/[id]/rule`.
+  'badge.saveRule': decision({
+    schema: saveBadgeRuleSchema,
+    apply: (db, actor, data) => saveBadgeRule(db, actor, data),
+  }),
+  'badge.resetRule': decision({
+    schema: badgeRuleActionSchema,
+    apply: (db, actor, data) => resetBadgeRule(db, actor, data),
+  }),
+  'badge.pause': decision({
+    schema: badgeRuleActionSchema,
+    apply: (db, actor, data) => pauseBadge(db, actor, data),
+  }),
+  'badge.resume': decision({
+    schema: badgeRuleActionSchema,
+    apply: (db, actor, data) => resumeBadge(db, actor, data),
   }),
   // Taking a campaign down from the crowdfunding list, `/admin/crowdfunding`.
   'crowdfunding.remove': decision({

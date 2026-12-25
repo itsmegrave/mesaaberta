@@ -4,6 +4,7 @@
   import BadgeMedal from '#lib/components/ui/BadgeMedal.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import { presentationOf } from '#lib/badges/presentation.js';
+  import { lookWithRule } from '#lib/badges/rule-texts.js';
   import { getLocale } from '#lib/paraglide/runtime.js';
   import { m } from '#lib/paraglide/messages.js';
 
@@ -24,7 +25,9 @@
   const rows = $derived(
     progress.flatMap((row) => {
       const look = presentationOf(row.badgeId);
-      return look ? [{ ...row, look, current: Math.min(row.current, row.goal) }] : [];
+      if (!look) return [];
+      const current = Math.min(row.current, row.goal);
+      return [{ ...row, look: lookWithRule(look, row.rule), current }];
     }),
   );
 
@@ -52,6 +55,9 @@
             >{row.look.name()}</a
           >
           <p class="text-sm text-muted">{row.look.goal?.() ?? row.look.description()}</p>
+          {#if row.paused}
+            <p class="mt-1 text-sm">{m.admin_badge_paused()}. {m.admin_badge_paused_text()}</p>
+          {/if}
           {#if row.blocker}
             <p class="mt-1 flex items-start gap-2 text-sm">
               <Icon name="lock" size={18} class="mt-0.5 shrink-0" />{blocked(row.blocker)}

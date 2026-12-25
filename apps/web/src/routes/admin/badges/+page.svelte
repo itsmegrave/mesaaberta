@@ -35,6 +35,9 @@
       backfill: m.admin_badges_kind_backfill,
       manual: m.admin_badges_kind_manual,
     })[kind]();
+
+  const kindOf = (row: Row) =>
+    row.paused ? `${kindLabel(row.kind)} · ${m.admin_badge_paused()}` : kindLabel(row.kind);
 </script>
 
 {#snippet medal(row: Row)}
@@ -69,7 +72,7 @@
           </div>
         </div>
       {:else if id === 'kind'}
-        {kindLabel(row.kind)}
+        {kindOf(row)}
       {:else if id === 'holders'}
         {number.format(row.holders)}
       {:else if id === 'revoked'}
@@ -81,7 +84,9 @@
         {#snippet media()}{@render medal(row)}{/snippet}
         {#snippet title()}{@render name(row)}{/snippet}
         {#snippet meta()}
-          <p class="truncate">{kindLabel(row.kind)}</p>
+          <p class="truncate">
+            {kindOf(row)}
+          </p>
           <p class="tabular-nums">
             {m.admin_badges_holders_phone({
               count: number.format(row.holders),

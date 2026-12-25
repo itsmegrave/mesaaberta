@@ -9,7 +9,9 @@
   import Panel from '#lib/components/ui/Panel.svelte';
   import Pill from '#lib/components/ui/Pill.svelte';
   import { presentationOf } from '#lib/badges/presentation.js';
-  import { checkedWhen, RULE_WORDS } from '#lib/badges/rule-words.js';
+  import { goalText, tablesOf } from '#lib/badges/rule-texts.js';
+  import { checkedWhen, ruleWords } from '#lib/badges/rule-words.js';
+  import { buttonClass } from '#lib/components/ui/MAButton.svelte';
   import { atHandle } from '@mesaaberta/core/profile/handle';
   import { getLocale } from '#lib/paraglide/runtime.js';
   import { m } from '#lib/paraglide/messages.js';
@@ -18,7 +20,7 @@
   const badge = $derived(data.badge);
   const look = $derived(presentationOf(badge.badgeId));
   const name = $derived(look?.name() ?? badge.badgeId);
-  const words = $derived(RULE_WORDS[badge.badgeId]);
+  const words = $derived(ruleWords(badge.badgeId, badge.rule));
 
   const number = new Intl.NumberFormat(getLocale());
   const date = (value: Date) =>
@@ -67,11 +69,19 @@
   {#snippet lead()}
     {#if look}<BadgeMedal icon={look.icon} mark={look.mark} size={56} />{/if}
   {/snippet}
-  {#snippet status()}<p class="mt-3"><Pill tone="outline">{kindLabel}</Pill></p>{/snippet}
+  {#snippet status()}
+    <p class="mt-3 flex flex-wrap gap-2">
+      <Pill tone="outline">{kindLabel}</Pill>
+      {#if badge.saved}<Pill tone="outline">{m.admin_badge_rule_edited()}</Pill>{/if}
+      {#if badge.paused}<Pill tone="warning">{m.admin_badge_paused()}</Pill>{/if}
+    </p>
+  {/snippet}
 
   <Panel title={m.admin_badge_rule()} class="mt-6 p-5">
     {#if look}
-      <p class="mt-3 text-xl font-semibold">{look.goal?.() ?? look.description()}</p>
+      <p class="mt-3 text-xl font-semibold">
+        {badge.saved && badge.rule ? goalText(badge.rule) : (look.goal?.() ?? look.description())}
+      </p>
     {/if}
     <DetailList layout="label" class="mt-3">
       {#if words}
@@ -79,6 +89,9 @@
         {#if words.excludes}
           <DetailRow label={m.admin_badge_rule_excludes()}>{words.excludes()}</DetailRow>
         {/if}
+      {/if}
+      {#if badge.rule?.kind || badge.rule?.modality}
+        <DetailRow label={m.admin_badge_rule_where()}>{tablesOf(badge.rule)}</DetailRow>
       {/if}
       <DetailRow label={m.admin_badge_rule_checked()}
         >{checkedWhen(badge.kind, badge.triggers)}</DetailRow
@@ -111,6 +124,11 @@
           </li>
         {/each}
       </ul>
+    {/if}
+    {#if badge.rule}
+      <a href={`/admin/badges/${badge.badgeId}/rule`} class="{buttonClass('secondary', 'md')} mt-4"
+        >{m.admin_badge_rule_edit()}</a
+      >
     {/if}
   </Panel>
 

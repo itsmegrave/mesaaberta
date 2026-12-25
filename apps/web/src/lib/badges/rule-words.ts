@@ -1,4 +1,5 @@
 import type { EventType } from '@mesaaberta/contracts';
+import type { BadgeRule, CountName } from '@mesaaberta/core/badges/rule';
 import type { BadgeKind } from '@mesaaberta/core/server/badges/admin';
 import { m } from '#lib/paraglide/messages.js';
 
@@ -10,38 +11,34 @@ const played: Words = {
 };
 const run: Words = { counts: m.admin_badge_counts_run, excludes: m.admin_badge_excludes_run };
 
-/**
- * What each badge's rule counts, in words for the admin. The rule itself is code
- * (`@mesaaberta/core/server/badges/catalog`): change both together.
- */
-export const RULE_WORDS: Record<string, Words> = {
-  'first-table': played,
-  'regular-player-1': played,
-  'regular-player-2': played,
-  'regular-player-3': played,
-  'system-explorer': { ...played, counts: m.admin_badge_counts_systems_played },
-  'in-person-table': { counts: m.admin_badge_counts_in_person },
-  'thoughtful-critic': { counts: m.admin_badge_counts_ratings_given },
-  'gm-first': run,
-  'gm-master-1': run,
-  'gm-master-2': run,
-  'gm-master-3': run,
-  'first-100': { counts: m.admin_badge_counts_joined },
-  partner: { counts: m.admin_badge_counts_partner },
-  'one-shot-adventurer': { ...played, counts: m.admin_badge_counts_one_shots },
-  'beloved-gm': { counts: m.admin_badge_counts_score },
-  'full-table': { ...run, counts: m.admin_badge_counts_full },
-  'wandering-gm': { ...run, counts: m.admin_badge_counts_systems_run },
-  'open-door': { counts: m.admin_badge_counts_welcomed },
-  'word-kept': { counts: m.admin_badge_counts_kept, excludes: m.admin_badge_excludes_kept },
-  'table-guardian': {
+const WORDS: Record<CountName, Words> = {
+  sessions_played: played,
+  tables_played: { ...played, counts: m.admin_badge_counts_tables_played },
+  systems_played: { ...played, counts: m.admin_badge_counts_systems_played },
+  sessions_run: run,
+  tables_run: { ...run, counts: m.admin_badge_counts_tables_run },
+  systems_run: { ...run, counts: m.admin_badge_counts_systems_run },
+  full_tables_run: { ...run, counts: m.admin_badge_counts_full },
+  players_welcomed: { counts: m.admin_badge_counts_welcomed },
+  sessions_joined: { counts: m.admin_badge_counts_joined_sessions },
+  ratings_given: { counts: m.admin_badge_counts_ratings_given },
+  partners_approved: { counts: m.admin_badge_counts_partner },
+  reports_upheld: {
     counts: m.admin_badge_counts_reports,
     excludes: m.admin_badge_excludes_reports,
   },
-  promoter: { counts: m.admin_badge_counts_campaigns },
-  'reliable-player': { ...played, excludes: m.admin_badge_excludes_reliable },
-  curator: { counts: m.admin_badge_counts_catalog },
+  campaigns_added: { counts: m.admin_badge_counts_campaigns },
+  catalog_approved: { counts: m.admin_badge_counts_catalog },
+  reliable_sessions: { ...played, excludes: m.admin_badge_excludes_reliable },
+  tables_kept: { counts: m.admin_badge_counts_kept, excludes: m.admin_badge_excludes_kept },
+  beloved_ratings: { counts: m.admin_badge_counts_score },
 };
+
+/** What a badge's rule counts, in words for the admin. Null for one no rule of ours awards. */
+export function ruleWords(badgeId: string, rule: BadgeRule | null): Words | null {
+  if (rule) return WORDS[rule.count];
+  return badgeId === 'first-100' ? { counts: m.admin_badge_counts_joined } : null;
+}
 
 const CHECKED: Partial<Record<EventType, () => string>> = {
   TableConcluded: m.admin_badge_checked_attendance,

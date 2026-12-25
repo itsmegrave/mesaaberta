@@ -20,6 +20,13 @@ import {
 } from 'drizzle-orm';
 import { unionAll } from 'drizzle-orm/pg-core';
 import { TABLE_DOWN_STATUSES } from '@mesaaberta/db/table-status';
+import {
+  countOf,
+  type BadgeRule,
+  type CountName,
+  type RuleFilters,
+  type SavedBadgeRule,
+} from '../../badges/rule';
 import type { AnyDb } from '../db/client';
 import {
   crowdfundings,
@@ -47,29 +54,29 @@ export type BadgeStats = {
    * do not, such as an extension's badge reading its own tables.
    */
   readonly person: { readonly db: AnyDb; readonly profileId: string };
-  /** Sessions held that the person played (`playsOf`). */
-  sessionsPlayed(): Promise<number>;
+  /** Sessions held that the person played (`playsOf`), at the tables the filters let in. */
+  sessionsPlayed(at?: RuleFilters): Promise<number>;
+  /** How many different tables those sessions were at. */
+  tablesPlayed(at?: RuleFilters): Promise<number>;
   /** How many different systems those sessions used. */
-  systemsPlayed(): Promise<number>;
+  systemsPlayed(at?: RuleFilters): Promise<number>;
   /** Sessions held that the person ran for at least one player. */
-  sessionsRun(): Promise<number>;
-  /** In-person sessions the person ran or played, counted like the two above. */
-  inPersonSessions(): Promise<number>;
+  sessionsRun(at?: RuleFilters): Promise<number>;
+  /** How many different tables those sessions were at. */
+  tablesRun(at?: RuleFilters): Promise<number>;
   ratingsGiven(): Promise<number>;
-  /** Whether a partner the person submitted is on the page. */
-  hasApprovedPartner(): Promise<boolean>;
+  /** Partners the person submitted that are on the page. */
+  partnersApproved(): Promise<number>;
   /** Whether the person is among the first `FIRST_MEMBERS` to finish signing up, by signup date. */
   joinedEarly(): Promise<boolean>;
-  /** One-shots played, counted like `sessionsPlayed`. */
-  oneShotsPlayed(): Promise<number>;
   /** The GM's score and how many ratings it rests on (`gmRatings`). */
   gmRating(): Promise<{ score: number | null; count: number }>;
   /** Tables the person ran a session of, with every seat taken by a confirmed player. */
-  fullTablesRun(): Promise<number>;
+  fullTablesRun(at?: RuleFilters): Promise<number>;
   /** How many different systems the sessions the person ran used. */
-  systemsRun(): Promise<number>;
+  systemsRun(at?: RuleFilters): Promise<number>;
   /** Different people who played a session the person ran. */
-  playersWelcomed(): Promise<number>;
+  playersWelcomed(at?: RuleFilters): Promise<number>;
   /** The person's reports that an admin accepted (resolved, not dismissed). */
   reportsUpheld(): Promise<number>;
   /** Crowdfunding campaigns the person added that are still up. */
@@ -78,9 +85,9 @@ export type BadgeStats = {
   catalogApproved(): Promise<number>;
   /**
    * The person's latest tables as GM that went ahead, in a row: counted back from the newest
-   * finished one until a table that did not happen or was cancelled.
+   * finished one until a table that did not happen or was cancelled. It stops at `needed`.
    */
-  tablesKeptInARow(): Promise<number>;
+  tablesKeptInARow(needed: number): Promise<number>;
   /**
    * Whether the last `RELIABLE_MONTHS` hold anything against the person as a player: a no-show
    * report an admin accepted, or a GM removing them from a table.
@@ -107,6 +114,10 @@ export type BadgeDefinition = {
   goal: number;
   /** Not something to work toward: it is left out of the owner's progress list. */
   unlisted?: boolean;
+  /** What `triggers`, `measure` and `goal` come from, for a badge an admin can edit. */
+  rule?: BadgeRule;
+  /** What an admin saved over it (`currentRules`). Paused: nobody new gets it. */
+  saved?: SavedBadgeRule;
 };
 
 /** Whether the person has earned the badge. */
@@ -213,34 +224,45 @@ function playsOf(db: AnyDb, where: { playerId: string } | { gmId: string }) {
   return unionAll(recorded, seated).as('plays');
 }
 
-const inPerson = sql<number>`count(*) filter (where ${gameTables.modality} = 'in_person')`.mapWith(
-  Number,
-);
+const atTables = ({ kind, modality }: RuleFilters) =>
+  and(
+    kind ? eq(gameTables.kind, kind) : undefined,
+    modality ? eq(gameTables.modality, modality) : undefined,
+  );
+
+/** One answer per set of filters. */
+const memoAt = <T>(load: (at: RuleFilters) => Promise<T>): ((at?: RuleFilters) => Promise<T>) => {
+  const answers = new Map<string, Promise<T>>();
+  return (at = {}) => {
+    const key = `${at.kind ?? ''}|${at.modality ?? ''}`;
+    const found = answers.get(key) ?? load(at);
+    answers.set(key, found);
+    return found;
+  };
+};
 
 export function statsFor(db: AnyDb, profileId: string): BadgeStats {
-  const played = memo(async () => {
+  const played = memoAt(async (at) => {
     const plays = playsOf(db, { playerId: profileId });
     const [row] = await db
       .select({
         total: count(),
+        tables: countDistinct(gameTables.id),
         systems: countDistinct(gameTables.systemId),
-        inPerson,
-        oneShots: sql<number>`count(*) filter (where ${gameTables.kind} = 'one_shot')`.mapWith(
-          Number,
-        ),
       })
       .from(plays)
-      .innerJoin(gameTables, eq(gameTables.id, plays.tableId));
+      .innerJoin(gameTables, eq(gameTables.id, plays.tableId))
+      .where(atTables(at));
     return row;
   });
   // A session nobody played does not count: the sweeper holds a campaign without players too.
-  const ran = memo(async () => {
+  const ran = memoAt(async (at) => {
     const plays = playsOf(db, { gmId: profileId });
     const [row] = await db
       .select({
         total: count(),
+        tables: countDistinct(gameTables.id),
         systems: countDistinct(gameTables.systemId),
-        inPerson,
         full: sql<number>`count(distinct ${gameTables.id}) filter (where ${gameTables.capacity} <= (
           select count(*) from ${registrations}
           where ${registrations.tableId} = ${gameTables.id} and ${registrations.status} = 'confirmed'
@@ -251,6 +273,7 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
       .where(
         and(
           eq(gameTables.gmId, profileId),
+          atTables(at),
           or(
             playedUntracked,
             inArray(tableSessions.id, db.select({ id: plays.sessionId }).from(plays)),
@@ -294,19 +317,20 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
   });
   return {
     person: { db, profileId },
-    sessionsPlayed: async () => (await played()).total,
-    systemsPlayed: async () => (await played()).systems,
-    oneShotsPlayed: async () => (await played()).oneShots,
-    sessionsRun: async () => (await ran()).total,
-    systemsRun: async () => (await ran()).systems,
-    fullTablesRun: async () => (await ran()).full,
-    inPersonSessions: async () => (await played()).inPerson + (await ran()).inPerson,
-    playersWelcomed: memo(async () => {
+    sessionsPlayed: async (at) => (await played(at)).total,
+    tablesPlayed: async (at) => (await played(at)).tables,
+    systemsPlayed: async (at) => (await played(at)).systems,
+    sessionsRun: async (at) => (await ran(at)).total,
+    tablesRun: async (at) => (await ran(at)).tables,
+    systemsRun: async (at) => (await ran(at)).systems,
+    fullTablesRun: async (at) => (await ran(at)).full,
+    playersWelcomed: memoAt(async (at) => {
       const plays = playsOf(db, { gmId: profileId });
       const [row] = await db
         .select({ total: countDistinct(plays.playerId) })
         .from(plays)
-        .where(ne(plays.playerId, profileId));
+        .innerJoin(gameTables, eq(gameTables.id, plays.tableId))
+        .where(and(ne(plays.playerId, profileId), atTables(at)));
       return row.total;
     }),
     ratingsGiven: memo(async () => {
@@ -374,8 +398,7 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
       );
       return approved.reduce((sum, total) => sum + total, 0);
     }),
-    tablesKeptInARow: memo(async () => {
-      // Enough rows to tell a run that reaches the goal; a longer one changes nothing.
+    tablesKeptInARow: async (needed) => {
       const latest = await db
         .select({ status: gameTables.status })
         .from(gameTables)
@@ -386,13 +409,13 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
           ),
         )
         .orderBy(desc(gameTables.startsAt), desc(gameTables.id))
-        .limit(KEPT_IN_A_ROW);
+        .limit(needed);
       const broken = latest.findIndex((table) => table.status !== 'concluded');
       return broken === -1 ? latest.length : broken;
-    }),
+    },
     recentlyUnreliable: async () => (await unreliableSince()) !== null,
     unreliableSince,
-    hasApprovedPartner: memo(async () => {
+    partnersApproved: memo(async () => {
       const [row] = await db
         .select({ total: count() })
         .from(partners)
@@ -403,35 +426,65 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
             isNull(partners.removedAt),
           ),
         );
-      return row.total > 0;
+      return row.total;
     }),
   };
 }
 
-const ATTENDANCE: readonly EventType[] = ['TableConcluded', 'TableSessionHeld'];
-
 /** How far back a no-show report keeps the "Presença confiável" away. */
 const RELIABLE_MONTHS = 6;
 export const RELIABLE_MS = RELIABLE_MONTHS * 30 * 24 * 60 * 60 * 1000;
-/** How many tables in a row the "Palavra cumprida" asks. */
-const KEPT_IN_A_ROW = 10;
-/** The "Mestragem querida": a score of at least this, from at least `BELOVED_RATINGS` ratings. */
+/** The score the "Mestragem querida" asks, from as many ratings as its goal says. */
 export const BELOVED_SCORE = 4.5;
-export const BELOVED_RATINGS = 10;
 
-const ladder = (
-  name: string,
-  goals: readonly number[],
-  measure: BadgeDefinition['measure'],
-): BadgeDefinition[] =>
-  goals.map((goal, index) => ({
-    id: `${name}-${index + 1}`,
-    ladder: name,
-    tier: index + 1,
-    triggers: ATTENDANCE,
-    goal,
-    measure,
-  }));
+type Measure = (stats: BadgeStats, rule: BadgeRule) => Promise<number>;
+/** How each count is worked out. */
+const MEASURES: Record<CountName, Measure> = {
+  sessions_played: (stats, at) => stats.sessionsPlayed(at),
+  tables_played: (stats, at) => stats.tablesPlayed(at),
+  systems_played: (stats, at) => stats.systemsPlayed(at),
+  sessions_run: (stats, at) => stats.sessionsRun(at),
+  tables_run: (stats, at) => stats.tablesRun(at),
+  systems_run: (stats, at) => stats.systemsRun(at),
+  full_tables_run: (stats, at) => stats.fullTablesRun(at),
+  players_welcomed: (stats, at) => stats.playersWelcomed(at),
+  sessions_joined: async (stats, at) =>
+    (await stats.sessionsPlayed(at)) + (await stats.sessionsRun(at)),
+  ratings_given: (stats) => stats.ratingsGiven(),
+  partners_approved: (stats) => stats.partnersApproved(),
+  reports_upheld: (stats) => stats.reportsUpheld(),
+  campaigns_added: (stats) => stats.campaignsAdded(),
+  catalog_approved: (stats) => stats.catalogApproved(),
+  // Short of the goal while anything recent stands against the person, whatever they played.
+  reliable_sessions: async (stats, { goal }) => {
+    const sessions = await stats.sessionsPlayed();
+    return sessions >= goal && (await stats.recentlyUnreliable()) ? goal - 1 : sessions;
+  },
+  tables_kept: (stats, { goal }) => stats.tablesKeptInARow(goal),
+  // Short of the goal while the score is low, however many ratings there are.
+  beloved_ratings: async (stats, { goal }) => {
+    const { score, count } = await stats.gmRating();
+    return score !== null && score >= BELOVED_SCORE ? count : Math.min(count, goal - 1);
+  },
+};
+
+type Base = Pick<BadgeDefinition, 'id' | 'ladder' | 'tier' | 'unlisted'>;
+/** The badge `base` with this rule: when it is checked, what it measures and its goal. */
+export const withRule = (base: Base, rule: BadgeRule): BadgeDefinition => ({
+  ...base,
+  rule,
+  triggers: countOf(rule.count).triggers,
+  goal: rule.goal,
+  measure: (stats) => MEASURES[rule.count](stats, rule),
+});
+
+const badge = (id: string, count: CountName, goal: number, at: RuleFilters = {}) =>
+  withRule({ id }, { count, goal, ...at });
+
+const ladder = (name: string, count: CountName, goals: readonly number[]) =>
+  goals.map((goal, index) =>
+    withRule({ id: `${name}-${index + 1}`, ladder: name, tier: index + 1 }, { count, goal }),
+  );
 
 /** Given only by a backfill, to who joined before the feature was released. */
 export const PIONEER_BADGE = 'pioneer';
@@ -445,28 +498,13 @@ export const MANUAL_BADGES: readonly string[] = ['community-helper'];
  * or removing an id is not.
  */
 export const BADGES: readonly BadgeDefinition[] = [
-  { id: 'first-table', triggers: ATTENDANCE, goal: 1, measure: (stats) => stats.sessionsPlayed() },
-  ...ladder('regular-player', [5, 25, 100], (stats) => stats.sessionsPlayed()),
-  {
-    id: 'system-explorer',
-    triggers: ATTENDANCE,
-    goal: 5,
-    measure: (stats) => stats.systemsPlayed(),
-  },
-  {
-    id: 'in-person-table',
-    triggers: ATTENDANCE,
-    goal: 1,
-    measure: (stats) => stats.inPersonSessions(),
-  },
-  {
-    id: 'thoughtful-critic',
-    triggers: ['RatingSubmitted'],
-    goal: 10,
-    measure: (stats) => stats.ratingsGiven(),
-  },
-  { id: 'gm-first', triggers: ATTENDANCE, goal: 1, measure: (stats) => stats.sessionsRun() },
-  ...ladder('gm-master', [5, 25, 100], (stats) => stats.sessionsRun()),
+  badge('first-table', 'sessions_played', 1),
+  ...ladder('regular-player', 'sessions_played', [5, 25, 100]),
+  badge('system-explorer', 'systems_played', 5),
+  badge('in-person-table', 'sessions_joined', 1, { modality: 'in_person' }),
+  badge('thoughtful-critic', 'ratings_given', 10),
+  badge('gm-first', 'sessions_run', 1),
+  ...ladder('gm-master', 'sessions_run', [5, 25, 100]),
   {
     id: 'first-100',
     triggers: ['ProfileUpdated'],
@@ -474,65 +512,17 @@ export const BADGES: readonly BadgeDefinition[] = [
     unlisted: true,
     measure: async (stats) => ((await stats.joinedEarly()) ? 1 : 0),
   },
-  {
-    id: 'partner',
-    triggers: ['PartnerApproved'],
-    goal: 1,
-    measure: async (stats) => ((await stats.hasApprovedPartner()) ? 1 : 0),
-  },
+  badge('partner', 'partners_approved', 1),
   // Phase 2.
-  {
-    id: 'one-shot-adventurer',
-    triggers: ATTENDANCE,
-    goal: 10,
-    measure: (stats) => stats.oneShotsPlayed(),
-  },
-  {
-    id: 'beloved-gm',
-    triggers: ['RatingSubmitted'],
-    goal: 1,
-    // Not a count to work toward: the score moves both ways, so it is left out of the progress list.
-    unlisted: true,
-    measure: async (stats) => {
-      const { score, count } = await stats.gmRating();
-      return score !== null && score >= BELOVED_SCORE && count >= BELOVED_RATINGS ? 1 : 0;
-    },
-  },
-  { id: 'full-table', triggers: ATTENDANCE, goal: 5, measure: (stats) => stats.fullTablesRun() },
-  { id: 'wandering-gm', triggers: ATTENDANCE, goal: 3, measure: (stats) => stats.systemsRun() },
-  { id: 'open-door', triggers: ATTENDANCE, goal: 25, measure: (stats) => stats.playersWelcomed() },
-  {
-    id: 'word-kept',
-    triggers: ATTENDANCE,
-    goal: KEPT_IN_A_ROW,
-    measure: (stats) => stats.tablesKeptInARow(),
-  },
-  {
-    id: 'table-guardian',
-    triggers: ['ReportResolved'],
-    goal: 3,
-    measure: (stats) => stats.reportsUpheld(),
-  },
-  {
-    id: 'promoter',
-    triggers: ['CrowdfundingAdded'],
-    goal: 3,
-    measure: (stats) => stats.campaignsAdded(),
-  },
-  {
-    id: 'reliable-player',
-    triggers: ATTENDANCE,
-    goal: 10,
-    // Short of the goal while anything recent stands against the person, whatever they played.
-    measure: async (stats) => {
-      const sessions = await stats.sessionsPlayed();
-      return sessions >= 10 && (await stats.recentlyUnreliable()) ? 9 : sessions;
-    },
-  },
-  {
-    id: 'curator',
-    triggers: ['CatalogEntryApproved'],
-    goal: 1,
-    measure: (stats) => stats.catalogApproved(),
-  },
+  badge('one-shot-adventurer', 'sessions_played', 10, { kind: 'one_shot' }),
+  // Not a count to work toward: the score moves both ways, so it is left out of the progress list.
+  withRule({ id: 'beloved-gm', unlisted: true }, { count: 'beloved_ratings', goal: 10 }),
+  badge('full-table', 'full_tables_run', 5),
+  badge('wandering-gm', 'systems_run', 3),
+  badge('open-door', 'players_welcomed', 25),
+  badge('word-kept', 'tables_kept', 10),
+  badge('table-guardian', 'reports_upheld', 3),
+  badge('promoter', 'campaigns_added', 3),
+  badge('reliable-player', 'reliable_sessions', 10),
+  badge('curator', 'catalog_approved', 1),
 ];

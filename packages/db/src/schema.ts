@@ -8,6 +8,7 @@ import { WIDGET_STATUSES } from './widget-status';
 import { CROWDFUNDING_STATUSES, LISTING_STATUSES } from './listing-status';
 import { REGISTRATION_STATUSES, SESSION_SIGNUP_STATUSES } from './seat-status';
 import { EVENT_REVIEWS } from './event-review';
+import type { StoredBadgeRule } from './badge-rule';
 import type { BugContext, ReportExcerpt } from './report-excerpt';
 import { sql } from 'drizzle-orm';
 import {
@@ -974,6 +975,9 @@ export const userBadges = pgTable(
     revokeReason: text('revoke_reason'),
     // The person chose not to show it on their profile.
     hidden: boolean('hidden').notNull().default(false),
+    // The rule an admin had saved when it was earned, so the badge keeps saying what the person did.
+    // Null for the rule in code, a grant and the extensions' badges.
+    earnedBy: jsonb('earned_by').$type<StoredBadgeRule>(),
   },
   (badge) => [
     primaryKey({ columns: [badge.profileId, badge.badgeId] }),
@@ -986,6 +990,25 @@ export const userBadges = pgTable(
       'user_badges_revoke_reason',
       sql`${badge.revokeReason} IS NULL OR (${badge.revokedAt} IS NOT NULL AND char_length(${badge.revokeReason}) <= 1000)`,
     ),
+  ],
+).enableRLS();
+
+// What an admin saved over a badge's rule in code (`/admin/badges/[id]/rule`). No row: the rule in
+// code. The history is in the audit log (`BadgeRuleChanged`).
+export const badgeRules = pgTable(
+  'badge_rules',
+  {
+    badgeId: text('badge_id').primaryKey(),
+    // Null while the badge is only paused.
+    rule: jsonb('rule').$type<StoredBadgeRule>(),
+    // Nobody new gets it. Who holds it keeps it.
+    paused: boolean('paused').notNull().default(false),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: uuid('updated_by').references(() => profiles.id, { onDelete: 'set null' }),
+  },
+  (saved) => [
+    index('badge_rules_updated_by_idx').on(saved.updatedBy),
+    check('badge_rules_badge_id_format', sql`${saved.badgeId} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
   ],
 ).enableRLS();
 

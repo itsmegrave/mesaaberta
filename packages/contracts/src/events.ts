@@ -25,6 +25,12 @@ export const ANNOUNCEMENT_AUDIENCES = [
 ] as const;
 export type AnnouncementAudience = (typeof ANNOUNCEMENT_AUDIENCES)[number];
 
+/** A badge's rule at some point (what it counted, how many, at which tables) and whether it was paused. */
+export type BadgeRuleFact = {
+  rule: { count: string; goal: number; kind?: string; modality?: string };
+  paused: boolean;
+};
+
 /**
  * Domain events, and what each one carries. The payload holds ids and public facts only, never an
  * email address or a token: it is kept forever as the audit log. Later slices add their events here.
@@ -203,6 +209,17 @@ export type DomainEvent =
   // away. `reason` is the admin's note for the audit log; the person is told of a grant only.
   | { type: 'BadgeGranted'; payload: { profileId: string; badgeId: string; reason: string } }
   | { type: 'BadgeRevoked'; payload: { profileId: string; badgeId: string; reason: string } }
+  // An admin saved another rule for a badge, paused it, resumed it or went back to the rule in code.
+  // Whoever qualifies now gets the badge, untold.
+  | {
+      type: 'BadgeRuleChanged';
+      payload: {
+        badgeId: string;
+        reason: string;
+        before: BadgeRuleFact;
+        after: BadgeRuleFact;
+      };
+    }
   | { type: 'PartnerApproved'; payload: PartnerFact & { submitterId: string } }
   // An admin rejected or took a partner down, or one of its owners withdrew it (then `reason` is
   // null and the other owners are told). Who is told as for `PartnerApproved`.

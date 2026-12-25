@@ -9,7 +9,7 @@ import { moderationHandler } from './moderation';
 import { placeAlertHandler } from './place-alerts';
 import { directoryLinkHandler } from './directory-links';
 import { catalogHandler } from './catalog';
-import { badgeHandler, badgeNoticeHandler } from '../badges/handlers';
+import { badgeHandler, badgeNoticeHandler, badgeRuleHandler } from '../badges/handlers';
 import { banMailHandler } from './ban-mail';
 import { closeReminderMailHandler } from './close-reminder-mail';
 import { followsHandler } from './follows';
@@ -36,6 +36,7 @@ export const bellHandlers: readonly Handler[] = [
   partnerOwnerNotificationHandler,
   badgeHandler,
   badgeNoticeHandler,
+  badgeRuleHandler,
   followsHandler,
   matchesHandler,
 ];

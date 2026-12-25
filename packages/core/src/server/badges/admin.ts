@@ -8,15 +8,9 @@ import type { AnyDb } from '../db/client';
 import { profiles, userBadges } from '../db/schema';
 import { Invalid, NotFound } from '../errors';
 import { recordEvent } from '../events/outbox';
-import {
-  BELOVED_RATINGS,
-  BELOVED_SCORE,
-  MANUAL_BADGES,
-  PIONEER_BADGE,
-  RELIABLE_MS,
-  statsFor,
-} from './catalog';
-import { ruleBadges } from './rules';
+import { BELOVED_SCORE, MANUAL_BADGES, PIONEER_BADGE, RELIABLE_MS, statsFor } from './catalog';
+import type { BadgeRule } from '../../badges/rule';
+import { currentRules, ruleBadges } from './rules';
 
 /** How a badge is given: by a rule after an event, only by the backfill, or only by an admin. */
 export type BadgeKind = 'rule' | 'backfill' | 'manual';
@@ -53,10 +47,12 @@ export async function badgeCatalogAdmin(db: AnyDb, actor: Actor | null) {
     .from(userBadges)
     .groupBy(userBadges.badgeId);
   const counts = new Map(counted.map((row) => [row.badgeId, row]));
+  const saved = new Map((await currentRules(db)).map((rule) => [rule.id, rule.saved]));
   return knownBadges().map((badge) => ({
     ...badge,
     holders: counts.get(badge.badgeId)?.holders ?? 0,
     revoked: counts.get(badge.badgeId)?.revoked ?? 0,
+    paused: saved.get(badge.badgeId)?.paused ?? false,
   }));
 }
 
@@ -85,7 +81,7 @@ export async function badgeAdmin(
   const pageSize = pageSizeOf(params);
   if (page > Math.max(1, Math.ceil(badge.holders / pageSize))) return null;
 
-  const rules = ruleBadges();
+  const rules = await currentRules(db);
   const rule = rules.find((entry) => entry.id === badgeId);
   const rows = await db
     .select({
@@ -105,6 +101,10 @@ export async function badgeAdmin(
     badgeId,
     kind: badge.kind,
     goal: rule?.goal ?? null,
+    // What an admin can edit, for the badges with one condition; `saved` says it is not the code's.
+    rule: rule?.rule ?? null,
+    saved: !!rule?.saved?.rule,
+    paused: badge.paused,
     triggers: rule?.triggers ?? [],
     ladder: rule?.ladder
       ? rules
@@ -134,6 +134,9 @@ export type AdminBadgeProgress = {
   /** What the rule counted, past the goal too when something else keeps the badge away. */
   current: number;
   goal: number;
+  /** The rule an admin saved, for its words; left out for the one in code. */
+  rule?: BadgeRule;
+  paused?: boolean;
   blocker: BadgeBlocker | null;
   /** The GM's score, for the badge that asks for one besides the count. */
   rating?: { score: number | null; needs: number };
@@ -150,7 +153,7 @@ async function progressFor(
 ): Promise<AdminBadgeProgress[]> {
   const had = new Map(rows.map((row) => [row.badgeId, row.revokedAt]));
   const stats = statsFor(db, profileId);
-  const rules = ruleBadges();
+  const rules = await currentRules(db);
   const missing = rules.filter((rule) => {
     if (rule.triggers.length === 0) return false;
     if (rule.unlisted && rule.id !== 'beloved-gm') return false;
@@ -166,13 +169,15 @@ async function progressFor(
   return Promise.all(
     missing.map(async (rule) => {
       const revokedAt = had.get(rule.id);
+      const own = { rule: rule.saved?.rule ?? undefined, paused: rule.saved?.paused };
       const revoked = revokedAt ? { reason: 'revoked' as const, at: revokedAt } : null;
       if (rule.id === 'beloved-gm') {
         const { score, count: total } = await stats.gmRating();
         return {
           badgeId: rule.id,
+          ...own,
           current: total,
-          goal: BELOVED_RATINGS,
+          goal: rule.goal,
           blocker: revoked,
           rating: { score, needs: BELOVED_SCORE },
         };
@@ -181,6 +186,7 @@ async function progressFor(
         const against = await stats.unreliableSince();
         return {
           badgeId: rule.id,
+          ...own,
           current: await stats.sessionsPlayed(),
           goal: rule.goal,
           blocker:
@@ -190,6 +196,7 @@ async function progressFor(
       }
       return {
         badgeId: rule.id,
+        ...own,
         current: await rule.measure(stats),
         goal: rule.goal,
         blocker: revoked,

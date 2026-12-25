@@ -1,3 +1,5 @@
+import type { BadgeRule } from '@mesaaberta/core/badges/rule';
+import { lookWithRule } from './rule-texts';
 import { presentationOf, type BadgePresentation } from './presentation';
 
 export type HeldBadge = {
@@ -5,6 +7,8 @@ export type HeldBadge = {
   awardedAt: Date | string;
   hidden: boolean;
   backfilled: boolean;
+  /** The rule an admin had saved when it was earned. */
+  rule?: BadgeRule;
 };
 
 export type ShownBadge = HeldBadge & { look: BadgePresentation };
@@ -13,7 +17,7 @@ export type ShownBadge = HeldBadge & { look: BadgePresentation };
 export const withLook = (badges: readonly HeldBadge[]): ShownBadge[] =>
   badges.flatMap((badge) => {
     const look = presentationOf(badge.badgeId);
-    return look ? [{ ...badge, look }] : [];
+    return look ? [{ ...badge, look: lookWithRule(look, badge.rule) }] : [];
   });
 
 /** Only the highest rung held of each ladder. */

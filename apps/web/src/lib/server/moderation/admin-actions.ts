@@ -60,6 +60,14 @@ export const badgeActions = {
   revokeBadge: decide('badge.revoke', ['profileId', 'badgeId', 'reason']),
 };
 
+/** A badge's rule, from `/admin/badges/[id]/rule`. */
+export const badgeRuleActions = {
+  save: decide('badge.saveRule', ['badgeId', 'count', 'kind', 'modality', 'goal', 'reason']),
+  reset: decide('badge.resetRule', ['badgeId', 'reason']),
+  pause: decide('badge.pause', ['badgeId', 'reason']),
+  resume: decide('badge.resume', ['badgeId', 'reason']),
+};
+
 /** Taking a campaign down from the crowdfunding list, `/admin/crowdfunding`. */
 export const crowdfundingActions = {
   remove: decide('crowdfunding.remove', ['id', 'reason', 'note']),

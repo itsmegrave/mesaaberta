@@ -694,6 +694,13 @@
       "when": 1798172852197,
       "tag": "0098_bug_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1798197745556,
+      "tag": "0099_badge_rules",
+      "breakpoints": true
     }
   ]
 }
