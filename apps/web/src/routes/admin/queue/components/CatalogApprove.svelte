@@ -20,6 +20,7 @@
   success={m.admin_toast_approve()}
   error={(errors) => (errors._errors?.[0] || errors.id?.[0] ? m.admin_dialog_error() : undefined)}
   buttonClass={className}
-  ><span aria-hidden="true">{m.admin_queue_approve()}</span>
-  <span class="sr-only">{m.admin_queue_approve()}: {name}</span></PostButton
 >
+  <span aria-hidden="true">{m.admin_queue_approve()}</span>
+  <span class="sr-only">{m.admin_queue_approve()}: {name}</span>
+</PostButton>

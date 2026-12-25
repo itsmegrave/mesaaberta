@@ -246,9 +246,9 @@
               <StatusBadge status={badge(row)} />
               {#if row.couponCode}
                 <span class="inline-flex items-center gap-1 text-sm text-muted">
-                  <Icon name="ticket-percent" size={16} /><code class="font-mono"
-                    >{row.couponCode}</code
-                  >
+                  <Icon name="ticket-percent" size={16} /><code class="font-mono">
+                    {row.couponCode}
+                  </code>
                 </span>
               {/if}
             </div>
@@ -269,9 +269,9 @@
       {:else if id === 'backlink'}
         {#if row.backlinkUrl}
           <!-- eslint-disable svelte/no-navigation-without-resolve -- where the partner put our link, on another site -->
-          <a class="anchor" href={row.backlinkUrl} target="_blank" rel="noopener noreferrer"
-            >{m.admin_partners_check()}<span class="sr-only"> {m.partner_opens_new_tab()}</span></a
-          >
+          <a class="anchor" href={row.backlinkUrl} target="_blank" rel="noopener noreferrer">
+            {m.admin_partners_check()}<span class="sr-only"> {m.partner_opens_new_tab()}</span>
+          </a>
           <!-- eslint-enable svelte/no-navigation-without-resolve -->
         {:else}
           <span class="text-lamp">{m.admin_partners_not_informed()}</span>
@@ -294,10 +294,11 @@
             class="flex min-w-0 items-center gap-1 anchor text-sm text-muted"
             href="mailto:{row.contactEmail}"
             title={m.admin_partners_contact_email()}
-            ><Icon name="mail" size={16} class="shrink-0" /><span class="truncate"
-              >{row.contactEmail}</span
-            ></a
           >
+            <Icon name="mail" size={16} class="shrink-0" /><span class="truncate">
+              {row.contactEmail}
+            </span>
+          </a>
           <!-- eslint-enable svelte/no-navigation-without-resolve -->
         {/if}
       {:else if id === 'reports'}
@@ -330,20 +331,21 @@
           <StatusBadge status={badge(row)} />
           {#if row.couponCode}
             <span class="inline-flex items-center gap-1 text-sm text-muted">
-              <Icon name="ticket-percent" size={16} /><code class="font-mono">{row.couponCode}</code
-              >
+              <Icon name="ticket-percent" size={16} /><code class="font-mono">
+                {row.couponCode}
+              </code>
             </span>
           {/if}
           {#if icons(row).length > 0}{@render links(row)}{/if}
           {#if row.pendingInvites > 0}
-            <span class="text-sm text-muted"
-              >{m.admin_partners_pending_invites({ count: row.pendingInvites })}</span
-            >
+            <span class="text-sm text-muted">
+              {m.admin_partners_pending_invites({ count: row.pendingInvites })}
+            </span>
           {/if}
           {#if row.reports > 0}
-            <span class="text-sm text-muted"
-              >{m.admin_partners_reports_phone({ count: row.reports })}</span
-            >
+            <span class="text-sm text-muted">
+              {m.admin_partners_reports_phone({ count: row.reports })}
+            </span>
           {/if}
         {/snippet}
       </ListCard>

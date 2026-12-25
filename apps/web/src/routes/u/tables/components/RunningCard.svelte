@@ -81,9 +81,9 @@
       <Pill tone="outline">{tableStatusLabel(item.tableStatus)}</Pill>
     {/if}
     {#if item.systemName}<span>{item.systemName}</span>{/if}
-    <span class="ml-auto"
-      >{m.dash_seats_taken({ taken: item.players.length, capacity: item.capacity })}</span
-    >
+    <span class="ml-auto">
+      {m.dash_seats_taken({ taken: item.players.length, capacity: item.capacity })}
+    </span>
   </p>
   {#if item.reserved}
     <p class="mt-2 text-sm text-muted">
@@ -108,8 +108,10 @@
         <!-- "It happened" opens the attendance step on Gerenciar mesa: only who showed up rates and earns badges. -->
         <a
           href="{manage}?etapa=presenca#session-confirmation"
-          class="{buttonClass('primary')} font-semibold">{m.dash_session_yes()}</a
+          class="{buttonClass('primary')} font-semibold"
         >
+          {m.dash_session_yes()}
+        </a>
         {#if item.kind === 'one_shot'}
           <ActionForm
             action="{manage}?/notHeld"
@@ -122,8 +124,10 @@
           <!-- `notHeld` ends the table for good, so a table with more sessions asks there: skip this one, or end it. -->
           <a
             href="{manage}?etapa=nao#session-confirmation"
-            class="{buttonClass('secondary')} font-semibold">{m.dash_session_no()}</a
+            class="{buttonClass('secondary')} font-semibold"
           >
+            {m.dash_session_no()}
+          </a>
         {/if}
       </div>
     </div>
@@ -141,13 +145,13 @@
   {/if}
 
   <div class="mt-4 flex flex-wrap items-center gap-3">
-    <a href={`/t/${item.slug}/manage`} class="{buttonClass('primary')} font-semibold"
-      >{m.dash_manage()}</a
-    >
+    <a href={`/t/${item.slug}/manage`} class="{buttonClass('primary')} font-semibold">
+      {m.dash_manage()}
+    </a>
     {#if !concluded}
-      <a href={`/t/${item.slug}/edit`} class="{buttonClass('secondary')} font-semibold"
-        >{m.dash_edit()}</a
-      >
+      <a href={`/t/${item.slug}/edit`} class="{buttonClass('secondary')} font-semibold">
+        {m.dash_edit()}
+      </a>
     {/if}
     <KebabMenu name={item.title} items={menu} class="ml-auto" />
   </div>

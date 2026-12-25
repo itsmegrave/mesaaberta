@@ -389,9 +389,9 @@
             zone: $draft.timezone.replaceAll('_', ' '),
             offset: zoneOffset,
           })}
-          <a href="/u/profile/edit/about" class="anchor underline underline-offset-4"
-            >{m.form_timezone_change()}</a
-          >
+          <a href="/u/profile/edit/about" class="anchor underline underline-offset-4">
+            {m.form_timezone_change()}
+          </a>
         </p>
         {#if calendarNote}<p class="mt-2 text-sm text-surface-700-300">
             {m.form_edit_calendar_note()}
@@ -562,15 +562,16 @@
       hint={m.form_join_details_hint()}
       error={err('joinDetails')}
       counter={{ count: $draft.joinDetails.length, max: TABLE_LIMITS.joinDetails }}
-      ><RichTextField
+    >
+      <RichTextField
         id="joinDetails"
         name="joinDetails"
         rows={3}
         maxlength={TABLE_LIMITS.joinDetails}
         bind:value={$draft.joinDetails}
         invalid={invalid('joinDetails')}
-      /></FormField
-    >
+      />
+    </FormField>
     <div class="min-w-0">
       <SeatSlider
         id="capacity"
@@ -675,8 +676,9 @@
       size="custom"
       {controller}
       class="btn h-11 gap-2 rounded-lg preset-filled-primary-500 px-7 font-semibold"
-      >{submitLabel}</MAButton
     >
+      {submitLabel}
+    </MAButton>
     {#if draftLabel}
       <MAButton
         type="submit"
@@ -684,8 +686,10 @@
         name="intent"
         value="draft"
         submitting={controller.pending}
-        class="btn h-11 gap-2 rounded-lg btn-secondary px-5 font-semibold">{draftLabel}</MAButton
+        class="btn h-11 gap-2 rounded-lg btn-secondary px-5 font-semibold"
       >
+        {draftLabel}
+      </MAButton>
     {/if}
   {/snippet}
   {#snippet preview()}

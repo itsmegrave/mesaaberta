@@ -47,8 +47,9 @@
       <span
         aria-hidden="true"
         class="flex size-16 items-center justify-center rounded-lg border border-surface-200-800 bg-panel text-3xl font-bold"
-        >{initial}</span
       >
+        {initial}
+      </span>
     {/if}
   {/snippet}
 
@@ -83,8 +84,9 @@
       <a
         href="/tables?platform={encodeURIComponent(tool.platformSlug)}"
         class="inline-flex min-h-11 shrink-0 items-center anchor text-sm font-semibold"
-        >{m.tool_open_tables({ count: tool.openTables })}</a
       >
+        {m.tool_open_tables({ count: tool.openTables })}
+      </a>
     {/if}
   {/snippet}
 </MediaCard>

@@ -124,9 +124,9 @@
           <p class="max-w-sm text-sm leading-relaxed text-muted">
             {note.text}
             {#if note.link}
-              <a href={note.link.href} rel="noopener" target="_blank" class={strong}
-                >{note.link.label}</a
-              >.
+              <a href={note.link.href} rel="noopener" target="_blank" class={strong}>
+                {note.link.label}
+              </a>.
             {/if}
           </p>
         {/each}
@@ -157,8 +157,10 @@
                 aria-current={here ? 'page' : undefined}
                 class="inline-flex min-h-11 items-center md:min-h-0 {here
                   ? strong
-                  : 'text-muted hover:text-surface-950-50'}">{item.label()}</a
+                  : 'text-muted hover:text-surface-950-50'}"
               >
+                {item.label()}
+              </a>
             </li>
           {/each}
         </ul>
@@ -170,26 +172,30 @@
           href={resolve('/changelog')}
           aria-current={current('/changelog') ? 'page' : undefined}
           class="inline-flex min-h-11 items-center text-sm text-muted hover:text-surface-950-50 md:min-h-0"
-          >{m.changelog_title()}</a
         >
+          {m.changelog_title()}
+        </a>
         {#if blogLive}<a
             href={resolve('/blog')}
             aria-current={current('/blog') ? 'page' : undefined}
             class="inline-flex min-h-11 items-center text-sm text-muted hover:text-surface-950-50 md:min-h-0"
-            >{m.blog_title()}</a
-          >{/if}
+          >
+            {m.blog_title()}
+          </a>{/if}
         {#if bug?.available}
           <MAButton
             size="custom"
             class="inline-flex min-h-11 items-center self-start text-sm text-muted hover:text-surface-950-50 md:min-h-0"
-            onclick={bug.open}>{m.bug_report_trigger()}</MAButton
+            onclick={bug.open}
           >
+            {m.bug_report_trigger()}
+          </MAButton>
         {/if}
         <p class="text-sm leading-relaxed text-muted">
           {m.footer_help()}
-          <a href="mailto:{site.CONTACT_EMAIL}" class="{strong} whitespace-nowrap"
-            >{site.CONTACT_EMAIL}</a
-          >.
+          <a href="mailto:{site.CONTACT_EMAIL}" class="{strong} whitespace-nowrap">
+            {site.CONTACT_EMAIL}
+          </a>.
         </p>
       </div>
     </div>
@@ -203,8 +209,10 @@
           href="https://github.com/itsmegrave/mesaaberta"
           rel="noopener"
           target="_blank"
-          class={strong}>GitHub</a
-        >.
+          class={strong}
+        >
+          GitHub
+        </a>.
       </p>
       <p class="shrink-0">
         {m.footer_made_with()}
@@ -222,9 +230,9 @@
           ></path>
         </svg>
         {m.footer_made_by()}
-        <a href="https://github.com/itsmegrave" rel="noopener" target="_blank" class={strong}
-          >itsmegrave</a
-        >.
+        <a href="https://github.com/itsmegrave" rel="noopener" target="_blank" class={strong}>
+          itsmegrave
+        </a>.
       </p>
     </div>
   </div>

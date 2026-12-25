@@ -172,8 +172,10 @@
         type="submit"
         variant="secondary"
         size="md"
-        class="w-full gap-2 bg-panel font-semibold sm:w-auto">{m.upload_send()}</MAButton
+        class="w-full gap-2 bg-panel font-semibold sm:w-auto"
       >
+        {m.upload_send()}
+      </MAButton>
     </div>
   </MAForm>
 {/if}

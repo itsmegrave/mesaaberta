@@ -16,8 +16,9 @@
   <a
     href={`/u/${encodeURIComponent(username)}`}
     class="relative z-10 rounded-sm hover:underline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-primary-500 {className}"
-    >{label ?? atHandle(username)}</a
   >
+    {label ?? atHandle(username)}
+  </a>
 {:else}
   <span class={className}>{label ?? atHandle(username)}</span>
 {/if}

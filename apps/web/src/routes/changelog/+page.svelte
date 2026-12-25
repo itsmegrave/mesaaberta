@@ -95,8 +95,10 @@
       size="custom"
       class={round}
       aria-label={m.changelog_previous()}
-      onclick={() => move(-1)}><Icon name="chevron-left" size={20} /></MAButton
+      onclick={() => move(-1)}
     >
+      <Icon name="chevron-left" size={20} />
+    </MAButton>
     <div class="flex items-center">
       {#each data.highlights as item, index (item.date)}
         <MAButton
@@ -124,11 +126,13 @@
       size="custom"
       class={round}
       aria-label={m.changelog_next()}
-      onclick={() => move(1)}><Icon name="chevron-right" size={20} /></MAButton
+      onclick={() => move(1)}
     >
-    <span aria-hidden="true" class="ml-1 text-sm font-semibold text-muted tabular-nums"
-      >{slideCount}</span
-    >
+      <Icon name="chevron-right" size={20} />
+    </MAButton>
+    <span aria-hidden="true" class="ml-1 text-sm font-semibold text-muted tabular-nums">
+      {slideCount}
+    </span>
   </div>
 {/snippet}
 
@@ -184,9 +188,9 @@
         {/if}
       </div>
       <div class="flex flex-col justify-center gap-1 px-4 pt-4 pb-2 md:col-span-2 md:gap-2 md:p-8">
-        <time class="text-sm font-semibold text-muted" datetime={highlight.date}
-          >{day(highlight.date)}</time
-        >
+        <time class="text-sm font-semibold text-muted" datetime={highlight.date}>
+          {day(highlight.date)}
+        </time>
         <h3 class="text-xl leading-tight font-semibold tracking-tight text-balance md:text-3xl">
           {highlight.title}
         </h3>
@@ -194,8 +198,10 @@
         <a
           class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-link underline underline-offset-4"
           href={releaseHref(highlight.date)}
-          >{m.changelog_read()} <Icon name="arrow-right" size={16} /></a
         >
+          {m.changelog_read()}
+          <Icon name="arrow-right" size={16} />
+        </a>
       </div>
     </div>
     <!-- After the slide on phones; on wider screens the grid moves it beside the heading. -->
@@ -218,9 +224,9 @@
               : 'hover:bg-surface-wash'}"
           >
             {filter.label()}
-            <span class="text-xs tabular-nums {data.kind === filter.kind ? '' : 'text-muted'}"
-              >{data.counts[filter.count]}</span
-            >
+            <span class="text-xs tabular-nums {data.kind === filter.kind ? '' : 'text-muted'}">
+              {data.counts[filter.count]}
+            </span>
           </a>
         {/each}
       </nav>
@@ -258,8 +264,9 @@
                       <div class="flex min-w-0 flex-col md:contents">
                         {#if entry.date === data.highlights[0].date}<span
                             class="mb-2 inline-flex h-6 items-center self-start rounded-full bg-surface-wash px-2 text-xs font-semibold md:hidden"
-                            >{m.changelog_latest()}</span
-                          >{/if}
+                          >
+                            {m.changelog_latest()}
+                          </span>{/if}
                         <h3
                           id="{entry.date}-title"
                           class="text-xl leading-tight font-semibold tracking-tight md:hidden"
@@ -269,18 +276,19 @@
                         <a
                           href={releaseHref(entry.date)}
                           class="mt-1 text-sm font-semibold text-muted hover:underline md:mt-0"
-                          ><time datetime={entry.date}
-                            >{capitalized(
+                        >
+                          <time datetime={entry.date}>
+                            {capitalized(
                               date(entry.date, {
                                 weekday: 'long',
                                 day: 'numeric',
                                 month: 'long',
                                 year: 'numeric',
                               }),
-                            )}</time
-                          >
-                          · {m.changelog_count({ count: entry.changes.length })}</a
-                        >
+                            )}
+                          </time>
+                          · {m.changelog_count({ count: entry.changes.length })}
+                        </a>
                       </div>
                       <MAButton
                         disabled={!hydrated}
@@ -289,10 +297,11 @@
                         aria-label={m.changelog_copy({ date: day(entry.date) })}
                         title={m.changelog_copy_label()}
                         onclick={() => copy(entry.date)}
-                        ><Icon name="copy" size={16} /><span class="hidden md:inline"
-                          >{m.changelog_copy_label()}</span
-                        ></MAButton
                       >
+                        <Icon name="copy" size={16} /><span class="hidden md:inline">
+                          {m.changelog_copy_label()}
+                        </span>
+                      </MAButton>
                     </div>
                     <div class="mt-2 hidden flex-wrap items-center gap-3 md:flex">
                       <h3 class="text-2xl leading-tight font-semibold tracking-tight">
@@ -300,8 +309,9 @@
                       </h3>
                       {#if entry.date === data.highlights[0].date}<span
                           class="inline-flex h-6 items-center rounded-full bg-surface-wash px-2 text-xs font-semibold"
-                          >{m.changelog_latest()}</span
-                        >{/if}
+                        >
+                          {m.changelog_latest()}
+                        </span>{/if}
                     </div>
                     <p class="mt-2 hidden leading-relaxed text-muted md:block">{entry.summary}</p>
                     <ul class="mt-4 border-t border-surface-200-800 md:mt-5">
@@ -321,8 +331,10 @@
                             {#if change.href}<a
                                 class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link underline underline-offset-4 md:min-h-8"
                                 href={change.href}
-                                >{m.changelog_details()} <Icon name="arrow-right" size={14} /></a
-                              >{/if}
+                              >
+                                {m.changelog_details()}
+                                <Icon name="arrow-right" size={14} />
+                              </a>{/if}
                           </div>
                         </li>
                       {/each}
@@ -366,12 +378,15 @@
           <a
             class="{buttonClass('secondary', 'sm')} px-4 text-sm font-semibold"
             href="https://github.com/itsmegrave/mesaaberta/issues/new/choose"
-            >{m.changelog_suggest()}</a
           >
+            {m.changelog_suggest()}
+          </a>
           <a
             class="inline-flex min-h-11 items-center text-sm font-semibold text-link underline underline-offset-4"
-            href="https://github.com/itsmegrave/mesaaberta">{m.changelog_github()}</a
+            href="https://github.com/itsmegrave/mesaaberta"
           >
+            {m.changelog_github()}
+          </a>
         </div>
       </section>
     </aside>
@@ -382,12 +397,12 @@
   <div
     class="flex flex-col items-center rounded-lg border border-surface-200-800 text-center {className}"
   >
-    <span class="text-xs font-semibold tracking-wider text-muted uppercase"
-      >{short(value, 'weekday')}</span
-    >
+    <span class="text-xs font-semibold tracking-wider text-muted uppercase">
+      {short(value, 'weekday')}
+    </span>
     <span class="leading-tight font-semibold tabular-nums">{date(value, { day: 'numeric' })}</span>
-    <span class="text-xs font-semibold tracking-wider text-muted uppercase"
-      >{short(value, 'month')}</span
-    >
+    <span class="text-xs font-semibold tracking-wider text-muted uppercase">
+      {short(value, 'month')}
+    </span>
   </div>
 {/snippet}

@@ -66,13 +66,13 @@
     {#if variant !== 'pill'}<span class="sr-only">{m.rating_gm_average()}:</span>{/if}
     {@render mark()}
     {#if scored}
-      <span class="font-bold tabular-nums {variant === 'pill' ? 'text-xl leading-none' : ''}"
-        >{score}</span
-      >
+      <span class="font-bold tabular-nums {variant === 'pill' ? 'text-xl leading-none' : ''}">
+        {score}
+      </span>
     {:else}
-      <span class="font-semibold {variant === 'pill' ? 'leading-none' : ''}"
-        >{m.gm_rating_new()}</span
-      >
+      <span class="font-semibold {variant === 'pill' ? 'leading-none' : ''}">
+        {m.gm_rating_new()}
+      </span>
     {/if}
     {#if scored || rating.count > 0}
       <span class="text-sm font-medium text-muted">({votes})</span>

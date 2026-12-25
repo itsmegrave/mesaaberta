@@ -43,9 +43,9 @@
         class="text-xl leading-tight font-semibold tracking-tight text-balance"
       >
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller passes a canonical href -->
-        <a {href} class="no-underline after:absolute after:inset-0 focus-visible:outline-none"
-          >{name}</a
-        >
+        <a {href} class="no-underline after:absolute after:inset-0 focus-visible:outline-none">
+          {name}
+        </a>
       </svelte:element>
       <p class="mt-2 text-sm font-medium text-muted">{facts}</p>
     </div>

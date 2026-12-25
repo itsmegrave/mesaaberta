@@ -25,8 +25,9 @@
     <a
       href="/u/{review.username}"
       class="min-w-0 flex-1 truncate text-sm font-semibold hover:underline"
-      >{atHandle(review.username)}</a
     >
+      {atHandle(review.username)}
+    </a>
     <span class="flex shrink-0 text-lamp">
       <span class="sr-only">{m.rating_score_label({ score: review.score })}</span>
       {#each [1, 2, 3, 4, 5] as star (star)}
@@ -36,9 +37,9 @@
   </div>
   <p class="text-xs font-semibold text-muted">
     {m.public_profile_review_played()}
-    <a href="/t/{review.table.slug}" class="underline decoration-surface-300-700"
-      >{review.table.title}</a
-    >
+    <a href="/t/{review.table.slug}" class="underline decoration-surface-300-700">
+      {review.table.title}
+    </a>
   </p>
   <!-- Plain text in the player's own words: line breaks kept, nothing else. -->
   <p class="flex-1 text-sm wrap-break-word whitespace-pre-line">“{review.text}”</p>

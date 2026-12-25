@@ -55,9 +55,9 @@
 >
   {#snippet aside()}
     {#if data.username}
-      <a href="/u/{data.username}" class="link-underline font-semibold text-link"
-        >{m.profile_view_public()}</a
-      >
+      <a href="/u/{data.username}" class="link-underline font-semibold text-link">
+        {m.profile_view_public()}
+      </a>
     {/if}
   {/snippet}
 </SettingsSection>

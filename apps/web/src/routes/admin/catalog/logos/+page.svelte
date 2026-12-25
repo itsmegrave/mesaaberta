@@ -83,8 +83,10 @@
             const approved = (result.data as { approved?: number } | undefined)?.approved ?? 0;
             toast.success(m.admin_logos_approved_toast({ count: approved }));
           }
-        }}>{m.admin_logos_approve_sure()}</PostButton
+        }}
       >
+        {m.admin_logos_approve_sure()}
+      </PostButton>
     {/if}
     {#if data.status === 'missing' && data.counts.missing > 0}
       <PostButton
@@ -98,8 +100,10 @@
             const forgotten = (result.data as { forgotten?: number } | undefined)?.forgotten ?? 0;
             toast.success(m.admin_logos_forgot_missing_toast({ count: forgotten }));
           }
-        }}>{m.admin_logos_forget_missing()}</PostButton
+        }}
       >
+        {m.admin_logos_forget_missing()}
+      </PostButton>
     {/if}
   {/snippet}
 
@@ -138,8 +142,10 @@
                   ? 'primary'
                   : logo.confidence === 'medium'
                     ? 'outline'
-                    : 'warning'}>{confidence[logo.confidence]}</Pill
+                    : 'warning'}
               >
+                {confidence[logo.confidence]}
+              </Pill>
             {/if}
           </div>
           <div class="flex flex-col gap-1 text-sm">
@@ -155,16 +161,18 @@
               </p>{/if}
             <p class="flex flex-wrap gap-x-4">
               {#if logo.sourcePage}
-                <a href={logo.sourcePage} rel="noopener noreferrer nofollow" target="_blank"
-                  >{m.admin_logos_source()}</a
-                >
+                <a href={logo.sourcePage} rel="noopener noreferrer nofollow" target="_blank">
+                  {m.admin_logos_source()}
+                </a>
               {/if}
               {#if logo.wikidataId}
                 <a
                   href="https://www.wikidata.org/wiki/{logo.wikidataId}"
                   rel="noopener noreferrer nofollow"
-                  target="_blank">{m.admin_logos_wikidata()}</a
+                  target="_blank"
                 >
+                  {m.admin_logos_wikidata()}
+                </a>
               {/if}
             </p>
           </div>
@@ -178,8 +186,10 @@
                 success={m.admin_logos_toast_approve()}
                 error={(errors) => (errors._errors?.[0] ? decisionError() : undefined)}
                 variant="primary"
-                size="sm">{m.admin_logos_approve()}</PostButton
+                size="sm"
               >
+                {m.admin_logos_approve()}
+              </PostButton>
             {/if}
             {#if logo.status === 'pending' || logo.status === 'approved'}
               <PostButton
@@ -190,8 +200,10 @@
                 success={m.admin_logos_toast_reject()}
                 error={(errors) => (errors._errors?.[0] ? decisionError() : undefined)}
                 variant="secondary"
-                size="sm">{m.admin_logos_reject()}</PostButton
+                size="sm"
               >
+                {m.admin_logos_reject()}
+              </PostButton>
             {/if}
             {#if logo.status === 'missing' || logo.status === 'rejected'}
               <PostButton
@@ -202,8 +214,10 @@
                 success={m.admin_logos_toast_forget()}
                 error={(errors) => (errors._errors?.[0] ? decisionError() : undefined)}
                 variant="secondary"
-                size="sm">{m.admin_logos_forget()}</PostButton
+                size="sm"
               >
+                {m.admin_logos_forget()}
+              </PostButton>
             {/if}
           </div>
           {#if logo.status === 'missing' || logo.status === 'rejected'}

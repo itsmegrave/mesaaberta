@@ -129,9 +129,9 @@
       moreCaption={m.home_row_systems_more()}
     >
       {#snippet action()}
-        <a href="/u/profile/edit/systems" class="text-sm font-semibold"
-          >{m.home_row_systems_edit()}</a
-        >
+        <a href="/u/profile/edit/systems" class="text-sm font-semibold">
+          {m.home_row_systems_edit()}
+        </a>
       {/snippet}
       {#snippet card(table)}<TableCard {table} markBeginners={page.data.beginners} />{/snippet}
     </TableCarousel>

@@ -74,8 +74,10 @@
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- already canonical -->
         <a
           class="{buttonClass('secondary', 'sm')} font-semibold"
-          href={clearHref ?? current.url.pathname}>{m.admin_list_clear()}</a
+          href={clearHref ?? current.url.pathname}
         >
+          {m.admin_list_clear()}
+        </a>
       </p>
     {/if}
   {:else}

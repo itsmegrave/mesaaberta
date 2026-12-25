@@ -113,9 +113,9 @@
             <div class="min-w-0">
               <p class="font-semibold wrap-break-word">{row.type}</p>
               <p class="text-sm text-muted">
-                <time datetime={row.createdAt.toISOString()}
-                  >{m.admin_events_created({ date: when(row.createdAt) })}</time
-                >
+                <time datetime={row.createdAt.toISOString()}>
+                  {m.admin_events_created({ date: when(row.createdAt) })}
+                </time>
                 · {row.actor ? atHandle(row.actor) : m.history_system()}
               </p>
             </div>
@@ -156,9 +156,9 @@
             {/if}
           </p>
           <details class="min-w-0 text-sm">
-            <summary class="inline-flex min-h-11 cursor-pointer items-center anchor font-semibold"
-              >{m.admin_events_payload()}</summary
-            >
+            <summary class="inline-flex min-h-11 cursor-pointer items-center anchor font-semibold">
+              {m.admin_events_payload()}
+            </summary>
             <pre
               class="mt-1 max-w-full overflow-x-auto rounded-lg bg-surface-wash p-3 text-xs">{JSON.stringify(
                 row.payload,

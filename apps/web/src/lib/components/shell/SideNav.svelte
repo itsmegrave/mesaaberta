@@ -189,9 +189,9 @@
         >
           <TableLogo size={32} />
           {#if expanded}
-            <span class="font-brand text-lg font-semibold tracking-wide whitespace-nowrap"
-              >Mesa Aberta</span
-            >
+            <span class="font-brand text-lg font-semibold tracking-wide whitespace-nowrap">
+              Mesa Aberta
+            </span>
           {/if}
         </a>
         {@render collapseButton()}
@@ -219,8 +219,9 @@
             {#if expanded}
               <Navigation.Label
                 class="px-3 pb-1.5 text-xs font-semibold tracking-wide text-muted uppercase"
-                >{m.nav_explore()}</Navigation.Label
               >
+                {m.nav_explore()}
+              </Navigation.Label>
             {:else}
               <span aria-hidden="true" class="mb-2 block h-px w-10 bg-surface-200-800"></span>
             {/if}

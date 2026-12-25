@@ -82,9 +82,9 @@
 <AdminPage title={m.admin_catalog_title()} lede={m.admin_catalog_lede()}>
   {#snippet actions()}
     {#if data.kind === 'system'}
-      <a href="/admin/catalog/logos" class="{buttonClass('secondary', 'sm')} font-semibold"
-        >{m.admin_logos_tab()}</a
-      >
+      <a href="/admin/catalog/logos" class="{buttonClass('secondary', 'sm')} font-semibold">
+        {m.admin_logos_tab()}
+      </a>
     {/if}
     <!-- A different catalog needs new defaults; refetches within the same kind preserve drafts. -->
     {#key data.kind}
@@ -112,8 +112,10 @@
             aria-current={data.kind === kind ? 'page' : undefined}
             class="{tab} {data.kind === kind
               ? 'border-primary-500'
-              : 'border-transparent text-muted hover:text-inherit'}">{label}</a
+              : 'border-transparent text-muted hover:text-inherit'}"
           >
+            {label}
+          </a>
         </li>
       {/each}
     </ul>
@@ -173,11 +175,11 @@
         {/snippet}
         {#snippet badges()}
           <StatusBadge status={badge(row)} />
-          <span class="text-sm text-muted"
-            >{(forPlaces ? m.admin_catalog_uses_places_phone : m.admin_catalog_uses_phone)({
+          <span class="text-sm text-muted">
+            {(forPlaces ? m.admin_catalog_uses_places_phone : m.admin_catalog_uses_phone)({
               count: number.format(row.uses),
-            })}</span
-          >
+            })}
+          </span>
         {/snippet}
       </ListCard>
     {/snippet}

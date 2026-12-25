@@ -204,9 +204,9 @@
     >
       <Icon name="triangle-alert" size={20} class="shrink-0" />
       <span class="min-w-0 flex-1">
-        <span class="block font-semibold"
-          >{m.admin_places_hidden_alert({ count: counts.current.hiddenPlaces })}</span
-        >
+        <span class="block font-semibold">
+          {m.admin_places_hidden_alert({ count: counts.current.hiddenPlaces })}
+        </span>
         <span class="block text-sm">{m.admin_places_hidden_alert_detail()}</span>
       </span>
       <Icon name="chevron-right" size={18} />
@@ -243,8 +243,9 @@
               </span>
               <span
                 class="chip rounded-full preset-filled-warning-500 px-2 font-semibold tabular-nums"
-                >{number(item.count)}</span
               >
+                {number(item.count)}
+              </span>
               <Icon name="chevron-right" size={18} />
             </a>
           </li>
@@ -287,9 +288,12 @@
   <section aria-labelledby="recent-title" class="mt-8">
     <div class="flex items-baseline justify-between gap-3">
       <h2 id="recent-title" class="text-lg font-semibold">{m.admin_recent_title()}</h2>
-      <a class="inline-flex min-h-11 items-center anchor font-semibold" href={href('/admin/tables')}
-        >{m.admin_recent_all()}</a
+      <a
+        class="inline-flex min-h-11 items-center anchor font-semibold"
+        href={href('/admin/tables')}
       >
+        {m.admin_recent_all()}
+      </a>
     </div>
     <ul
       class="mt-2 divide-y divide-surface-200-800 rounded-lg border border-surface-200-800 bg-panel"

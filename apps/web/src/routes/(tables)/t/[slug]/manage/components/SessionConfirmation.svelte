@@ -263,8 +263,9 @@
           href={stepHref('presenca')}
           onclick={go('presenca')}
           class="{buttonClass('primary')} gap-2 font-semibold no-underline"
-          ><Icon name="check" size={18} />{m.manage_confirm_yes()}</a
         >
+          <Icon name="check" size={18} />{m.manage_confirm_yes()}
+        </a>
       {:else}
         <MAForm action="?/happened" onsubmit={happened.submit} class="m-0">
           <input type="hidden" name="next" value={next} />
@@ -273,8 +274,9 @@
             variant="primary"
             controller={happened}
             class="gap-2 font-semibold"
-            ><Icon name="check" size={18} />{m.manage_confirm_yes()}</MAButton
           >
+            <Icon name="check" size={18} />{m.manage_confirm_yes()}
+          </MAButton>
         </MAForm>
       {/if}
       {#if multi}
@@ -282,22 +284,24 @@
           href={stepHref('nao')}
           onclick={go('nao')}
           class="{buttonClass('secondary')} font-semibold no-underline"
-          >{m.manage_confirm_not_held()}</a
         >
+          {m.manage_confirm_not_held()}
+        </a>
       {:else}
         <MAForm action="?/notHeld" onsubmit={notHeld.submit} class="m-0">
           <input type="hidden" name="next" value={next} />
-          <MAButton type="submit" variant="secondary" controller={notHeld} class="font-semibold"
-            >{m.manage_confirm_not_held()}</MAButton
-          >
+          <MAButton type="submit" variant="secondary" controller={notHeld} class="font-semibold">
+            {m.manage_confirm_not_held()}
+          </MAButton>
         </MAForm>
       {/if}
       <a
         href={stepHref('adiar')}
         onclick={go('adiar')}
         class="{buttonClass('secondary')} gap-2 font-semibold no-underline"
-        ><Icon name="clock" size={18} />{m.manage_confirm_postpone()}</a
       >
+        <Icon name="clock" size={18} />{m.manage_confirm_postpone()}
+      </a>
     </div>
     {#if happened.errors._errors?.[0] ?? notHeld.errors._errors?.[0]}
       <p role="alert" class="mt-2 text-sm font-semibold text-error-700-300">
@@ -352,11 +356,11 @@
                         {#if player.rated && !multi}
                           <span class="text-sm text-muted">{m.manage_attendance_rated()}</span>
                         {:else if absent.includes(player.playerId)}
-                          <span class="text-sm text-muted"
-                            >{multi
+                          <span class="text-sm text-muted">
+                            {multi
                               ? m.manage_attendance_absent_session()
-                              : m.manage_attendance_absent()}</span
-                          >
+                              : m.manage_attendance_absent()}
+                          </span>
                         {/if}
                       </span>
                     </label>
@@ -396,8 +400,10 @@
                 <button
                   type="button"
                   class="inline-flex min-h-11 items-center font-semibold text-link"
-                  onclick={() => (changeNext = true)}>{m.sessions_move()}</button
+                  onclick={() => (changeNext = true)}
                 >
+                  {m.sessions_move()}
+                </button>
               </div>
             {/if}
             {#if more && (!scheduledNext || changeNext)}
@@ -435,12 +441,13 @@
           variant="primary"
           controller={goesOn ? held : happened}
           class="font-semibold"
-          >{goesOn
+        >
+          {goesOn
             ? m.manage_confirm_held()
             : multi
               ? m.manage_confirm_conclude()
-              : m.manage_attendance_submit()}</MAButton
-        >
+              : m.manage_attendance_submit()}
+        </MAButton>
         {@render back()}
       </div>
     </MAForm>
@@ -461,9 +468,9 @@
         <p role="alert" class="mt-3 text-sm font-semibold text-error-700-300">{postponeError}</p>
       {/if}
       <div class="mt-5 flex flex-wrap gap-3">
-        <MAButton type="submit" variant="primary" controller={postpone} class="font-semibold"
-          >{m.manage_confirm_postpone()}</MAButton
-        >
+        <MAButton type="submit" variant="primary" controller={postpone} class="font-semibold">
+          {m.manage_confirm_postpone()}
+        </MAButton>
         {@render back()}
       </div>
     </MAForm>
@@ -514,8 +521,9 @@
           variant="primary"
           controller={skip ? skipped : notHeld}
           class="font-semibold"
-          >{skip ? m.manage_skip_submit() : m.manage_skip_close_submit()}</MAButton
         >
+          {skip ? m.manage_skip_submit() : m.manage_skip_close_submit()}
+        </MAButton>
         {@render back()}
       </div>
     </MAForm>
@@ -526,8 +534,10 @@
   <a
     href={stepHref('pergunta')}
     onclick={go('pergunta')}
-    class="{buttonClass('secondary')} font-semibold no-underline">{m.manage_confirm_back()}</a
+    class="{buttonClass('secondary')} font-semibold no-underline"
   >
+    {m.manage_confirm_back()}
+  </a>
 {/snippet}
 
 {#snippet choice(label: string, hint: string)}

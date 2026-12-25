@@ -59,9 +59,9 @@
     <div class="flex flex-wrap items-center gap-5">
       {@render actions()}
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller passes a canonical href -->
-      <a href={cancelHref} class="{buttonClass('secondary', 'md')} font-semibold"
-        >{m.form_cancel()}</a
-      >
+      <a href={cancelHref} class="{buttonClass('secondary', 'md')} font-semibold">
+        {m.form_cancel()}
+      </a>
     </div>
     {#if note}<p class="text-sm text-muted">{note}</p>{/if}
   </div>

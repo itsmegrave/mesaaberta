@@ -48,8 +48,9 @@
         <a
           href="/u/{gm.username}"
           class="no-underline after:absolute after:inset-0 focus-visible:outline-none"
-          >{gm.name ?? `@${gm.username}`}</a
         >
+          {gm.name ?? `@${gm.username}`}
+        </a>
       </h3>
       {#if gm.name}<p class="mt-0.5 truncate text-sm text-muted">@{gm.username}</p>{/if}
       <div class="mt-2 flex flex-wrap items-center gap-1.5">
@@ -93,8 +94,10 @@
       <span class="font-semibold text-muted">{m.gms_hosted_at()}</span>
       {#each gm.hostedAt as place, index (place.slug)}{index > 0 ? ', ' : ' '}<a
           href="/pp/{place.slug}"
-          class="font-semibold underline underline-offset-4">{place.name}</a
-        >{/each}
+          class="font-semibold underline underline-offset-4"
+        >
+          {place.name}
+        </a>{/each}
     </p>
   {/if}
   <div class="mt-auto flex items-center justify-between gap-3 border-t border-surface-200-800 pt-4">
@@ -103,8 +106,9 @@
       <a
         href="/tables?gm={gm.username}"
         class="relative z-10 font-semibold text-lamp underline-offset-4 hover:underline"
-        >{m.gms_open_now({ count: gm.openTables })}</a
       >
+        {m.gms_open_now({ count: gm.openTables })}
+      </a>
     {:else}
       <span class="font-semibold text-muted">{m.gms_open_now({ count: 0 })}</span>
     {/if}

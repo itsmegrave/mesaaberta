@@ -26,9 +26,9 @@
 <section class="py-2 md:pt-8">
   <PageHead crumbs={[{ label: m.nav_tools() }]} title={m.tool_title()} lede={m.tool_lede()}>
     {#snippet actions()}
-      <a href="/tools/new" class="{buttonClass('primary')} shrink-0 gap-2 font-semibold"
-        ><Icon name="plus" size={18} />{m.tool_suggest()}</a
-      >
+      <a href="/tools/new" class="{buttonClass('primary')} shrink-0 gap-2 font-semibold">
+        <Icon name="plus" size={18} />{m.tool_suggest()}
+      </a>
     {/snippet}
   </PageHead>
 

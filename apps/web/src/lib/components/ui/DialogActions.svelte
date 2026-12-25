@@ -43,9 +43,9 @@
 <div class="flex flex-wrap justify-end gap-3 {className}">
   {@render before?.()}
   {#if oncancel}
-    <MAButton variant="secondary" class="font-semibold" {...cancelAttributes} onclick={oncancel}
-      >{cancel}</MAButton
-    >
+    <MAButton variant="secondary" class="font-semibold" {...cancelAttributes} onclick={oncancel}>
+      {cancel}
+    </MAButton>
   {:else}
     <Dialog.CloseTrigger {...cancelAttributes} class={cancelClass}>{cancel}</Dialog.CloseTrigger>
   {/if}
@@ -56,14 +56,18 @@
       variant={tone === 'danger' ? 'danger' : 'primary'}
       class="font-semibold"
       {disabled}
-      onclick={onconfirm}>{confirm}</MAButton
+      onclick={onconfirm}
     >
+      {confirm}
+    </MAButton>
   {:else}
     <MAButton
       type="submit"
       variant={tone === 'danger' ? 'danger' : 'primary'}
       {controller}
-      class="font-semibold">{confirm}</MAButton
+      class="font-semibold"
     >
+      {confirm}
+    </MAButton>
   {/if}
 </div>

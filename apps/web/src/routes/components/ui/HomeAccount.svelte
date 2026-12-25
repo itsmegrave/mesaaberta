@@ -45,9 +45,9 @@
 </script>
 
 {#snippet profileLink()}
-  <a href={routes.profile(username!)} class="{buttonClass('secondary', 'sm')} font-semibold"
-    >{m.home_account_profile()}</a
-  >
+  <a href={routes.profile(username!)} class="{buttonClass('secondary', 'sm')} font-semibold">
+    {m.home_account_profile()}
+  </a>
 {/snippet}
 
 <HomePanel
@@ -70,9 +70,9 @@
             class="text-base text-surface-950-50"
           />
           {#if account.unreadRatings > 0}
-            <a href={routes.notifications} class="text-sm font-semibold"
-              >{m.home_account_unread({ count: account.unreadRatings })}</a
-            >
+            <a href={routes.notifications} class="text-sm font-semibold">
+              {m.home_account_unread({ count: account.unreadRatings })}
+            </a>
           {/if}
         </dd>
       </div>

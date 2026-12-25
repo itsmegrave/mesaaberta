@@ -46,11 +46,9 @@
 <section aria-labelledby="sessions" class={className}>
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
     <h2 id="sessions" class="text-2xl font-semibold">{m.sessions_title()}</h2>
-    <span class="text-sm text-muted"
-      >{repeat
-        ? m.sessions_subtitle_repeat({ repeat, offset })
-        : m.sessions_subtitle({ offset })}</span
-    >
+    <span class="text-sm text-muted">
+      {repeat ? m.sessions_subtitle_repeat({ repeat, offset }) : m.sessions_subtitle({ offset })}
+    </span>
   </div>
 
   {#if split.upcoming.length > 0}
@@ -71,8 +69,10 @@
         type="button"
         class="inline-flex min-h-11 items-center font-semibold text-link"
         aria-expanded={all}
-        onclick={() => (all = !all)}>{all ? m.sessions_show_fewer() : m.sessions_show_all()}</button
+        onclick={() => (all = !all)}
       >
+        {all ? m.sessions_show_fewer() : m.sessions_show_all()}
+      </button>
     {/if}
   {/if}
 

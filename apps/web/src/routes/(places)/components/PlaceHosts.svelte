@@ -87,8 +87,10 @@
             onFailure={() => toast.error(m.place_hosts_err_generic())}
             variant="secondary"
             size="sm"
-            buttonClass="font-semibold">{m.place_hosts_remove()}</PostButton
+            buttonClass="font-semibold"
           >
+            {m.place_hosts_remove()}
+          </PostButton>
         </li>
       {/each}
       {#each invitations as invitation (invitation.id)}
@@ -114,8 +116,10 @@
             onFailure={() => toast.error(m.place_hosts_err_generic())}
             variant="secondary"
             size="sm"
-            buttonClass="font-semibold">{m.partner_owners_cancel_invite()}</PostButton
+            buttonClass="font-semibold"
           >
+            {m.partner_owners_cancel_invite()}
+          </PostButton>
         </li>
       {/each}
     </ul>
@@ -148,9 +152,9 @@
           {/snippet}
         </FormField>
       </div>
-      <MAButton type="submit" variant="secondary" controller={form} class="font-semibold"
-        >{m.partner_owners_invite_submit()}</MAButton
-      >
+      <MAButton type="submit" variant="secondary" controller={form} class="font-semibold">
+        {m.partner_owners_invite_submit()}
+      </MAButton>
     </MAForm>
   {/if}
 </FormSection>

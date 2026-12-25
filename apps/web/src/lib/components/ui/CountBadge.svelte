@@ -35,6 +35,7 @@
   <span
     {...attributes}
     class="badge rounded-full text-xs font-bold tabular-nums {tones[tone]} {className}"
-    >{capped && count > max ? `${max}+` : count}</span
   >
+    {capped && count > max ? `${max}+` : count}
+  </span>
 {/if}

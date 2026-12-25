@@ -89,9 +89,9 @@
           ? m.admin_bugs_selected({ count: selected.length })
           : m.admin_bugs_group_hint()}
       </p>
-      <MAButton variant="secondary" class="font-semibold" onclick={startGrouping}
-        >{m.admin_bugs_group()}</MAButton
-      >
+      <MAButton variant="secondary" class="font-semibold" onclick={startGrouping}>
+        {m.admin_bugs_group()}
+      </MAButton>
     </div>
   {/if}
   <DataTable

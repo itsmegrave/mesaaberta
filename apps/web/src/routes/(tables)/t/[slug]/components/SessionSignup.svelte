@@ -37,20 +37,23 @@
     class="mt-2"
     buttonClass="btn h-11 rounded-lg px-4 font-semibold {primary
       ? 'preset-filled-primary-500'
-      : 'btn-secondary'}">{label}</PostButton
+      : 'btn-secondary'}"
   >
+    {label}
+  </PostButton>
 {/snippet}
 
 <div class="mt-1 flex flex-col">
   <span class="flex flex-wrap items-center gap-2 text-sm text-muted">
-    <span aria-label={m.sessions_seats_label({ going: seats.going, size: seats.size })}
-      >{m.sessions_seats({ going: seats.going, size: seats.size })}</span
-    >
+    <span aria-label={m.sessions_seats_label({ going: seats.going, size: seats.size })}>
+      {m.sessions_seats({ going: seats.going, size: seats.size })}
+    </span>
     {#if full && seats.mine !== 'going'}
       <span
         class="inline-flex h-7 items-center rounded-lg bg-lamp-wash px-3 text-sm font-semibold whitespace-nowrap"
-        >{m.sessions_signup_full()}</span
       >
+        {m.sessions_signup_full()}
+      </span>
     {/if}
   </span>
 

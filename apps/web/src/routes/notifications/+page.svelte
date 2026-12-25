@@ -173,19 +173,19 @@
         class="mt-6 flex flex-wrap items-center justify-between gap-2"
       >
         {#if data.page > 1}
-          <a href={hrefFor({ page: data.page - 1 })} class={pageLink}
-            >{m.notifications_page_previous()}</a
-          >
+          <a href={hrefFor({ page: data.page - 1 })} class={pageLink}>
+            {m.notifications_page_previous()}
+          </a>
         {:else}
           <span></span>
         {/if}
-        <span class="text-sm text-muted"
-          >{m.messages_page_status({ page: data.page, pages: data.pages })}</span
-        >
+        <span class="text-sm text-muted">
+          {m.messages_page_status({ page: data.page, pages: data.pages })}
+        </span>
         {#if data.page < data.pages}
-          <a href={hrefFor({ page: data.page + 1 })} class={pageLink}
-            >{m.notifications_page_next()}</a
-          >
+          <a href={hrefFor({ page: data.page + 1 })} class={pageLink}>
+            {m.notifications_page_next()}
+          </a>
         {:else}
           <span></span>
         {/if}

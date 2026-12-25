@@ -64,9 +64,9 @@
   </PageHead>
   {#if page.data.beginners}
     <p class="mt-3 text-sm">
-      <a href="/beginners" class="font-semibold underline underline-offset-4"
-        >{m.beginners_tables_link()}</a
-      >
+      <a href="/beginners" class="font-semibold underline underline-offset-4">
+        {m.beginners_tables_link()}
+      </a>
     </p>
   {/if}
 
@@ -94,9 +94,9 @@
         {data.adult.shown
           ? m.tables_adult_shown({ count: data.adult.count })
           : m.tables_adult_hidden({ count: data.adult.count })}
-        <a href={adultHref} class="font-semibold text-link underline underline-offset-4"
-          >{data.adult.shown ? m.tables_adult_hide() : m.tables_adult_show()}</a
-        >
+        <a href={adultHref} class="font-semibold text-link underline underline-offset-4">
+          {data.adult.shown ? m.tables_adult_hide() : m.tables_adult_show()}
+        </a>
       </p>
     {/if}
     {#if data.startingSoon?.length || data.tables.length > 0}

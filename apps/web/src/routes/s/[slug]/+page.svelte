@@ -56,13 +56,13 @@
     {#snippet mark()}<DirectoryMark name={system.name} src={system.logoUrl} size="lg" />{/snippet}
     {#snippet actions()}
       {#if facts.openTables > 0}
-        <a href={tablesHref} class="{buttonClass('primary')} px-6 font-semibold"
-          >{m.system_see_open({ count: facts.openTables })}</a
-        >
+        <a href={tablesHref} class="{buttonClass('primary')} px-6 font-semibold">
+          {m.system_see_open({ count: facts.openTables })}
+        </a>
       {/if}
-      <a href={newHref} class="{buttonClass('secondary')} px-6 font-semibold"
-        >{m.system_new_table()}</a
-      >
+      <a href={newHref} class="{buttonClass('secondary')} px-6 font-semibold">
+        {m.system_new_table()}
+      </a>
     {/snippet}
   </DirectoryHeader>
 
@@ -81,9 +81,9 @@
       <div role="status" class="flex flex-col items-start gap-2 rounded-lg bg-surface-wash p-6">
         <p class="text-lg font-semibold">{m.system_open_empty({ name: system.name })}</p>
         <p class="text-muted">{m.system_open_empty_hint()}</p>
-        <a href={newHref} class="mt-2 {buttonClass('primary', 'sm')} px-6 font-semibold"
-          >{m.system_new_table()}</a
-        >
+        <a href={newHref} class="mt-2 {buttonClass('primary', 'sm')} px-6 font-semibold">
+          {m.system_new_table()}
+        </a>
       </div>
     {/if}
   </DirectorySection>
@@ -123,14 +123,16 @@
           >
             <a
               href="/t/{table.slug}"
-              class="flex-1 text-lg font-semibold no-underline hover:underline">{table.title}</a
+              class="flex-1 text-lg font-semibold no-underline hover:underline"
             >
-            <span class="text-sm font-medium text-muted"
-              >{m.system_ended_line({
+              {table.title}
+            </a>
+            <span class="text-sm font-medium text-muted">
+              {m.system_ended_line({
                 gm: table.gmName,
                 date: endedOn.format(new Date(table.endedAt)),
-              })}</span
-            >
+              })}
+            </span>
           </li>
         {/each}
       </ul>
@@ -140,15 +142,15 @@
   {#if system.logoUrl && system.logoSource}
     <!-- The logo is the publisher's trademark: say where it comes from. -->
     <p class="mt-10 text-sm text-muted">
-      <a href={system.logoSource} rel="noopener noreferrer nofollow" target="_blank"
-        >{m.system_logo_source()}</a
-      >
+      <a href={system.logoSource} rel="noopener noreferrer nofollow" target="_blank">
+        {m.system_logo_source()}
+      </a>
       {#if system.logoMethod === 'logodev'}
         <!-- Logo.dev's free plan asks for this link wherever its logos show. -->
         ·
-        <a href="https://logo.dev" rel="noopener noreferrer" target="_blank"
-          >{m.system_logo_logodev()}</a
-        >
+        <a href="https://logo.dev" rel="noopener noreferrer" target="_blank">
+          {m.system_logo_logodev()}
+        </a>
       {/if}
     </p>
   {/if}

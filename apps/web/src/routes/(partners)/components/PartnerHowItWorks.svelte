@@ -30,8 +30,10 @@
     <div class="flex items-center gap-3">
       <span
         class="flex size-11 shrink-0 items-center justify-center rounded-lg preset-filled-primary-500"
-        aria-hidden="true"><Icon name="game-icons:shaking-hands" size={24} /></span
+        aria-hidden="true"
       >
+        <Icon name="game-icons:shaking-hands" size={24} />
+      </span>
       <div>
         <h2 id="partner-how" class="text-2xl leading-tight font-semibold tracking-tight">
           {m.partner_how_title()}
@@ -44,8 +46,10 @@
         <li class="flex items-start gap-3">
           <span
             class="flex size-8 shrink-0 items-center justify-center rounded-full preset-filled-primary-500 text-sm font-bold"
-            aria-hidden="true">{index + 1}</span
+            aria-hidden="true"
           >
+            {index + 1}
+          </span>
           <span>
             <span class="block leading-snug font-semibold">{step.title}</span>
             <span class="mt-0.5 block text-sm text-muted">{step.text}</span>
@@ -64,8 +68,9 @@
       <div class="flex items-center gap-2">
         <code
           class="flex h-11 min-w-0 flex-1 items-center truncate rounded-lg border border-surface-200-800 bg-panel px-3 font-mono text-sm"
-          >{ourLink}</code
         >
+          {ourLink}
+        </code>
         <MAButton
           size="custom"
           class="btn h-11 shrink-0 gap-2 rounded-lg btn-secondary px-3 text-sm font-semibold"

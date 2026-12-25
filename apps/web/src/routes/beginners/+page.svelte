@@ -97,8 +97,9 @@
     <h2>E depois</h2>
     <p>
       Gostou? Avalie a mesa, siga quem mestrou para saber das próximas e procure uma campanha, que
-      continua por várias sessões. Sem mesa no momento? Marque <strong>Estou procurando mesa</strong
-      >
+      continua por várias sessões. Sem mesa no momento? Marque <strong>
+        Estou procurando mesa
+      </strong>
       no Procuro mesa para quem mestra te encontrar.
     </p>
   </Prose>

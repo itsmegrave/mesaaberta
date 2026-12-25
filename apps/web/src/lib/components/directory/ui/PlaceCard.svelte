@@ -54,8 +54,10 @@
   <h2 class="text-xl leading-tight font-semibold tracking-tight text-balance">
     <a
       href="/pp/{place.slug}"
-      class="no-underline after:absolute after:inset-0 focus-visible:outline-none">{place.name}</a
+      class="no-underline after:absolute after:inset-0 focus-visible:outline-none"
     >
+      {place.name}
+    </a>
   </h2>
   <p class="flex items-center gap-1 text-sm font-semibold text-muted">
     <Icon name="map-pin" size={16} />{placeArea(place)}
@@ -78,11 +80,11 @@
     <div
       class="flex w-full items-center justify-between gap-3 border-t border-surface-200-800 pt-3"
     >
-      <span class="font-semibold {place.openTables > 0 ? 'text-lamp' : 'text-muted'}"
-        >{place.openTables > 0
+      <span class="font-semibold {place.openTables > 0 ? 'text-lamp' : 'text-muted'}">
+        {place.openTables > 0
           ? m.directory_open_tables({ count: place.openTables })
-          : m.systems_none_open()}</span
-      >
+          : m.systems_none_open()}
+      </span>
       <span
         aria-hidden="true"
         class="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-wash"

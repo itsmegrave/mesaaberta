@@ -54,9 +54,9 @@
     <MAAvatar src={player.avatarUrl} name={player.username} size={36} />
     <span class="flex min-w-0 flex-col">
       <span class="truncate font-semibold">{player.username}</span>
-      <span class="text-sm text-muted"
-        >{m.player_rating_tables_played({ count: player.tablesPlayed })}</span
-      >
+      <span class="text-sm text-muted">
+        {m.player_rating_tables_played({ count: player.tablesPlayed })}
+      </span>
     </span>
   </span>
 {/snippet}
@@ -99,10 +99,13 @@
             size="sm"
             controller={rating}
             class="shrink-0 font-semibold"
-            ><span class="sm:hidden">{m.player_rating_submit_short()}</span><span
-              class="hidden sm:inline">{m.player_rating_submit()}</span
-            ></MAButton
           >
+            <span class="sm:hidden">{m.player_rating_submit_short()}</span><span
+              class="hidden sm:inline"
+            >
+              {m.player_rating_submit()}
+            </span>
+          </MAButton>
         </span>
       </div>
       {#if rating.errors.score}
@@ -112,10 +115,10 @@
       {/if}
       {#if commenting}
         <div>
-          <label for={commentId} class="label-text block font-semibold"
-            >{m.player_rating_comment()}
-            <span class="font-normal text-muted">{m.player_rating_comment_hint()}</span></label
-          >
+          <label for={commentId} class="label-text block font-semibold">
+            {m.player_rating_comment()}
+            <span class="font-normal text-muted">{m.player_rating_comment_hint()}</span>
+          </label>
           <MATextArea
             id={commentId}
             name="comment"
@@ -132,8 +135,9 @@
           size="sm"
           class="self-start font-semibold"
           onclick={() => (commenting = true)}
-          ><Icon name="plus" size={18} />{m.player_rating_add_comment()}</MAButton
         >
+          <Icon name="plus" size={18} />{m.player_rating_add_comment()}
+        </MAButton>
       {/if}
     </MAForm>
   {/if}

@@ -104,9 +104,9 @@
                 <MAAvatar src={player.avatarUrl} name={player.username} size={32} />
                 <span class="flex min-w-0 flex-col">
                   <span class="truncate font-semibold">{player.username}</span>
-                  <span class="text-sm text-muted"
-                    >{m.manage_going_rated_on({ date: letOn(player.ratingOpenedAt) })}</span
-                  >
+                  <span class="text-sm text-muted">
+                    {m.manage_going_rated_on({ date: letOn(player.ratingOpenedAt) })}
+                  </span>
                 </span>
               </li>
             {/each}
@@ -116,11 +116,11 @@
           {/if}
         </fieldset>
         {#if eligible.length > 0}
-          <MAButton type="submit" variant="primary" controller={allow} class="mt-4 font-semibold"
-            >{picked > 0
+          <MAButton type="submit" variant="primary" controller={allow} class="mt-4 font-semibold">
+            {picked > 0
               ? m.manage_going_rate_submit_count({ count: picked })
-              : m.manage_going_rate_submit()}</MAButton
-          >
+              : m.manage_going_rate_submit()}
+          </MAButton>
         {/if}
         {#if allow.errors._errors?.[0]}
           <p role="alert" class="mt-1 text-sm font-semibold text-error-700-300">

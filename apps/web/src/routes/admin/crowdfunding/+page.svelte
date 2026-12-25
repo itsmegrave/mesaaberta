@@ -124,10 +124,11 @@
               href={row.url}
               target="_blank"
               rel="noopener noreferrer"
-              >{row.name}<span class="sr-only">
-                {m.crowdfunding_opens_new_tab({ site: siteName(row.platform, row.url) })}</span
-              ></a
             >
+              {row.name}<span class="sr-only">
+                {m.crowdfunding_opens_new_tab({ site: siteName(row.platform, row.url) })}
+              </span>
+            </a>
             <!-- eslint-enable svelte/no-navigation-without-resolve -->
             <p class="truncate text-muted">{row.owner} · {platformLabel(row.platform)}</p>
           </div>
@@ -159,11 +160,11 @@
           />{/snippet}
         {#snippet title()}
           <!-- eslint-disable svelte/no-navigation-without-resolve -- the campaign's own page on another site, not an app route -->
-          <a class="link-underline" href={row.url} target="_blank" rel="noopener noreferrer"
-            >{row.name}<span class="sr-only">
-              {m.crowdfunding_opens_new_tab({ site: siteName(row.platform, row.url) })}</span
-            ></a
-          >
+          <a class="link-underline" href={row.url} target="_blank" rel="noopener noreferrer">
+            {row.name}<span class="sr-only">
+              {m.crowdfunding_opens_new_tab({ site: siteName(row.platform, row.url) })}
+            </span>
+          </a>
           <!-- eslint-enable svelte/no-navigation-without-resolve -->
         {/snippet}
         {#snippet meta()}
@@ -178,9 +179,9 @@
         {#snippet badges()}
           <StatusBadge status={badge(row)} />
           {#if row.reports > 0}
-            <span class="text-sm text-muted"
-              >{m.admin_crowdfunding_reports_phone({ count: row.reports })}</span
-            >
+            <span class="text-sm text-muted">
+              {m.admin_crowdfunding_reports_phone({ count: row.reports })}
+            </span>
           {/if}
         {/snippet}
       </ListCard>

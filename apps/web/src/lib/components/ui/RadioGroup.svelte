@@ -34,22 +34,23 @@
 </script>
 
 <fieldset {id} aria-describedby={describedBy} class="min-w-0">
-  <legend class="label-text font-semibold"
-    >{legend}{#if optional}<span class="font-normal text-muted">&nbsp;({m.form_optional()})</span
-      >{/if}</legend
-  >
+  <legend class="label-text font-semibold">
+    {legend}{#if optional}<span class="font-normal text-muted">
+        &nbsp;({m.form_optional()})
+      </span>{/if}
+  </legend>
   {#if hint}<p id="{id}-hint" class="text-sm text-surface-700-300">{hint}</p>{/if}
   <div class="mt-1 flex flex-wrap gap-x-6">
     {#each options as option (option.value)}
-      <label class="flex min-h-11 cursor-pointer items-center gap-3"
-        ><input
+      <label class="flex min-h-11 cursor-pointer items-center gap-3">
+        <input
           type="radio"
           class="radio"
           {name}
           value={option.value}
           bind:group={value}
-        />{option.label}</label
-      >
+        />{option.label}
+      </label>
     {/each}
   </div>
   <FieldError {id} message={error} />

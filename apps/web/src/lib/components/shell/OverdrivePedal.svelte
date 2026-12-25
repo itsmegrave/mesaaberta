@@ -102,13 +102,17 @@
             <span
               class="flex size-4 justify-center rounded-full border-2 border-current bg-surface-50 {overdrive.on
                 ? 'rotate-135'
-                : '-rotate-120'}"><span class="h-1.5 w-0.5 bg-current"></span></span
+                : '-rotate-120'}"
             >
+              <span class="h-1.5 w-0.5 bg-current"></span>
+            </span>
             <span
               class="flex size-4 justify-center rounded-full border-2 border-current bg-surface-50 {overdrive.on
                 ? 'rotate-60'
-                : '-rotate-60'}"><span class="h-1.5 w-0.5 bg-current"></span></span
+                : '-rotate-60'}"
             >
+              <span class="h-1.5 w-0.5 bg-current"></span>
+            </span>
           </span>
           <span class="size-6 rounded-full border-3 border-current bg-surface-50"></span>
         </span>

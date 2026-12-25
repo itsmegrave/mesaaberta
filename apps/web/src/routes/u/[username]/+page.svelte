@@ -97,9 +97,9 @@
   {#if data.previewing}
     <p role="status" class="mb-4 flex flex-wrap items-center gap-3 font-semibold">
       {m.public_profile_previewing()}
-      <a href={path} class="{buttonClass('secondary', 'sm')} font-semibold"
-        >{m.public_profile_stop_previewing()}</a
-      >
+      <a href={path} class="{buttonClass('secondary', 'sm')} font-semibold">
+        {m.public_profile_stop_previewing()}
+      </a>
     </p>
   {/if}
 
@@ -132,16 +132,18 @@
             <a
               href="/u/profile/edit"
               class="btn h-11 rounded-lg preset-filled-primary-500 px-5 font-semibold"
-              >{m.public_profile_edit()}</a
             >
+              {m.public_profile_edit()}
+            </a>
             {#if data.reviewYear}
               <a
                 href="{path}/review/{data.reviewYear}"
                 class="{buttonClass('secondary')} h-11 gap-2 px-5 font-semibold"
-                ><Icon name="game-icons:podium" size={20} />{m.year_review_link({
-                  year: String(data.reviewYear),
-                })}</a
               >
+                <Icon name="game-icons:podium" size={20} />{m.year_review_link({
+                  year: String(data.reviewYear),
+                })}
+              </a>
             {/if}
           {:else if data.follow}
             <FollowButton
@@ -184,8 +186,9 @@
           <a
             href="/u/profile/edit/following"
             class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-muted underline decoration-surface-200-800 underline-offset-3 hover:decoration-primary-500"
-            >{m.follow_followers_count({ count: data.followers })}</a
           >
+            {m.follow_followers_count({ count: data.followers })}
+          </a>
         {/if}
         {#if profile.name}
           <!-- The name, only when the person chose to show it under the @usuário. -->
@@ -223,8 +226,9 @@
                   href="/tables?system={encodeURIComponent(system.slug)}"
                   data-system-pill
                   class="inline-flex h-9 items-center rounded-full bg-surface-wash px-4 text-sm font-semibold text-surface-950-50 no-underline hover:preset-tonal focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
-                  >{system.name}</a
                 >
+                  {system.name}
+                </a>
               </li>
             {/each}
           </ul>
@@ -239,8 +243,10 @@
             <span class="font-semibold text-muted">{m.gms_hosted_at()}</span>
             {#each profile.hostedAt as place, index (place.slug)}{index > 0 ? ', ' : ' '}<a
                 href="/pp/{place.slug}"
-                class="font-semibold underline underline-offset-4">{place.name}</a
-              >{/each}
+                class="font-semibold underline underline-offset-4"
+              >
+                {place.name}
+              </a>{/each}
           </p>
         {/if}
         {#if profile.looksAfter.length > 0}
@@ -248,8 +254,10 @@
             <span class="font-semibold text-muted">{m.public_profile_looks_after()}</span>
             {#each profile.looksAfter as partner, index (partner.id)}{index > 0 ? ', ' : ' '}<a
                 href="/p/{partner.id}"
-                class="font-semibold underline underline-offset-4">{partner.name}</a
-              >{/each}
+                class="font-semibold underline underline-offset-4"
+              >
+                {partner.name}
+              </a>{/each}
           </p>
         {/if}
         {#if profile.links.length > 0}
@@ -350,10 +358,11 @@
               aria-expanded={allReviews}
               aria-controls="gm-reviews-list"
               onclick={() => (allReviews = !allReviews)}
-              >{allReviews
-                ? m.public_profile_reviews_fewer()
-                : m.public_profile_reviews_all({ count: data.reviews.length })}</MAButton
             >
+              {allReviews
+                ? m.public_profile_reviews_fewer()
+                : m.public_profile_reviews_all({ count: data.reviews.length })}
+            </MAButton>
           {/if}
         {/snippet}
         <ul

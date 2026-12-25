@@ -136,21 +136,18 @@
       <li class="px-4 py-3">
         <p class="wrap-break-word">
           {#if entry.actor}
-            <span class="font-semibold"
-              ><UserLink
-                username={entry.actor.username}
-                label={atHandle(entry.actor.username)}
-              /></span
-            >
+            <span class="font-semibold">
+              <UserLink username={entry.actor.username} label={atHandle(entry.actor.username)} />
+            </span>
           {:else}
             <span class="font-semibold">{m.history_system()}</span>
           {/if}
           {whatHappened(entry)}
         </p>
         <p class="text-sm text-muted">
-          <time datetime={entry.at.toISOString()} class="tabular-nums"
-            >{dayLabel(entry.at, locale, zone)} · {timeLabel(entry.at, locale, zone)}</time
-          >
+          <time datetime={entry.at.toISOString()} class="tabular-nums">
+            {dayLabel(entry.at, locale, zone)} · {timeLabel(entry.at, locale, zone)}
+          </time>
           {#if showTable && entry.table}
             · {m.history_on_table({ table: entry.table })}
           {/if}

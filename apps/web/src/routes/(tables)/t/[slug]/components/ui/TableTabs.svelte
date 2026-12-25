@@ -40,11 +40,13 @@
       <a
         href="/t/{slug}/edit"
         aria-current={current === 'edit' ? 'page' : undefined}
-        class={tab(current === 'edit')}>{m.table_edit()}</a
+        class={tab(current === 'edit')}
       >
+        {m.table_edit()}
+      </a>
     {/if}
   </nav>
-  <a href="/t/{slug}" class="hidden link-underline font-semibold sm:inline"
-    >{m.manage_view_page()}</a
-  >
+  <a href="/t/{slug}" class="hidden link-underline font-semibold sm:inline">
+    {m.manage_view_page()}
+  </a>
 </div>

@@ -78,9 +78,9 @@
 <!-- A read that failed: say so, offer to load it again and, in a thread, the way back to the list. -->
 {#snippet failed(retry: () => unknown, back?: () => void)}
   <p role="alert">{m.messages_error_generic()}</p>
-  <MAButton size="custom" class="btn preset-tonal" onclick={() => retry()}
-    >{m.messages_retry_load()}</MAButton
-  >
+  <MAButton size="custom" class="btn preset-tonal" onclick={() => retry()}>
+    {m.messages_retry_load()}
+  </MAButton>
   {#if back}
     <MAButton size="custom" class="btn preset-tonal" onclick={back}>{m.messages_title()}</MAButton>
   {/if}
@@ -120,22 +120,24 @@
             class="pointer-events-auto flex h-144 max-h-[calc(100dvh-8rem)] w-96 max-w-full min-w-0 flex-col overflow-x-hidden rounded-xl border border-surface-200-800 bg-surface-50-950 p-4 shadow-2xl md:max-h-[calc(100dvh-3rem)] md:p-4"
           >
             <div class="mb-4 flex shrink-0 items-center justify-between gap-2">
-              <Dialog.Title class="min-w-0 flex-1 truncate text-xl font-semibold"
-                >{m.messages_title()}</Dialog.Title
-              >
+              <Dialog.Title class="min-w-0 flex-1 truncate text-xl font-semibold">
+                {m.messages_title()}
+              </Dialog.Title>
               <a
                 href={selected ? `/m/${selected}` : '/messages'}
                 class="btn h-11 shrink-0 rounded-lg px-3 text-sm hover:preset-tonal"
                 aria-label={m.messages_full_page()}
-                ><Icon name="external-link" size={20} /><span class="sr-only"
-                  >{m.messages_full_page()}</span
-                ></a
               >
+                <Icon name="external-link" size={20} /><span class="sr-only">
+                  {m.messages_full_page()}
+                </span>
+              </a>
               <Dialog.CloseTrigger
                 class="btn size-12 shrink-0 rounded-lg p-0 hover:preset-tonal"
                 aria-label={m.messages_drawer_close()}
-                ><Icon name="circle-x" size={24} /></Dialog.CloseTrigger
               >
+                <Icon name="circle-x" size={24} />
+              </Dialog.CloseTrigger>
             </div>
             {#if open}
               {#if selected}

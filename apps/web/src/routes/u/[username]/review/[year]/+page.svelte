@@ -59,9 +59,9 @@
   {#if empty}
     <p class="mt-6 text-muted">
       {data.own ? m.year_review_empty_own({ year }) : m.year_review_empty()}
-      {#if data.own}<a href="/tables" class="font-semibold text-link underline underline-offset-4"
-          >{m.year_review_find_table()}</a
-        >{/if}
+      {#if data.own}<a href="/tables" class="font-semibold text-link underline underline-offset-4">
+          {m.year_review_find_table()}
+        </a>{/if}
     </p>
   {:else}
     <ul class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -80,12 +80,12 @@
           <ol class="mt-3 grid gap-2">
             {#each review.systems as system, index (system.slug)}
               <li class="flex items-center justify-between gap-3">
-                <a href="/s/{system.slug}" class="font-semibold underline-offset-4 hover:underline"
-                  >{index + 1}. {system.name}</a
-                >
-                <span class="text-sm text-muted"
-                  >{m.year_review_tables({ count: system.tables })}</span
-                >
+                <a href="/s/{system.slug}" class="font-semibold underline-offset-4 hover:underline">
+                  {index + 1}. {system.name}
+                </a>
+                <span class="text-sm text-muted">
+                  {m.year_review_tables({ count: system.tables })}
+                </span>
               </li>
             {/each}
           </ol>
@@ -111,8 +111,9 @@
               <a
                 href="/u/{review.topGm.username}"
                 class="font-semibold underline underline-offset-4"
-                >{atHandle(review.topGm.username)}</a
               >
+                {atHandle(review.topGm.username)}
+              </a>
               {m.year_review_top_gm_after({ count: review.topGm.tables })}
             </span>
           </p>
@@ -153,8 +154,9 @@
           success={data.shared ? m.year_review_made_private() : m.year_review_made_public()}
           variant={data.shared ? 'secondary' : 'primary'}
           size="md"
-          >{data.shared ? m.year_review_make_private() : m.year_review_make_public()}</PostButton
         >
+          {data.shared ? m.year_review_make_private() : m.year_review_make_public()}
+        </PostButton>
       </div>
     </div>
   {/if}

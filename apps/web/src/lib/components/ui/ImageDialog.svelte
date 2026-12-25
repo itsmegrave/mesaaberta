@@ -41,9 +41,9 @@
 </script>
 
 <Dialog {open} onOpenChange={(details) => (open = details.open)}>
-  <Dialog.Trigger class={triggerClass} {...triggerAttributes}
-    >{#if icon}<Icon name={icon} size={20} />{/if}{label}</Dialog.Trigger
-  >
+  <Dialog.Trigger class={triggerClass} {...triggerAttributes}>
+    {#if icon}<Icon name={icon} size={20} />{/if}{label}
+  </Dialog.Trigger>
   <!-- Built when it opens: a closed dialog would put an inline `style` on the page. -->
   {#if open}<Portal>
       <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-950/50" />
@@ -56,14 +56,16 @@
           <div class="flex items-start gap-4">
             <div class="min-w-0 flex-1">
               <Dialog.Title class="text-xl font-semibold">{title}</Dialog.Title>
-              <Dialog.Description class="mt-1 text-surface-700-300"
-                >{m.upload_lede()}</Dialog.Description
-              >
+              <Dialog.Description class="mt-1 text-surface-700-300">
+                {m.upload_lede()}
+              </Dialog.Description>
             </div>
             <Dialog.CloseTrigger
               class="btn size-11 shrink-0 rounded-full p-0 hover:preset-tonal"
-              aria-label={m.upload_close()}><Icon name="xmark" size={20} /></Dialog.CloseTrigger
+              aria-label={m.upload_close()}
             >
+              <Icon name="xmark" size={20} />
+            </Dialog.CloseTrigger>
           </div>
           {@render children()}
         </Dialog.Content>

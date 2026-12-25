@@ -48,9 +48,12 @@
   {#if !ready}
     <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <p class="max-w-xl">{m.home_matches_invite_text()}</p>
-      <a href={routes.matchCard} class="{buttonClass('primary', 'sm')} shrink-0 gap-2 font-semibold"
-        >{m.match_no_card_action()}</a
+      <a
+        href={routes.matchCard}
+        class="{buttonClass('primary', 'sm')} shrink-0 gap-2 font-semibold"
       >
+        {m.match_no_card_action()}
+      </a>
     </div>
   {:else}
     <div class="flex flex-col gap-4">
@@ -76,8 +79,9 @@
           <a
             href={routes.matchList}
             class="{buttonClass('secondary', 'sm')} self-start font-semibold"
-            >{m.home_matches_fresh_action()}</a
           >
+            {m.home_matches_fresh_action()}
+          </a>
         </div>
       {/if}
 
@@ -87,9 +91,9 @@
         >
           <!-- The count is already in the card's header; the box only says what to do. -->
           <p>{m.home_matches_waiting_text()}</p>
-          <a href={routes.matches} class="{buttonClass('primary', 'sm')} shrink-0 font-semibold"
-            >{m.home_matches_waiting_action()}</a
-          >
+          <a href={routes.matches} class="{buttonClass('primary', 'sm')} shrink-0 font-semibold">
+            {m.home_matches_waiting_action()}
+          </a>
         </div>
       {:else if ready.fresh.length === 0}
         <p class="text-muted">

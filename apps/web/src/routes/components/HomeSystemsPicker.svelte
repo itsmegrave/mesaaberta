@@ -67,9 +67,9 @@
       <MAButton type="submit" variant="primary" {controller} class="font-semibold">
         {m.favorite_systems_save()}
       </MAButton>
-      <span class="text-sm text-muted" aria-live="polite"
-        >{m.home_picker_count({ count: picked.length, max })}</span
-      >
+      <span class="text-sm text-muted" aria-live="polite">
+        {m.home_picker_count({ count: picked.length, max })}
+      </span>
     </div>
   </MAForm>
 </section>

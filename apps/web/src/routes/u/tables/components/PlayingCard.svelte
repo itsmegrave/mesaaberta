@@ -54,16 +54,17 @@
     <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-lamp-wash px-4 py-3">
       {#if item.rating}
         {m.dash_your_rating({ gm: item.rating.gmScore })}
-        <a href="{page}#avaliar" class="{buttonClass('secondary', 'sm')} font-semibold"
-          >{m.dash_change_rating()}</a
-        >
+        <a href="{page}#avaliar" class="{buttonClass('secondary', 'sm')} font-semibold">
+          {m.dash_change_rating()}
+        </a>
       {:else}
         {m.dash_rate_prompt()}
         <a
           href="{page}#avaliar"
           class="btn h-11 rounded-lg preset-filled-primary-500 px-4 font-semibold sm:ml-auto"
-          >{m.dash_rate_action()}</a
         >
+          {m.dash_rate_action()}
+        </a>
       {/if}
     </p>
   {/if}

@@ -37,9 +37,9 @@
         <li class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
           <MAAvatar src={person.avatarUrl} name={person.username} size={40} />
           <span class="min-w-0 flex-1">
-            <a href={routes.profile(person.username)} class="block truncate font-semibold"
-              >{atHandle(person.username)}</a
-            >
+            <a href={routes.profile(person.username)} class="block truncate font-semibold">
+              {atHandle(person.username)}
+            </a>
             <span class="block text-sm text-muted">{met(person)}</span>
           </span>
           <FollowButton

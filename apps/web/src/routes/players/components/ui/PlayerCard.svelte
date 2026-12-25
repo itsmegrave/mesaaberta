@@ -41,8 +41,9 @@
         <a
           href="/u/{player.username}"
           class="no-underline after:absolute after:inset-0 focus-visible:outline-none"
-          >{player.name ?? `@${player.username}`}</a
         >
+          {player.name ?? `@${player.username}`}
+        </a>
       </h3>
       {#if player.name}<p class="mt-0.5 truncate text-sm text-muted">@{player.username}</p>{/if}
     </div>

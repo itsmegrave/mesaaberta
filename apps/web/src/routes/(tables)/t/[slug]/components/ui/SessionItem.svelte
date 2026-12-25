@@ -44,22 +44,22 @@
     <span class="text-xs font-semibold tracking-wide uppercase">{box.month}</span>
   </div>
   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-    <span class="text-sm font-semibold text-muted"
-      >{m.sessions_number({ number: session.number })}</span
-    >
+    <span class="text-sm font-semibold text-muted">
+      {m.sessions_number({ number: session.number })}
+    </span>
     <span class="font-semibold">{sessionDay(session.startsAt, timezone, locale, ahead)}</span>
     {#if session.note}
       <span class="text-sm leading-snug whitespace-pre-line text-muted">{session.note}</span>
     {/if}
     {#if ahead && session.movedFrom}
-      <span class="text-sm text-muted"
-        >{m.sessions_moved_from({ date: shortDay(session.movedFrom, timezone, locale) })}</span
-      >
+      <span class="text-sm text-muted">
+        {m.sessions_moved_from({ date: shortDay(session.movedFrom, timezone, locale) })}
+      </span>
     {/if}
     {#if !ahead && session.present}
-      <span class="text-sm text-muted"
-        >{m.sessions_present({ count: session.present.count, of: session.present.of })}</span
-      >
+      <span class="text-sm text-muted">
+        {m.sessions_present({ count: session.present.count, of: session.present.of })}
+      </span>
     {/if}
     {@render details?.()}
   </div>

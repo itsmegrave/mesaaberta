@@ -118,8 +118,9 @@
             type="button"
             onclick={onback}
             class="btn h-11 rounded-lg px-2 link-underline font-semibold"
-            >{m.messages_title()}</MAButton
           >
+            {m.messages_title()}
+          </MAButton>
         </li>
         <li class="flex min-w-0 items-center gap-2 text-surface-950-50">
           <Icon name="chevron-right" size={16} class="text-muted" />
@@ -147,12 +148,12 @@
     buttonClass="btn h-11 rounded-lg px-3 text-sm font-semibold hover:preset-tonal"
   >
     <Icon name={conversation.muted ? 'bell' : 'bell-off'} size={18} />
-    <span class="hidden sm:inline"
-      >{conversation.muted ? m.messages_unmute() : m.messages_mute()}</span
-    >
-    <span class="sr-only sm:hidden"
-      >{conversation.muted ? m.messages_unmute() : m.messages_mute()}</span
-    >
+    <span class="hidden sm:inline">
+      {conversation.muted ? m.messages_unmute() : m.messages_mute()}
+    </span>
+    <span class="sr-only sm:hidden">
+      {conversation.muted ? m.messages_unmute() : m.messages_mute()}
+    </span>
   </PostButton>
   {#if more.length > 0}
     <KebabMenu name={title} items={more} />

@@ -270,11 +270,11 @@
               <li
                 class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-wash px-4 py-2"
               >
-                <span
-                  ><UserLink username={invitation.username} /><span class="block text-sm text-muted"
-                    >{m.invitation_deadline({ date: moment(invitation.expiresAt) })}</span
-                  ></span
-                >
+                <span>
+                  <UserLink username={invitation.username} /><span class="block text-sm text-muted">
+                    {m.invitation_deadline({ date: moment(invitation.expiresAt) })}
+                  </span>
+                </span>
                 <InvitationAction
                   action="?/cancelInvitation"
                   invitationId={invitation.id}
@@ -296,8 +296,9 @@
           {#if data.requests.length > 0}
             <span
               class="chip h-6 min-w-6 rounded-full preset-filled-primary-500 px-2 text-xs font-bold"
-              >{data.requests.length}</span
             >
+              {data.requests.length}
+            </span>
           {/if}
         </div>
         {#if table.joinMode === 'auto'}
@@ -350,8 +351,8 @@
                 {/snippet}
                 {#if request.message}
                   <p class="basis-full text-sm whitespace-pre-line text-surface-700-300">
-                    <span class="sr-only"
-                      >{m.manage_request_message({ player: atHandle(request.username) })}:
+                    <span class="sr-only">
+                      {m.manage_request_message({ player: atHandle(request.username) })}:
                     </span>{request.message}
                   </p>
                 {/if}
@@ -373,12 +374,12 @@
             titleClass="text-xl font-semibold md:text-2xl"
           >
             <p>
-              <span class="sr-only"
-                >{(table.kind === 'open' ? m.table_roster_taken : m.table_seats_taken)({
+              <span class="sr-only">
+                {(table.kind === 'open' ? m.table_roster_taken : m.table_seats_taken)({
                   taken,
                   total: table.capacity,
-                })}</span
-              ><SeatDots {taken} capacity={table.capacity} reserved={table.reserved} />
+                })}
+              </span><SeatDots {taken} capacity={table.capacity} reserved={table.reserved} />
             </p>
             {#if table.minPlayers}
               <MinPlayersLine minPlayers={table.minPlayers} {taken} class="mt-2" />
@@ -392,8 +393,9 @@
                 {#snippet actions()}
                   <span
                     class="chip h-6 shrink-0 rounded-lg bg-surface-wash px-2 text-xs font-semibold"
-                    >{m.manage_gm_badge()}</span
                   >
+                    {m.manage_gm_badge()}
+                  </span>
                 {/snippet}
               </RosterRow>
               {#each data.players as player (player.playerId)}
@@ -439,9 +441,9 @@
         <section class={card} aria-labelledby="waitlist">
           <div class="flex items-center gap-2">
             <h2 id="waitlist" class="text-2xl font-semibold">{m.manage_waitlist_title()}</h2>
-            <span class="chip h-6 min-w-6 rounded-full bg-surface-wash px-2 text-xs font-bold"
-              >{data.waitlist.length}</span
-            >
+            <span class="chip h-6 min-w-6 rounded-full bg-surface-wash px-2 text-xs font-bold">
+              {data.waitlist.length}
+            </span>
           </div>
           <p class="mt-2 text-muted">
             {table.joinMode === 'approval'
@@ -485,9 +487,9 @@
                       class="mt-1 block size-2 shrink-0 rounded-full bg-primary-500"
                     ></span>
                     <span>
-                      <span class="block"
-                        ><UserText text={activityText(item)} username={item.player} /></span
-                      >
+                      <span class="block">
+                        <UserText text={activityText(item)} username={item.player} />
+                      </span>
                       <span class="block text-sm text-muted">{moment(item.at)}</span>
                     </span>
                   </li>
@@ -530,17 +532,18 @@
               {#each table.platforms as platform (platform.slug)}
                 <span
                   class="chip h-6 rounded-lg border border-surface-200-800 px-2 text-xs font-semibold"
-                  >{platform.name}</span
                 >
+                  {platform.name}
+                </span>
               {/each}
             </SummaryRow>
           {/if}
           {#if table.tags.length > 0}
             <SummaryRow label={m.form_tags()} class="flex flex-wrap gap-1">
               {#each table.tags as tag (tag.slug)}
-                <span class="chip h-6 rounded-lg bg-surface-wash px-2 text-xs font-semibold"
-                  >{tag.name}</span
-                >
+                <span class="chip h-6 rounded-lg bg-surface-wash px-2 text-xs font-semibold">
+                  {tag.name}
+                </span>
               {/each}
             </SummaryRow>
           {/if}
@@ -562,13 +565,14 @@
             <a
               href={editPage}
               class="btn h-11 w-full rounded-lg preset-filled-primary-500 font-semibold"
-              >{m.table_edit()}</a
             >
+              {m.table_edit()}
+            </a>
           {/if}
           <a href={tablePage} class="{secondary} h-11 w-full">{m.manage_view_page()}</a>
-          <a href={`/t/${table.slug}/chat`} class="{secondary} h-11 w-full"
-            >{m.messages_table_chat()}</a
-          >
+          <a href={`/t/${table.slug}/chat`} class="{secondary} h-11 w-full">
+            {m.messages_table_chat()}
+          </a>
         </div>
       </div>
     </aside>

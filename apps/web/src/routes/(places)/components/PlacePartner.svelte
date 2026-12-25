@@ -73,9 +73,9 @@
       class="flex flex-col gap-3 rounded-lg border border-surface-200-800 p-4 sm:flex-row sm:items-center"
     >
       <p class="min-w-0 flex-1 font-semibold">
-        <a href="/p/{approved.partnerId}" class="underline underline-offset-4"
-          >{m.place_partner_badge({ name: approved.name })}</a
-        >
+        <a href="/p/{approved.partnerId}" class="underline underline-offset-4">
+          {m.place_partner_badge({ name: approved.name })}
+        </a>
       </p>
       <PostButton
         action="?/removePartner"
@@ -85,8 +85,10 @@
         onFailure={() => toast.error(m.place_partner_err_generic())}
         variant="secondary"
         size="sm"
-        buttonClass="shrink-0 font-semibold">{m.place_partner_remove()}</PostButton
+        buttonClass="shrink-0 font-semibold"
       >
+        {m.place_partner_remove()}
+      </PostButton>
     </div>
   {/if}
 
@@ -109,8 +111,10 @@
         onFailure={() => toast.error(m.place_partner_err_generic())}
         variant="secondary"
         size="sm"
-        buttonClass="shrink-0 font-semibold">{m.place_partner_cancel()}</PostButton
+        buttonClass="shrink-0 font-semibold"
       >
+        {m.place_partner_cancel()}
+      </PostButton>
     </div>
   {:else if items.length > 0}
     <MAForm
@@ -133,16 +137,16 @@
         />
         <FieldError id="partner-pick" message={requestError} />
       </div>
-      <MAButton type="submit" variant="secondary" controller={form} class="font-semibold"
-        >{m.place_partner_submit()}</MAButton
-      >
+      <MAButton type="submit" variant="secondary" controller={form} class="font-semibold">
+        {m.place_partner_submit()}
+      </MAButton>
     </MAForm>
   {:else if !approved}
     <p class="text-sm text-muted">
       {m.place_partner_none()}
-      <a href="/partners/new" class="font-semibold text-link underline underline-offset-4"
-        >{m.place_partner_none_link()}</a
-      >
+      <a href="/partners/new" class="font-semibold text-link underline underline-offset-4">
+        {m.place_partner_none_link()}
+      </a>
     </p>
   {/if}
 </FormSection>

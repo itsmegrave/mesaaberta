@@ -99,9 +99,9 @@
             <h2 id={list.value} class="text-2xl font-semibold tracking-tight">
               {list.title}
             </h2>
-            <span class="text-sm font-semibold text-muted"
-              >{m.dash_count({ count: list.total })}</span
-            >
+            <span class="text-sm font-semibold text-muted">
+              {m.dash_count({ count: list.total })}
+            </span>
           </div>
           {#if list.shown === 0}
             <p class="mt-3">
@@ -155,10 +155,11 @@
         <h2 id="received-invitations" class="text-2xl font-semibold">
           {m.invitation_received()}
         </h2>
-        <Pill tone="warning"
-          ><span class="sr-only">{m.invitation_received_count({ count: invitations.length })}</span
-          ><span aria-hidden="true">{invitations.length}</span></Pill
-        >
+        <Pill tone="warning">
+          <span class="sr-only">
+            {m.invitation_received_count({ count: invitations.length })}
+          </span><span aria-hidden="true">{invitations.length}</span>
+        </Pill>
       </div>
       <ul class="mt-3">
         {#each invitations as invitation (invitation.id)}
@@ -181,8 +182,9 @@
               href="/u/profile/invitations/{invitation.id}"
               class="{buttonClass('primary', 'sm')} shrink-0 font-semibold"
               aria-label={m.invitation_respond_to({ title: invitation.table.title })}
-              >{m.invitation_respond()}</a
             >
+              {m.invitation_respond()}
+            </a>
           </li>
         {/each}
       </ul>
@@ -193,9 +195,9 @@
       {m.dash_title()}
     </h1>
     <div class="flex flex-col gap-3 sm:flex-row">
-      <a href="/tables" class="btn h-11 rounded-lg border-2 border-primary-500 px-6 font-semibold"
-        >{m.dash_find_table()}</a
-      >
+      <a href="/tables" class="btn h-11 rounded-lg border-2 border-primary-500 px-6 font-semibold">
+        {m.dash_find_table()}
+      </a>
       <a
         href="/tables/new"
         class="btn h-11 gap-2 rounded-lg preset-filled-primary-500 px-6 font-semibold"
@@ -238,8 +240,9 @@
         <Tabs.Trigger
           {value}
           class="btn h-11 rounded-lg font-semibold aria-selected:preset-filled-primary-500"
-          >{label}</Tabs.Trigger
         >
+          {label}
+        </Tabs.Trigger>
       {/each}
     </Tabs.List>
 
@@ -259,21 +262,26 @@
           stroke-linejoin="round"
           aria-hidden="true"
           class="shrink-0 text-lamp"
-          ><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5zM10 20.5a2 2 0 0 0 4 0" /></svg
         >
+          <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5zM10 20.5a2 2 0 0 0 4 0" />
+        </svg>
         <p class="text-lg font-semibold">{banner}</p>
         {#if data.waiting && data.waiting.first.page !== data.page}
           <a
             href="{pageHref('/u/tables', page.url.searchParams, data.waiting.first.page)}#mesa-{data
               .waiting.first.slug}"
-            class="{buttonClass('primary')} font-semibold sm:ml-auto">{m.dash_banner_action()}</a
+            class="{buttonClass('primary')} font-semibold sm:ml-auto"
           >
+            {m.dash_banner_action()}
+          </a>
         {:else}
           <a
             href="#mesa-{data.waiting?.first.slug}"
             onclick={showRunning}
-            class="{buttonClass('primary')} font-semibold sm:ml-auto">{m.dash_banner_action()}</a
+            class="{buttonClass('primary')} font-semibold sm:ml-auto"
           >
+            {m.dash_banner_action()}
+          </a>
         {/if}
       </div>
     {/if}

@@ -70,8 +70,10 @@
           open = false;
           onclose();
         }}
-        buttonClass="{buttonClass('danger', 'md')} font-semibold">{label}</PostButton
+        buttonClass="{buttonClass('danger', 'md')} font-semibold"
       >
+        {label}
+      </PostButton>
     {/snippet}
   </DialogActions>
 </DialogShell>

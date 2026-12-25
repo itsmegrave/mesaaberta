@@ -411,8 +411,9 @@
       size="custom"
       {controller}
       class="btn h-11 gap-2 rounded-lg preset-filled-primary-500 px-7 font-semibold"
-      >{editing ? m.partner_form_submit_edit() : m.partner_form_submit()}</MAButton
     >
+      {editing ? m.partner_form_submit_edit() : m.partner_form_submit()}
+    </MAButton>
   {/snippet}
   {#snippet preview()}
     <PartnerCard partner={card} />

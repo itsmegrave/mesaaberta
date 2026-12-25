@@ -32,8 +32,10 @@
     <div class="{hint ? 'mb-2' : 'mb-6'} flex items-center gap-3">
       <span
         class="flex size-8 shrink-0 items-center justify-center rounded-full preset-filled-primary-500 text-base font-bold"
-        aria-hidden="true">{step}</span
+        aria-hidden="true"
       >
+        {step}
+      </span>
       <h2 {id} class="text-2xl font-semibold tracking-tight">{title}</h2>
     </div>
   {:else}

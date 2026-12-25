@@ -16,9 +16,9 @@
   });
 </script>
 
-<button type="button" onclick={() => (removing.current = { id: 'p1', name: 'Taverna' })}
-  >Abrir</button
->
+<button type="button" onclick={() => (removing.current = { id: 'p1', name: 'Taverna' })}>
+  Abrir
+</button>
 {#if removing.current}
   {@const row = removing.current}
   {#key row.id}

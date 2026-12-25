@@ -119,8 +119,10 @@
       {variant}
       {size}
       controller={form}
-      class="{size === 'custom' ? 'gap-2' : ''} {buttonClass}">{@render children?.()}</MAButton
+      class="{size === 'custom' ? 'gap-2' : ''} {buttonClass}"
     >
+      {@render children?.()}
+    </MAButton>
   {/if}
   {@render after?.()}
   {#if message}

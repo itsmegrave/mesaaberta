@@ -42,9 +42,9 @@
 {/snippet}
 
 {#snippet here()}
-  <span aria-current="page" class="block min-w-18 truncate font-semibold text-surface-950-50"
-    >{current.label}</span
-  >
+  <span aria-current="page" class="block min-w-18 truncate font-semibold text-surface-950-50">
+    {current.label}
+  </span>
 {/snippet}
 
 <div class="flex items-center justify-between gap-2 {className}">
@@ -63,8 +63,9 @@
             <a
               href={crumb.href}
               class="block max-w-36 truncate font-semibold text-muted no-underline hover:underline focus-visible:underline"
-              >{crumb.label}</a
             >
+              {crumb.label}
+            </a>
           {:else}
             <span class="block max-w-36 truncate">{crumb.label}</span>
           {/if}

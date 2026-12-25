@@ -27,8 +27,9 @@
     <a
       href="/u/{person.username}"
       class="block truncate text-lg font-semibold underline decoration-surface-200-800 underline-offset-4"
-      >@{person.username}</a
     >
+      @{person.username}
+    </a>
     <p class="text-sm font-medium text-muted">{detail}</p>
     <!-- On a phone the score sits under the name; the pill needs the width a wider screen has. -->
     {#if person.rating}

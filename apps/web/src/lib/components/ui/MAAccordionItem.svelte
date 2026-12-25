@@ -76,18 +76,19 @@
           : ''}"
       >
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span data-section-title class="flex items-center gap-2 {titleClass}"
-            >{#if icon}<Icon name={icon} size={20} />{/if}{title}<CountBadge
+          <span data-section-title class="flex items-center gap-2 {titleClass}">
+            {#if icon}<Icon name={icon} size={20} />{/if}{title}<CountBadge
               {count}
               aria-label={countLabel}
-            /></span
-          >
+            />
+          </span>
           {#if summary}
             <span
               data-section-summary
               class="text-sm text-muted {mode.collapse === 'phone' ? 'md:hidden' : ''}"
-              >{summary}</span
             >
+              {summary}
+            </span>
           {/if}
         </span>
         <Accordion.ItemIndicator

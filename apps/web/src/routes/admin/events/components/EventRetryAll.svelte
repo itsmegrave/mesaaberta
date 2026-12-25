@@ -30,7 +30,8 @@
   errorClass=""
   class="flex flex-wrap items-center gap-3"
   buttonClass="btn h-11 rounded-lg preset-filled-primary-500 px-4 font-semibold"
-  >{m.admin_events_retry_all()}
+>
+  {m.admin_events_retry_all()}
   {#snippet after()}
     <p class="text-sm text-muted">{m.admin_events_retry_all_hint({ max })}</p>
   {/snippet}

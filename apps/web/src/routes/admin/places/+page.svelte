@@ -156,12 +156,12 @@
 
 <AdminPage title={m.admin_nav_places()} lede={m.admin_places_lede()}>
   {#snippet actions()}
-    <a href="/admin/places/claims" class="{buttonClass('secondary', 'sm')} font-semibold"
-      >{m.admin_claims_title()}</a
-    >
-    <a href="/admin/places/links" class="{buttonClass('secondary', 'sm')} font-semibold"
-      >{m.admin_links_title()}</a
-    >
+    <a href="/admin/places/claims" class="{buttonClass('secondary', 'sm')} font-semibold">
+      {m.admin_claims_title()}
+    </a>
+    <a href="/admin/places/links" class="{buttonClass('secondary', 'sm')} font-semibold">
+      {m.admin_links_title()}
+    </a>
   {/snippet}
   <DataTable
     rows={list.rows}
@@ -202,14 +202,14 @@
             <div class="mt-1 flex flex-wrap items-center gap-2">
               <StatusBadge status={badge(row)} />
               {#if hidden(row)}
-                <span class="text-sm font-semibold text-error-700-300"
-                  >{m.admin_places_high_priority()}</span
-                >
+                <span class="text-sm font-semibold text-error-700-300">
+                  {m.admin_places_high_priority()}
+                </span>
               {/if}
               {#if looksHome(row)}
-                <span class="text-sm font-semibold text-warning-700-300"
-                  >{m.admin_places_looks_home()}</span
-                >
+                <span class="text-sm font-semibold text-warning-700-300">
+                  {m.admin_places_looks_home()}
+                </span>
               {/if}
             </div>
           </div>
@@ -248,19 +248,19 @@
         {#snippet badges()}
           <StatusBadge status={badge(row)} />
           {#if hidden(row)}
-            <span class="text-sm font-semibold text-error-700-300"
-              >{m.admin_places_high_priority()}</span
-            >
+            <span class="text-sm font-semibold text-error-700-300">
+              {m.admin_places_high_priority()}
+            </span>
           {/if}
           {#if looksHome(row)}
-            <span class="text-sm font-semibold text-warning-700-300"
-              >{m.admin_places_looks_home()}</span
-            >
+            <span class="text-sm font-semibold text-warning-700-300">
+              {m.admin_places_looks_home()}
+            </span>
           {/if}
           {#if row.reports > 0}
-            <span class="text-sm text-muted"
-              >{m.admin_partners_reports_phone({ count: row.reports })}</span
-            >
+            <span class="text-sm text-muted">
+              {m.admin_partners_reports_phone({ count: row.reports })}
+            </span>
           {/if}
         {/snippet}
       </ListCard>

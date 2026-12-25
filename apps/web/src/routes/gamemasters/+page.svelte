@@ -123,8 +123,9 @@
           class="chip h-8 gap-1 rounded-full border border-transparent preset-filled-primary-500 px-3 text-sm font-semibold"
           aria-label={m.gms_place_remove({ name: data.place.name })}
           onclick={() => void apply({ place: '' })}
-          >{m.gms_place_chip({ name: data.place.name })}<Icon name="xmark" size={14} /></MAButton
         >
+          {m.gms_place_chip({ name: data.place.name })}<Icon name="xmark" size={14} />
+        </MAButton>
       {/if}
       <Switch
         checked={filters.open}

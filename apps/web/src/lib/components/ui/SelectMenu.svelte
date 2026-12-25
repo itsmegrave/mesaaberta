@@ -124,11 +124,12 @@
       <span
         id={valueId}
         class="min-w-0 flex-1 truncate px-3 text-sm {select.shown ? '' : 'text-muted'}"
-        >{select.shown || placeholder}</span
       >
-      <span class="flex h-full w-12 shrink-0 items-center justify-center text-muted"
-        ><Icon name="chevron-down" size={16} /></span
-      >
+        {select.shown || placeholder}
+      </span>
+      <span class="flex h-full w-12 shrink-0 items-center justify-center text-muted">
+        <Icon name="chevron-down" size={16} />
+      </span>
     </Popover.Trigger>
     <!-- Drawn only while open: a closed positioner would put an inline style on the page. -->
     {#if open}
@@ -158,17 +159,13 @@
                       highlightOnHover
                       class="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm data-highlighted:bg-surface-wash group-focus-visible:data-highlighted:outline-2 group-focus-visible:data-highlighted:-outline-offset-2 group-focus-visible:data-highlighted:outline-primary-500 data-selected:font-semibold"
                     >
-                      <span class="flex w-4 shrink-0 text-primary-500" aria-hidden="true"
-                        >{#if select.value.includes(item.slug)}<Icon
-                            name="check"
-                            size={16}
-                          />{/if}</span
-                      >
-                      <Listbox.ItemText class="min-w-0 flex-1"
-                        >{item.name}{#if item.pending && pendingLabel}
-                          <span class="text-xs font-normal text-muted">{pendingLabel}</span
-                          >{/if}</Listbox.ItemText
-                      >
+                      <span class="flex w-4 shrink-0 text-primary-500" aria-hidden="true">
+                        {#if select.value.includes(item.slug)}<Icon name="check" size={16} />{/if}
+                      </span>
+                      <Listbox.ItemText class="min-w-0 flex-1">
+                        {item.name}{#if item.pending && pendingLabel}
+                          <span class="text-xs font-normal text-muted">{pendingLabel}</span>{/if}
+                      </Listbox.ItemText>
                     </Listbox.Item>
                   {/each}
                 </Listbox.Content>

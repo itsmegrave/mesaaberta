@@ -31,8 +31,9 @@
   onclick={() => (open = true)}
 >
   <Icon name="filter" size={18} />{m.admin_list_filters()}
-  {#if active > 0}<span class="badge rounded-full preset-filled-primary-500 px-2">{active}</span
-    >{/if}
+  {#if active > 0}<span class="badge rounded-full preset-filled-primary-500 px-2">
+      {active}
+    </span>{/if}
 </MAButton>
 
 <Dialog {open} onOpenChange={(details) => (open = details.open)}>
@@ -46,8 +47,10 @@
             <Dialog.Title class="text-xl font-semibold">{m.admin_list_filters()}</Dialog.Title>
             <Dialog.CloseTrigger
               class="btn size-11 rounded-lg p-0 hover:preset-tonal"
-              aria-label={m.confirm_cancel()}><Icon name="xmark" size={20} /></Dialog.CloseTrigger
+              aria-label={m.confirm_cancel()}
             >
+              <Icon name="xmark" size={20} />
+            </Dialog.CloseTrigger>
           </header>
           <div class="grid flex-1 content-start gap-6 overflow-y-auto p-5">
             {@render children()}
@@ -55,14 +58,15 @@
           <footer class="flex items-center gap-3 border-t border-surface-200-800 p-4">
             {#if clearHref && active > 0}
               <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- already canonical -->
-              <a class="{buttonClass('secondary', 'md')} font-semibold" href={clearHref}
-                >{m.admin_list_clear()}</a
-              >
+              <a class="{buttonClass('secondary', 'md')} font-semibold" href={clearHref}>
+                {m.admin_list_clear()}
+              </a>
             {/if}
             <Dialog.CloseTrigger
               class="btn h-11 flex-1 rounded-lg preset-filled-primary-500 px-4 font-semibold"
-              >{m.admin_list_show({ results })}</Dialog.CloseTrigger
             >
+              {m.admin_list_show({ results })}
+            </Dialog.CloseTrigger>
           </footer>
         </Dialog.Content>
       </Dialog.Positioner>

@@ -63,8 +63,9 @@
               <!-- As on the AdminQueue board: the kind as a pill, then the suggested name itself. -->
               <span
                 class="chip h-6 rounded-full border border-surface-200-800 px-3 text-xs font-semibold"
-                >{kindLabel(entry.kind)}</span
               >
+                {kindLabel(entry.kind)}
+              </span>
               <h2 class="mt-3 text-2xl font-semibold">{entry.name}</h2>
               <p class="mt-2 text-sm text-muted">
                 {#if entry.suggestedBy}<UserText
@@ -149,11 +150,9 @@
                     submitting={messages.opening === contactId}
                     aria-label="{m.admin_user_message()}: {entry.suggestedBy}"
                     onclick={() => void messages.open(contactId)}
-                    ><Icon
-                      name="game-icons:scroll-quill"
-                      size={20}
-                    />{m.admin_user_message()}</MAButton
                   >
+                    <Icon name="game-icons:scroll-quill" size={20} />{m.admin_user_message()}
+                  </MAButton>
                 {/if}
                 <CatalogDialog
                   mode="reject"
@@ -178,8 +177,10 @@
         <h2 id="decisions-title" class="text-lg font-semibold">{m.admin_queue_decisions()}</h2>
         <a
           class="inline-flex min-h-11 items-center anchor text-sm font-semibold"
-          href="/admin/audit?kind=catalog">{m.admin_queue_decisions_all()}</a
+          href="/admin/audit?kind=catalog"
         >
+          {m.admin_queue_decisions_all()}
+        </a>
       </div>
       {#if data.decisions.length === 0}
         <p class="mt-3 text-muted">{m.admin_queue_decisions_empty()}</p>

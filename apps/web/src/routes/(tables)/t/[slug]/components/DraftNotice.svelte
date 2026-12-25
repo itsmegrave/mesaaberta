@@ -58,8 +58,10 @@
         variant="primary"
         size="md"
         controller={publish}
-        class="gap-2 font-semibold">{m.draft_publish()}</MAButton
+        class="gap-2 font-semibold"
       >
+        {m.draft_publish()}
+      </MAButton>
       {#if error}
         <p role="alert" class="mt-1 text-sm font-semibold text-error-700-300">{error}</p>
       {/if}

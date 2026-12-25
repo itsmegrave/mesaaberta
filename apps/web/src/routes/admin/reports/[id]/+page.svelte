@@ -161,15 +161,16 @@
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      ><Icon
+                    >
+                      <Icon
                         name={networkIcons[link.network as keyof typeof networkIcons]}
                         size={18}
                       />{networkLabels[link.network as keyof typeof networkLabels]()}<span
                         class="sr-only"
                       >
-                        {m.partner_opens_new_tab()}</span
-                      ></a
-                    >
+                        {m.partner_opens_new_tab()}
+                      </span>
+                    </a>
                     <!-- eslint-enable svelte/no-navigation-without-resolve -->
                   </li>
                 {/each}
@@ -183,10 +184,11 @@
                   href={partner.backlinkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  >{m.admin_partners_check()}<span class="sr-only">
-                    {m.partner_opens_new_tab()}</span
-                  ></a
                 >
+                  {m.admin_partners_check()}<span class="sr-only">
+                    {m.partner_opens_new_tab()}
+                  </span>
+                </a>
                 <!-- eslint-enable svelte/no-navigation-without-resolve -->
               {:else}
                 <span class="text-lamp">{m.admin_partners_not_informed()}</span>
@@ -203,8 +205,9 @@
                 <a
                   class="inline-flex items-center gap-2 anchor"
                   href="mailto:{partner.contactEmail}"
-                  ><Icon name="mail" size={18} class="shrink-0" />{partner.contactEmail}</a
                 >
+                  <Icon name="mail" size={18} class="shrink-0" />{partner.contactEmail}
+                </a>
                 <!-- eslint-enable svelte/no-navigation-without-resolve -->
               </DetailRow>
             {/if}
@@ -217,9 +220,9 @@
               {:else}
                 <a class="anchor font-semibold" href="/pp/{place.slug}">{place.name}</a>
                 {#if place.hiddenAt}
-                  <span class="text-sm font-semibold text-error-700-300"
-                    >{m.place_status_hidden()}</span
-                  >
+                  <span class="text-sm font-semibold text-error-700-300">
+                    {m.place_status_hidden()}
+                  </span>
                 {:else if !place.approvedAt}
                   <span class="text-sm text-muted">{m.partner_status_pending()}</span>
                 {/if}
@@ -249,23 +252,24 @@
                 href={campaign.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                >{campaign.name}<span class="sr-only">
+              >
+                {campaign.name}<span class="sr-only">
                   {m.crowdfunding_opens_new_tab({
                     site: siteName(campaign.platform, campaign.url),
-                  })}</span
-                ></a
-              >
+                  })}
+                </span>
+              </a>
               {#if campaign.removedAt}
                 <span class="text-sm text-muted">{m.admin_crowdfunding_removed()}</span>
               {/if}
             </DetailRow>
             <DetailRow label={m.crowdfunding_owner_label()}>{campaign.owner}</DetailRow>
-            <DetailRow label={m.admin_report_platform()}
-              >{platformLabel(campaign.platform)}</DetailRow
-            >
-            <DetailRow label={m.admin_report_period()}
-              >{periodLabel(campaign.startsOn, campaign.endsOn, locale)}</DetailRow
-            >
+            <DetailRow label={m.admin_report_platform()}>
+              {platformLabel(campaign.platform)}
+            </DetailRow>
+            <DetailRow label={m.admin_report_period()}>
+              {periodLabel(campaign.startsOn, campaign.endsOn, locale)}
+            </DetailRow>
             <DetailRow
               label={m.crowdfunding_sent_by_label()}
               class="flex flex-wrap items-center gap-2"
@@ -288,9 +292,9 @@
               {#if isTableDown(report.table.status)}
                 <span class="font-semibold">{report.table.title}</span>
               {:else}
-                <a class="anchor font-semibold" href={`/t/${report.table.slug}`}
-                  >{report.table.title}</a
-                >
+                <a class="anchor font-semibold" href={`/t/${report.table.slug}`}>
+                  {report.table.title}
+                </a>
               {/if}
               <StatusBadge status={`table:${report.table.status}` as Status} />
             </DetailRow>
@@ -331,9 +335,9 @@
                       : m.admin_report_excerpt_closed_account()}<br />{when(
                       new Date(message.createdAt),
                     )}
-                    {#if reported}<br /><strong class="text-error-700-300"
-                        >{m.admin_report_excerpt_reported()}</strong
-                      >{/if}
+                    {#if reported}<br /><strong class="text-error-700-300">
+                        {m.admin_report_excerpt_reported()}
+                      </strong>{/if}
                   </span>
                   <!-- Text a member wrote: shown as text, never as markup. -->
                   <span class="wrap-break-word whitespace-pre-wrap">{message.body}</span>

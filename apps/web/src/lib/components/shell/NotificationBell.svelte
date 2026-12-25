@@ -94,9 +94,9 @@
     >
       <Icon name="bell" size={20} />
     </span>
-    {#if labelled}<span aria-hidden="true" class="flex-1 text-left font-semibold"
-        >{m.notifications_title()}</span
-      >{/if}
+    {#if labelled}<span aria-hidden="true" class="flex-1 text-left font-semibold">
+        {m.notifications_title()}
+      </span>{/if}
     {#if unread > 0}
       <!-- Counts are warning, never danger: they mean "needs attention", not an error. -->
       <CountBadge
@@ -161,9 +161,9 @@
                     class="mt-1 {isAlert(item) ? 'text-error-700-300' : 'text-muted'}"
                   />
                   <span class="min-w-0 flex-1">
-                    <span class="block text-sm {item.read ? '' : 'font-semibold'}"
-                      >{notificationText(item, shownTimezone('America/Sao_Paulo'))}</span
-                    >
+                    <span class="block text-sm {item.read ? '' : 'font-semibold'}">
+                      {notificationText(item, shownTimezone('America/Sao_Paulo'))}
+                    </span>
                     <span class="block text-xs text-muted">{when(item.createdAt)}</span>
                   </span>
                   {#if !item.read}

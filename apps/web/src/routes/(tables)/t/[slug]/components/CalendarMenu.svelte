@@ -94,8 +94,10 @@
       class={trigger}
       aria-haspopup="dialog"
       aria-expanded={sheetOpen}
-      onclick={() => sheet().setOpen(true)}>{@render label()}</button
+      onclick={() => sheet().setOpen(true)}
     >
+      {@render label()}
+    </button>
     <Dialog.Provider value={sheet}>
       {#if sheetOpen}<Portal>
           <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-950/50" />
@@ -109,8 +111,9 @@
                 <Dialog.CloseTrigger
                   class="{buttonClass('ghost', 'icon')} -mr-2"
                   aria-label={m.search_select_close()}
-                  ><Icon name="xmark" size={20} /></Dialog.CloseTrigger
                 >
+                  <Icon name="xmark" size={20} />
+                </Dialog.CloseTrigger>
               </div>
               <ul class="mt-2">
                 {#each choices as choice (choice.id)}

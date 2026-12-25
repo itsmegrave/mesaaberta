@@ -51,9 +51,9 @@
 </script>
 
 {#snippet person(row: Row)}
-  <a href={`/admin/users/${row.id}`} class="link-underline font-semibold"
-    >{row.username ? atHandle(row.username) : m.admin_profile_no_username()}</a
-  >
+  <a href={`/admin/users/${row.id}`} class="link-underline font-semibold">
+    {row.username ? atHandle(row.username) : m.admin_profile_no_username()}
+  </a>
 {/snippet}
 
 <AdminPage
@@ -93,9 +93,9 @@
       {#if badge.rule?.kind || badge.rule?.modality}
         <DetailRow label={m.admin_badge_rule_where()}>{tablesOf(badge.rule)}</DetailRow>
       {/if}
-      <DetailRow label={m.admin_badge_rule_checked()}
-        >{checkedWhen(badge.kind, badge.triggers)}</DetailRow
-      >
+      <DetailRow label={m.admin_badge_rule_checked()}>
+        {checkedWhen(badge.kind, badge.triggers)}
+      </DetailRow>
       <DetailRow label={m.admin_badge_rule_kept()}>{m.admin_badge_rule_kept_text()}</DetailRow>
     </DetailList>
     {#if badge.ladder.length > 0}
@@ -111,24 +111,24 @@
                 ? 'border-primary-500'
                 : 'border-surface-200-800'}"
             >
-              <span class="block font-semibold"
-                >{presentationOf(rung.badgeId)?.name() ?? rung.badgeId}</span
-              >
-              <span class="block text-sm text-muted"
-                >{m.admin_badge_ladder_goal({
+              <span class="block font-semibold">
+                {presentationOf(rung.badgeId)?.name() ?? rung.badgeId}
+              </span>
+              <span class="block text-sm text-muted">
+                {m.admin_badge_ladder_goal({
                   goal: number.format(rung.goal),
                   holders: number.format(rung.holders),
-                })}</span
-              >
+                })}
+              </span>
             </a>
           </li>
         {/each}
       </ul>
     {/if}
     {#if badge.rule}
-      <a href={`/admin/badges/${badge.badgeId}/rule`} class="{buttonClass('secondary', 'md')} mt-4"
-        >{m.admin_badge_rule_edit()}</a
-      >
+      <a href={`/admin/badges/${badge.badgeId}/rule`} class="{buttonClass('secondary', 'md')} mt-4">
+        {m.admin_badge_rule_edit()}
+      </a>
     {/if}
   </Panel>
 

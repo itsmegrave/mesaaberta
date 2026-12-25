@@ -10,8 +10,8 @@
   data-action={action}
   data-next={next}
 >
-  <button type="button" onclick={() => onAnswer({ ...widget, data: { question: 'Valeu!' } })}
-    >Votar</button
-  >
+  <button type="button" onclick={() => onAnswer({ ...widget, data: { question: 'Valeu!' } })}>
+    Votar
+  </button>
   <button type="button" onclick={() => onAnswer(null)}>Agora não</button>
 </section>

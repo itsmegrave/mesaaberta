@@ -37,7 +37,8 @@
       buttonClass="btn h-11 rounded-lg px-4 font-semibold {current === review
         ? 'preset-filled-primary-500'
         : 'preset-tonal'}"
-      ><span aria-pressed={current === review}>{label(review)}</span></PostButton
     >
+      <span aria-pressed={current === review}>{label(review)}</span>
+    </PostButton>
   {/each}
 </div>
