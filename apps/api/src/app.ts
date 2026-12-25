@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { routePath } from 'hono/route';
 import { isConnectionLost } from '@mesaaberta/core/server/db/connection-lost';
 import { REQUEST_ID_HEADER, requestIdFrom, withRequestId } from '@mesaaberta/contracts';
 import { logger } from '@mesaaberta/core/server/logger';
@@ -80,7 +81,7 @@ export function createApi() {
     logger.info('api.request_completed', {
       // The tag, as on the api's Sentry issues, so a line and an issue of one deploy match.
       release: buildInfoOf(c.env as BuildEnv | undefined).version ?? undefined,
-      route: c.req.routePath,
+      route: routePath(c, -1),
       method: c.req.method,
       userId: c.req.header(ACTOR_HEADER),
       status: c.res.status,
@@ -183,7 +184,7 @@ export function createApi() {
     // read once more on this 503. A warning, not an issue; web reports it if the retry fails too.
     if (isConnectionLost(error)) {
       logger.warn('api.database_connection_lost', {
-        route: c.req.routePath,
+        route: routePath(c, -1),
         method: c.req.method,
         error,
       });
@@ -191,7 +192,7 @@ export function createApi() {
     }
     logger.error('api.request_failed', {
       release: buildInfoOf(c.env as BuildEnv | undefined).version ?? undefined,
-      route: c.req.routePath,
+      route: routePath(c, -1),
       method: c.req.method,
       userId: c.req.header(ACTOR_HEADER),
       error,
