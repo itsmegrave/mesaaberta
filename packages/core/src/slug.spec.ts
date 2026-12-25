@@ -5,6 +5,9 @@ describe('slugify', () => {
   it.each([
     ['Mesa do Dragão', 'mesa-do-dragao'],
     ['Stalker 2ª Edição', 'stalker-2-edicao'],
+    ['Vampiro 5ªEdição', 'vampiro-5-edicao'],
+    ['The Lord of the Rings™ Roleplaying 5e', 'the-lord-of-the-rings-roleplaying-5e'],
+    ['Mothership® 1½', 'mothership-1'],
     ['Caçador: A Revanche', 'cacador-a-revanche'],
     ['Sensōji TTRPG', 'sensoji-ttrpg'],
     ['Mörk Borg', 'mork-borg'],

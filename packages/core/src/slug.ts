@@ -16,12 +16,13 @@ const trimDashes = (slug: string) => slug.replace(/^-+|-+$/g, '');
 /**
  * URL-safe slug: lowercase letters, digits and single dashes, at most 60 characters. Accents are
  * stripped. An `&` between two words becomes "e"; one glued to letters is dropped, so `D&D` is
- * `dd` and `3D&T` is `3dt` instead of `de-d` and `3-de-t`. An ordinal mark is dropped too (`2ª`
- * becomes `2`), as in the catalog's stored slugs. If nothing usable is left (an emoji-only title),
- * `fallback` is used, so the result is never empty.
+ * `dd` and `3D&T` is `3dt` instead of `de-d` and `3-de-t`. An ordinal mark, `™` or `½` counts as a
+ * space, never as letters (`2ª` is `2`), as in the catalog's stored slugs. If nothing usable is left
+ * (an emoji-only title), `fallback` is used, so the result is never empty.
  */
 export function slugify(text: string, { fallback = 'item' }: { fallback?: string } = {}): string {
-  const slug = baseSlugify(text.replace(/(?<=\S)&(?=\S)|[ªº]/g, ''), {
+  const plain = text.replace(/(?<=\S)&(?=\S)/g, '').replace(/[ªº™®©№\p{No}]/gu, ' ');
+  const slug = baseSlugify(plain, {
     customReplacements: replacements,
     // Do not split at case changes: `3DT` and `MonsterHearts` stay one word, as displayed.
     decamelize: false,
