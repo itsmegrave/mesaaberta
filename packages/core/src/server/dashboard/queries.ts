@@ -134,6 +134,7 @@ export async function listRunning(db: AnyDb, gmId: string, now: Date) {
         slug: table.slug,
         title: table.title,
         systemName: table.systemName,
+        kind: table.kind,
         tableStatus: table.status,
         joinMode: table.joinMode,
         capacity: table.capacity,

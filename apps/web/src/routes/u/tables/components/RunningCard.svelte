@@ -4,7 +4,7 @@
   import { Collapsible } from '@skeletonlabs/skeleton-svelte';
   import { isTableOver, tableStatusLabel, type TableStatus } from '#lib/tables/status.js';
   import { m } from '#lib/paraglide/messages.js';
-  import { seatSummary } from '#lib/tables/format.js';
+  import { seatSummary, type TableKind } from '#lib/tables/format.js';
   import ActionForm from '#lib/components/ActionForm.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import { buttonClass } from '#lib/components/ui/MAButton.svelte';
@@ -19,6 +19,7 @@
     title: string;
     /** "Shadow of the Weird Wizard", the eyebrow over the title. */
     systemName?: string;
+    kind: TableKind;
     tableStatus: TableStatus;
     capacity: number;
     reserved?: number;
@@ -109,13 +110,21 @@
           href="{manage}?etapa=presenca#session-confirmation"
           class="{buttonClass('primary')} font-semibold">{m.dash_session_yes()}</a
         >
-        <ActionForm
-          action="{manage}?/notHeld"
-          {next}
-          label={m.dash_session_no()}
-          buttonClass="{buttonClass('secondary')} font-semibold"
-          success={m.toast_table_not_held()}
-        />
+        {#if item.kind === 'one_shot'}
+          <ActionForm
+            action="{manage}?/notHeld"
+            {next}
+            label={m.dash_session_no()}
+            buttonClass="{buttonClass('secondary')} font-semibold"
+            success={m.toast_table_not_held()}
+          />
+        {:else}
+          <!-- `notHeld` ends the table for good, so a table with more sessions asks there: skip this one, or end it. -->
+          <a
+            href="{manage}?etapa=nao#session-confirmation"
+            class="{buttonClass('secondary')} font-semibold">{m.dash_session_no()}</a
+          >
+        {/if}
       </div>
     </div>
   {/if}

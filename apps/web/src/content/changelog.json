@@ -1,9 +1,14 @@
 [
   {
     "date": "2026-12-25",
-    "title": "Sua Retrospectiva de 2026",
-    "summary": "A Retrospectiva do seu ano continua à mão durante todo o mês de janeiro.",
+    "title": "“Não aconteceu” não encerra mais a mesa",
+    "summary": "Em Minhas mesas, dizer que uma sessão não aconteceu encerrava a mesa inteira, mesmo com outras sessões marcadas.",
     "changes": [
+      {
+        "kind": "fixed",
+        "title": "Pular a sessão ou encerrar a mesa",
+        "description": "Em campanhas, aventuras e Campanha aberta, “Não aconteceu” agora pergunta o que fazer: pular só aquela sessão e seguir para a próxima data, ou encerrar a mesa."
+      },
       {
         "kind": "improved",
         "title": "Retrospectiva até o fim de janeiro",
