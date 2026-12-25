@@ -158,6 +158,16 @@ services:
       # Behind Caddy: trust its forwarded scheme and host so SvelteKit's origin check passes.
       PROTOCOL_HEADER: x-forwarded-proto
       HOST_HEADER: x-forwarded-host
+    # Without it `up --wait` returns before the server listens, and the proxy answers 502.
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "fetch('http://127.0.0.1:3000/favicon.svg').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 2s
+      timeout: 3s
+      retries: 30
     depends_on:
       migrate: { condition: service_completed_successfully }
       supabase: { condition: service_started }
