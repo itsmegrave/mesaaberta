@@ -56,10 +56,20 @@ export async function readManage(db: AnyDb, actor: Actor | null, slug: string, n
       tableStatus: manage.table.status,
       kind: manage.table.kind,
     }),
+    // Closed as not held by mistake: the GM may open it again.
+    canReopen: can(actor, 'table:reopen', {
+      gmId,
+      tableStatus: manage.table.status,
+      kind: manage.table.kind,
+    }),
     // The next session after this one, in the table's zone, to prefill the answer: the next one
     // already scheduled, or a weekly campaign's next date.
     nextSession:
       (scheduledNext && instantToLocal(scheduledNext.startsAt, manage.table.timezone)) ??
+      // A closed table whose date is still ahead reopens on it.
+      (table.status === 'not_held' && table.startsAt > now
+        ? instantToLocal(table.startsAt, table.timezone)
+        : null) ??
       nextSessionOf(manage.table, now),
     // The next session is already on the list: "A mesa continua?" shows it instead of asking.
     scheduledNext: scheduledNext && {

@@ -46,6 +46,12 @@ type Resources = {
     tableStatus: TableStatus;
     kind: 'campaign' | 'one_shot' | 'adventure' | 'open';
   };
+  /** Opening a campaign or adventure again after its GM closed it as not held. */
+  'table:reopen': {
+    gmId: string;
+    tableStatus: TableStatus;
+    kind: 'campaign' | 'one_shot' | 'adventure' | 'open';
+  };
   /** The facts a join depends on, read inside the capacity transaction. */
   'table:join': {
     gmId: string;
@@ -243,6 +249,11 @@ const rules: { [A in Action]: (actor: Actor, resource: Resources[A]) => boolean 
     table !== undefined &&
     table.kind !== 'one_shot' &&
     ['active', 'awaiting_confirmation'].includes(table.tableStatus) &&
+    isGmOrAdmin(actor, table),
+  'table:reopen': (actor, table) =>
+    table !== undefined &&
+    table.kind !== 'one_shot' &&
+    nextStatus(table.tableStatus, 'REOPEN') !== null &&
     isGmOrAdmin(actor, table),
   'table:join': (actor, facts) => joinBlocker(actor, facts) === null,
   'table:rate': (actor, facts) => rateBlocker(actor, facts) === null,

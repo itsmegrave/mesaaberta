@@ -21,6 +21,7 @@
   import SummaryRow from '../components/ui/SummaryRow.svelte';
   import { Target } from '#lib/target.svelte.js';
   import TableGoingOn from './components/TableGoingOn.svelte';
+  import TableReopen from './components/TableReopen.svelte';
   import ManageSessions from './components/ManageSessions.svelte';
   import TableHead from '../components/ui/TableHead.svelte';
   import TableTabs from '../components/ui/TableTabs.svelte';
@@ -212,6 +213,14 @@
   {/if}
   {#if data.canFinish && table.status === 'active'}
     <TableGoingOn next={here} tableManage={here} players={data.players} />
+  {/if}
+  {#if data.canReopen}
+    <TableReopen
+      next={here}
+      nextSession={data.nextSession}
+      timezone={table.timezone}
+      durationHours={table.durationMinutes / 60}
+    />
   {/if}
   {#if table.status === 'draft'}
     <DraftNotice action="?/publish" next={here} waiting={data.systemWaiting} />

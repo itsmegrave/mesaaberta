@@ -80,6 +80,33 @@ export async function closeSession(
   return sessionId;
 }
 
+/**
+ * A table that reopens on the date of a session its closing cancelled gets that session back, with
+ * its note and who signed up to play it, instead of a second one on the same date.
+ */
+export async function reviveSession(tx: AnyDb, tableId: string, startsAt: Date): Promise<void> {
+  const [row] = await tx
+    .select({ id: tableSessions.id })
+    .from(tableSessions)
+    .where(
+      and(
+        eq(tableSessions.tableId, tableId),
+        eq(tableSessions.status, 'cancelled'),
+        eq(tableSessions.startsAt, startsAt),
+      ),
+    )
+    .limit(1);
+  if (!row) return;
+  await applyTransition(tx, {
+    table: tableSessions,
+    status: tableSessions.status,
+    where: eq(tableSessions.id, row.id),
+    machine: tableSessionMachine,
+    from: 'cancelled',
+    event: 'REOPEN',
+  });
+}
+
 const WEEK = 7 * 24 * 3_600_000;
 
 /** How many dates a weekly table keeps written out ahead, the next one included. */

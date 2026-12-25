@@ -25,6 +25,7 @@
     safetyTools: m.history_field_safetyTools,
     contentRating: m.history_field_contentRating,
     sessionSize: m.history_field_sessionSize,
+    status: m.history_field_status,
     startsAt: m.history_field_startsAt,
     durationMinutes: m.history_field_durationMinutes,
     timezone: m.history_field_timezone,
@@ -60,6 +61,7 @@
       adventure: m.table_kind_adventure,
       open: m.table_kind_open,
     },
+    status: { active: m.status_table_active, not_held: m.status_table_not_held },
     modality: { online: m.table_modality_online, in_person: m.table_modality_in_person },
     joinMode: { auto: m.history_value_join_auto, approval: m.history_value_join_approval },
   };

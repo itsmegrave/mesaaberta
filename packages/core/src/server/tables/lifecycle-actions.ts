@@ -10,6 +10,7 @@ import {
   holdSession,
   markTableNotHeld,
   postponeTable,
+  reopenTable,
   skipSession,
 } from './lifecycle';
 import { publishTable } from './write';
@@ -90,6 +91,16 @@ export const tableLifecycleActions = {
       slug: string,
       { startsAtLocal }: { startsAtLocal: string },
     ) => postponeTable(db, actor, slug, startsAtLocal),
+  },
+  // A campaign or adventure closed as not held opens again, with its players, from a new date.
+  reopen: {
+    schema: z.object({ startsAtLocal: localDateTime }),
+    apply: (
+      db: AnyDb,
+      actor: Actor | null,
+      slug: string,
+      { startsAtLocal }: { startsAtLocal: string },
+    ) => reopenTable(db, actor, slug, startsAtLocal),
   },
   // Gerenciar mesa → Sessões: one more session, a session moved, its note, a session cancelled.
   scheduleSession: {

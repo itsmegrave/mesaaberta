@@ -21,6 +21,7 @@ import {
   holdSession,
   markTableNotHeld,
   postponeTable,
+  reopenTable,
   skipSession,
 } from '@mesaaberta/core/server/tables/lifecycle';
 
@@ -387,6 +388,95 @@ describe('table sessions follow the table', () => {
     const missed = await awaitingTable({ kind: 'one_shot', recurrence: null });
     await markTableNotHeld(test.db, gm, missed.slug);
     expect((await sessionsOf(missed.id)).map(({ status }) => status)).toEqual(['not_held']);
+  });
+
+  describe('reopening a table closed as not held', () => {
+    const next = new Date('2026-10-15T08:00:00Z');
+    const closed = async (over: Partial<typeof gameTables.$inferInsert> = {}) => {
+      const table = await awaitingTable({ kind: 'open', ...over });
+      const [session] = await test.db
+        .insert(tableSessions)
+        .values({ tableId: table.id, startsAt: next, durationMinutes: 180, note: 'Tragam dados' })
+        .returning();
+      await test.db
+        .insert(tableSessionSignups)
+        .values({ tableId: table.id, sessionId: session.id, playerId: ana.id, status: 'going' });
+      await markTableNotHeld(test.db, gm, table.slug);
+      return { table, session };
+    };
+
+    it('goes on from the new date with its players, and the cancelled session comes back', async () => {
+      const { table, session } = await closed();
+
+      await reopenTable(test.db, gm, table.slug, '2026-10-15T05:00', now);
+
+      expect(await tableAt(table.slug)).toMatchObject({ status: 'active', startsAt: next });
+      const rows = await sessionsOf(table.id);
+      expect(rows[0]).toMatchObject({ startsAt: table.startsAt, status: 'not_held' });
+      expect(rows.filter(({ startsAt }) => startsAt.getTime() === next.getTime())).toEqual([
+        expect.objectContaining({ id: session.id, status: 'scheduled' }),
+      ]);
+      expect(rows.filter(({ status }) => status === 'cancelled')).toEqual([]);
+      expect(
+        await test.db
+          .select()
+          .from(tableSessionSignups)
+          .where(eq(tableSessionSignups.sessionId, session.id)),
+      ).toHaveLength(1);
+      const seats = await test.db
+        .select()
+        .from(registrations)
+        .where(eq(registrations.tableId, table.id));
+      expect(seats.map(({ status }) => status)).toEqual(['confirmed', 'confirmed']);
+      const [event] = await test.db.select().from(events).where(eq(events.type, 'TableUpdated'));
+      expect(event).toMatchObject({
+        actorId: gm.id,
+        payload: { changes: { status: { from: 'not_held', to: 'active' } } },
+      });
+    });
+
+    it('refuses anyone but the GM, a past date, and a one-shot', async () => {
+      const { table } = await closed();
+      await expect(
+        reopenTable(test.db, ana, table.slug, '2026-10-15T05:00', now),
+      ).rejects.toMatchObject({ name: 'Forbidden' });
+      await expect(
+        reopenTable(test.db, gm, table.slug, '2026-09-30T05:00', now),
+      ).rejects.toMatchObject({ field: 'startsAtLocal', message: 'in_the_past' });
+      expect((await tableAt(table.slug)).status).toBe('not_held');
+
+      const single = await awaitingTable({ kind: 'one_shot', recurrence: null });
+      await markTableNotHeld(test.db, gm, single.slug);
+      await expect(
+        reopenTable(test.db, gm, single.slug, '2026-10-15T05:00', now),
+      ).rejects.toMatchObject({ name: 'Forbidden' });
+    });
+
+    it.each(['active', 'concluded', 'disabled'] as const)(
+      'refuses a table that is %s',
+      async (status) => {
+        const table = await awaitingTable({ status });
+        await expect(
+          reopenTable(test.db, gm, table.slug, '2026-10-15T05:00', now),
+        ).rejects.toMatchObject({ name: 'Forbidden' });
+      },
+    );
+
+    it('refuses the time a copy still holds, until the copy is closed', async () => {
+      const { table } = await closed();
+      const copy = await awaitingTable({
+        status: 'active',
+        startsAt: next,
+        duplicatedFromTableId: table.id,
+      });
+      await expect(
+        reopenTable(test.db, gm, table.slug, '2026-10-15T05:00', now),
+      ).rejects.toMatchObject({ message: 'schedule_conflict' });
+
+      await disableTable(test.db, gm, copy.slug);
+      await reopenTable(test.db, gm, table.slug, '2026-10-15T05:00', now);
+      expect((await tableAt(table.slug)).status).toBe('active');
+    });
   });
 
   it('records a session for a table from before sessions were tracked', async () => {
