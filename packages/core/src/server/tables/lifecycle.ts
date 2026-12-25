@@ -15,7 +15,7 @@ import { markedPresentAt } from './attendance';
 import {
   closeSession,
   nextScheduledAfter,
-  reviveSession,
+  reviveSessions,
   syncTableSessions,
   type Attendance,
 } from './sessions';
@@ -496,7 +496,7 @@ export async function reopenTable(
       set: { startsAt, icalSequence: table.icalSequence + 1 },
     });
     if (!reopened) throw new Forbidden('table:reopen');
-    await reviveSession(tx, table.id, startsAt);
+    await reviveSessions(tx, table.id);
     await syncTableSessions(tx, [table.id]);
     return recordEvent(tx, {
       type: 'TableUpdated',
@@ -505,10 +505,11 @@ export async function reopenTable(
         tableId: table.id,
         slug: table.slug,
         title: table.title,
-        changes: diffFields(
-          { status: table.status, startsAt: table.startsAt },
-          { status: 'active', startsAt },
-        ),
+        // The date is always there, moved or not: the players' notice says when the table goes on.
+        changes: {
+          status: { from: table.status, to: 'active' },
+          startsAt: { from: table.startsAt.toISOString(), to: startsAt.toISOString() },
+        },
       },
     });
   });

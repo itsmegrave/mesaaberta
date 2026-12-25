@@ -431,8 +431,51 @@ describe('table sessions follow the table', () => {
       const [event] = await test.db.select().from(events).where(eq(events.type, 'TableUpdated'));
       expect(event).toMatchObject({
         actorId: gm.id,
-        payload: { changes: { status: { from: 'not_held', to: 'active' } } },
+        payload: {
+          changes: {
+            status: { from: 'not_held', to: 'active' },
+            startsAt: { to: next.toISOString() },
+          },
+        },
       });
+    });
+
+    it('keeps every week when it reopens on another date, and what the GM had called off', async () => {
+      const table = await awaitingTable();
+      const [off, soon, pinned] = await test.db
+        .insert(tableSessions)
+        .values([
+          {
+            tableId: table.id,
+            startsAt: new Date('2026-10-22T08:00:00Z'),
+            durationMinutes: 180,
+            status: 'cancelled',
+            updatedAt: new Date('2026-09-20T12:00:00Z'),
+          },
+          { tableId: table.id, startsAt: next, durationMinutes: 180 },
+          {
+            tableId: table.id,
+            startsAt: new Date('2026-10-20T08:00:00Z'),
+            durationMinutes: 180,
+            pinned: true,
+            note: 'Extra',
+          },
+        ])
+        .returning();
+      await markTableNotHeld(test.db, gm, table.slug);
+
+      const admin: Actor = { id: caio.id, role: 'admin', status: 'active' };
+      await reopenTable(test.db, admin, table.slug, '2026-10-10T05:00', now);
+
+      const rows = await sessionsOf(table.id);
+      const statusOf = (sessionId: string) => rows.find((row) => row.id === sessionId)?.status;
+      expect(statusOf(off.id)).toBe('cancelled');
+      expect(statusOf(pinned.id)).toBe('scheduled');
+      expect(rows.find((row) => row.id === soon.id)).toMatchObject({
+        startsAt: new Date('2026-10-10T08:00:00Z'),
+        status: 'scheduled',
+      });
+      expect(rows.filter(({ status }) => status === 'cancelled')).toHaveLength(1);
     });
 
     it('refuses anyone but the GM, a past date, and a one-shot', async () => {

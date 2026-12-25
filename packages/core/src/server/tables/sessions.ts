@@ -1,5 +1,5 @@
 // Relative imports only: the Cron Trigger's Worker entry bundles this file without `#lib`.
-import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, sql } from 'drizzle-orm';
 import type { AnyDb } from '../db/client';
 import { events, gameTables, tableSessionAttendance, tableSessions } from '../db/schema';
 import { nextWeeklySession, weeklyInterval } from './schedule';
@@ -81,26 +81,24 @@ export async function closeSession(
 }
 
 /**
- * A table that reopens on the date of a session its closing cancelled gets that session back, with
- * its note and who signed up to play it, instead of a second one on the same date.
+ * Undoes what closing a table as not held did to its next sessions: the ones it cancelled are
+ * scheduled again, with their notes and who signed up to play them. Nothing else writes a session of
+ * a closed table, so they are the ones cancelled since the session that did not happen was closed;
+ * a session the GM called off before that stays cancelled. `syncTableSessions` then moves the first
+ * to the table's new date, as with a postponement.
  */
-export async function reviveSession(tx: AnyDb, tableId: string, startsAt: Date): Promise<void> {
-  const [row] = await tx
-    .select({ id: tableSessions.id })
+export async function reviveSessions(tx: AnyDb, tableId: string): Promise<void> {
+  const [last] = await tx
+    .select({ closedAt: tableSessions.updatedAt })
     .from(tableSessions)
-    .where(
-      and(
-        eq(tableSessions.tableId, tableId),
-        eq(tableSessions.status, 'cancelled'),
-        eq(tableSessions.startsAt, startsAt),
-      ),
-    )
+    .where(and(eq(tableSessions.tableId, tableId), eq(tableSessions.status, 'not_held')))
+    .orderBy(desc(tableSessions.updatedAt))
     .limit(1);
-  if (!row) return;
+  if (!last) return;
   await applyTransition(tx, {
     table: tableSessions,
     status: tableSessions.status,
-    where: eq(tableSessions.id, row.id),
+    where: and(eq(tableSessions.tableId, tableId), gte(tableSessions.updatedAt, last.closedAt)),
     machine: tableSessionMachine,
     from: 'cancelled',
     event: 'REOPEN',

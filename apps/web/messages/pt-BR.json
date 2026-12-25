@@ -1236,6 +1236,7 @@
   "notification_someone": "Alguém",
   "notification_table_updated": "A mesa {table} mudou. Confira data, horário e local.",
   "notification_table_changed": "A mesa {table} mudou: {what}.",
+  "notification_table_reopened": "A mesa {table} foi reaberta. A próxima sessão é {when}.",
   "notification_table_rescheduled": "A mesa {table} mudou de horário: de {from} para {to}.",
   "notification_table_rescheduled_more": "A mesa {table} mudou de horário: de {from} para {to}. Também mudou: {what}.",
   "notification_change_schedule": "data e horário",

@@ -149,7 +149,7 @@ async function noticeFor(db: AnyDb, event: NotifyingEvent, gmId: string): Promis
  */
 export function changeSummary(
   changes: Changes | undefined,
-): Pick<TableMetadata, 'changed' | 'startsAtFrom' | 'startsAtTo'> {
+): Pick<TableMetadata, 'changed' | 'reopened' | 'startsAtFrom' | 'startsAtTo'> {
   if (!changes) return {};
   const fields = TABLE_NOTICE_FIELDS.filter((field) => Object.hasOwn(changes, field));
   const start = changes.startsAt;
@@ -157,7 +157,12 @@ export function changeSummary(
     start && 'from' in start && typeof start.from === 'string' && typeof start.to === 'string'
       ? { startsAtFrom: start.from, startsAtTo: start.to }
       : {};
-  return { ...(fields.length > 0 ? { changed: fields.join(',') } : {}), ...moved };
+  return {
+    ...(fields.length > 0 ? { changed: fields.join(',') } : {}),
+    // Only a table that reopens records its status in an edit.
+    ...(Object.hasOwn(changes, 'status') ? { reopened: 'true' as const } : {}),
+    ...moved,
+  };
 }
 
 /** A session notice carries the session's date, and where it was for a move. */

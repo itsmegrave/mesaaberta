@@ -62,9 +62,12 @@
       name="startsAtLocal"
       label={m.manage_confirm_next_label()}
       invalid={!!error}
+      describedby={error ? 'reopen-error' : undefined}
     />
     {#if error}
-      <p role="alert" class="mt-3 text-sm font-semibold text-error-700-300">{error}</p>
+      <p id="reopen-error" role="alert" class="mt-3 text-sm font-semibold text-error-700-300">
+        {error}
+      </p>
     {/if}
     <MAButton type="submit" variant="primary" controller={reopen} class="mt-5 font-semibold"
       >{m.manage_reopen_submit()}</MAButton

@@ -8,7 +8,7 @@ export type SessionEvent = 'HELD' | 'NOT_HELD' | 'CANCEL' | 'REOPEN';
 /**
  * One date of a table (`table_sessions`). It waits as `scheduled` until the GM says it happened
  * or not, or until it is called off (by the GM, or because the table stopped going). Every end is
- * final, except that a cancelled session comes back when its table reopens on that date; moving a
+ * final, except that a cancelled session comes back when its table, closed by mistake, reopens; moving a
  * session to another date keeps it `scheduled`.
  */
 export const tableSessionMachine = createMachine({

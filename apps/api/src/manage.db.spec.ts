@@ -4,6 +4,7 @@ import { events, gameTables, profiles, systems } from '@mesaaberta/db/schema';
 import { createTestDb } from '../../web/src/lib/server/db/test-db';
 import { ACTOR_HEADER } from './admin-guard';
 import { manageRoutes } from './manage';
+import { readManage } from '@mesaaberta/core/server/reads/manage';
 
 let test: Awaited<ReturnType<typeof createTestDb>>;
 const gm = '00000000-0000-4000-8000-0000000009a1';
@@ -79,6 +80,46 @@ describe('api manage routes over a database', () => {
       error: 'invalid',
       field: 'slug',
       message: 'not_a_draft',
+    });
+  });
+
+  it('reopens a campaign closed as not held, once no copy holds the time', async () => {
+    const [source] = await test.db.select().from(gameTables).where(eq(gameTables.id, tableId));
+    const at = { startsAt: new Date('2099-02-01T20:00:00Z'), durationMinutes: 60 };
+    const row = {
+      ...source,
+      ...at,
+      id: undefined,
+      kind: 'campaign' as const,
+      recurrence: 'FREQ=WEEKLY',
+    };
+    const [closed] = await test.db
+      .insert(gameTables)
+      .values({ ...row, slug: 'fechada', status: 'not_held' })
+      .returning();
+    const [copy] = await test.db
+      .insert(gameTables)
+      .values({ ...row, slug: 'copia', status: 'active', duplicatedFromTableId: closed.id })
+      .returning();
+    const actor = { id: gm, role: 'member' as const, status: 'active' as const };
+    expect(await readManage(test.db, actor, 'fechada', new Date())).toMatchObject({
+      canReopen: true,
+      nextSession: '2099-02-01T20:00',
+    });
+    const reopen = () => post('reopen', { startsAtLocal: '2099-02-01T20:00' }, gm, 'fechada');
+
+    const refused = await reopen();
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toMatchObject({
+      field: 'startsAtLocal',
+      message: 'schedule_conflict',
+    });
+
+    await test.db.update(gameTables).set({ status: 'disabled' }).where(eq(gameTables.id, copy.id));
+    expect((await reopen()).status).toBe(200);
+    expect(await readManage(test.db, actor, 'fechada', new Date())).toMatchObject({
+      canReopen: false,
+      table: { status: 'active' },
     });
   });
 
