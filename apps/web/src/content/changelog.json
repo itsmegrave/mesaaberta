@@ -28,6 +28,11 @@
         "kind": "fixed",
         "title": "Campanhas contam para as conquistas",
         "description": "As conquistas de jogar e de mestrar só contavam mesas encerradas. Agora cada sessão realizada conta, mesmo com a campanha em andamento, para quem jogou e para quem mestrou."
+      },
+      {
+        "kind": "fixed",
+        "title": "Conquistas no tema Overdrive",
+        "description": "No tema Overdrive, todas as conquistas voltam a mostrar o símbolo na medalha."
       }
     ]
   },
