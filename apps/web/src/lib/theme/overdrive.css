@@ -276,9 +276,11 @@
   color: var(--color-secondary-300);
   rotate: -8deg;
 }
-/* A medal's disc is pink: a pink symbol vanishes on it and an orange one barely shows, so both take
-   the yellow. */
-[data-theme='overdrive'] [data-badge-medal] svg:is([data-sticker='1'], [data-sticker='4']) {
+/* An earned medal's disc is pink: a pink symbol vanishes on it and an orange one barely shows, so
+   both take the yellow. A locked medal's disc is not pink and keeps the icon's own colour. */
+[data-theme='overdrive']
+  [data-badge-medal='earned']
+  svg:is([data-sticker='1'], [data-sticker='4']) {
   color: var(--color-warning-400);
 }
 [data-ink] {
