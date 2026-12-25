@@ -496,7 +496,7 @@ export async function reopenTable(
       set: { startsAt, icalSequence: table.icalSequence + 1 },
     });
     if (!reopened) throw new Forbidden('table:reopen');
-    await reviveSessions(tx, table.id);
+    await reviveSessions(tx, table.id, startsAt);
     await syncTableSessions(tx, [table.id]);
     return recordEvent(tx, {
       type: 'TableUpdated',

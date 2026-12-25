@@ -161,6 +161,18 @@ describe('notificationHandler', () => {
     expect(row).toMatchObject({ actorId: caio, metadata: table, readAt: null });
   });
 
+  it('says that a table reopened, and when it goes on', async () => {
+    const at = '2026-10-10T22:00:00.000Z';
+    const changes = {
+      status: { from: 'not_held', to: 'active' },
+      startsAt: { from: at, to: at },
+    };
+    await handle(stored({ type: 'TableUpdated', payload: { ...table, changes } }, gm));
+
+    const [row] = await test.db.select().from(notifications);
+    expect(row.metadata).toMatchObject({ reopened: 'true', startsAtTo: at });
+  });
+
   it('says which fields players see changed, and the old and new start, never a hidden value', async () => {
     const changes = {
       startsAt: { from: '2026-10-10T22:00:00.000Z', to: '2026-10-11T21:00:00.000Z' },

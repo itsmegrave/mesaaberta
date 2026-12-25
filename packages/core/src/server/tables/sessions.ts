@@ -85,9 +85,12 @@ export async function closeSession(
  * scheduled again, with their notes and who signed up to play them. Nothing else writes a session of
  * a closed table, so they are the ones cancelled since the session that did not happen was closed;
  * a session the GM called off before that stays cancelled. `syncTableSessions` then moves the first
- * to the table's new date, as with a postponement.
+ * to the table's new date, as with a postponement; when one of them is already on `startsAt`, it is
+ * the next session, and the ones before it stay cancelled.
+ * shortcut: closing deletes the later weekly dates, so their notes and sign-ups are gone; cancel them
+ * there instead if that is ever missed.
  */
-export async function reviveSessions(tx: AnyDb, tableId: string): Promise<void> {
+export async function reviveSessions(tx: AnyDb, tableId: string, startsAt: Date): Promise<void> {
   const [last] = await tx
     .select({ closedAt: tableSessions.updatedAt })
     .from(tableSessions)
@@ -95,10 +98,21 @@ export async function reviveSessions(tx: AnyDb, tableId: string): Promise<void> 
     .orderBy(desc(tableSessions.updatedAt))
     .limit(1);
   if (!last) return;
+  const byClosing = and(
+    eq(tableSessions.tableId, tableId),
+    gte(tableSessions.updatedAt, last.closedAt),
+  );
+  const [onDate] = await tx
+    .select({ id: tableSessions.id })
+    .from(tableSessions)
+    .where(
+      and(byClosing, eq(tableSessions.status, 'cancelled'), eq(tableSessions.startsAt, startsAt)),
+    )
+    .limit(1);
   await applyTransition(tx, {
     table: tableSessions,
     status: tableSessions.status,
-    where: and(eq(tableSessions.tableId, tableId), gte(tableSessions.updatedAt, last.closedAt)),
+    where: onDate ? and(byClosing, gte(tableSessions.startsAt, startsAt)) : byClosing,
     machine: tableSessionMachine,
     from: 'cancelled',
     event: 'REOPEN',

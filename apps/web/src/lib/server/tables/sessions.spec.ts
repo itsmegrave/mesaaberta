@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import {
   events,
   gameTables,
@@ -392,8 +392,9 @@ describe('table sessions follow the table', () => {
 
   describe('reopening a table closed as not held', () => {
     const next = new Date('2026-10-15T08:00:00Z');
-    const closed = async (over: Partial<typeof gameTables.$inferInsert> = {}) => {
-      const table = await awaitingTable({ kind: 'open', ...over });
+    /** Closed with the next session on `next`, and maybe one more on 17 October. */
+    const closedWith = async (extra?: Partial<typeof tableSessions.$inferInsert>) => {
+      const table = await awaitingTable({ kind: 'open' });
       const [session] = await test.db
         .insert(tableSessions)
         .values({ tableId: table.id, startsAt: next, durationMinutes: 180, note: 'Tragam dados' })
@@ -401,12 +402,20 @@ describe('table sessions follow the table', () => {
       await test.db
         .insert(tableSessionSignups)
         .values({ tableId: table.id, sessionId: session.id, playerId: ana.id, status: 'going' });
+      if (extra) {
+        await test.db.insert(tableSessions).values({
+          tableId: table.id,
+          startsAt: new Date('2026-10-17T08:00:00Z'),
+          durationMinutes: 180,
+          ...extra,
+        });
+      }
       await markTableNotHeld(test.db, gm, table.slug);
       return { table, session };
     };
 
     it('goes on from the new date with its players, and the cancelled session comes back', async () => {
-      const { table, session } = await closed();
+      const { table, session } = await closedWith();
 
       await reopenTable(test.db, gm, table.slug, '2026-10-15T05:00', now);
 
@@ -478,8 +487,25 @@ describe('table sessions follow the table', () => {
       expect(rows.filter(({ status }) => status === 'cancelled')).toHaveLength(1);
     });
 
+    it('goes on from an extra session with who signed up for that one', async () => {
+      const { table, session } = await closedWith({ pinned: true, note: 'Extra' });
+
+      await reopenTable(test.db, gm, table.slug, '2026-10-17T05:00', now);
+
+      const rows = await sessionsOf(table.id);
+      expect(rows.find((row) => row.id === session.id)?.status).toBe('cancelled');
+      expect(rows.filter(({ status }) => status === 'scheduled')[0]).toMatchObject({
+        startsAt: new Date('2026-10-17T08:00:00Z'),
+      });
+      const [extra] = await test.db
+        .select()
+        .from(tableSessions)
+        .where(and(eq(tableSessions.tableId, table.id), eq(tableSessions.note, 'Extra')));
+      expect(extra.status).toBe('scheduled');
+    });
+
     it('refuses anyone but the GM, a past date, and a one-shot', async () => {
-      const { table } = await closed();
+      const { table } = await closedWith();
       await expect(
         reopenTable(test.db, ana, table.slug, '2026-10-15T05:00', now),
       ).rejects.toMatchObject({ name: 'Forbidden' });
@@ -506,7 +532,7 @@ describe('table sessions follow the table', () => {
     );
 
     it('refuses the time a copy still holds, until the copy is closed', async () => {
-      const { table } = await closed();
+      const { table } = await closedWith();
       const copy = await awaitingTable({
         status: 'active',
         startsAt: next,
