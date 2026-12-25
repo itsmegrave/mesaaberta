@@ -240,7 +240,7 @@ describe('TableForm', () => {
     render(TableFormHarness, { ...props, message: { code: 'rate_limited', retryAfter: 900 } });
 
     await expect
-      .element(page.getByRole('alert'))
+      .element(page.getByRole('alert').filter({ hasText: /\S/ }))
       .toHaveTextContent('Você fez isso muitas vezes em pouco tempo. Tente de novo em 15 min.');
   });
 });
