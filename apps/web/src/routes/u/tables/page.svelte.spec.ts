@@ -24,6 +24,7 @@ const playing = {
 const running = {
   slug: 'cronicas',
   title: 'Crônicas de Arton',
+  kind: 'one_shot' as const,
   tableStatus: 'active' as TableStatus,
   capacity: 4,
   timezone: 'America/Sao_Paulo',

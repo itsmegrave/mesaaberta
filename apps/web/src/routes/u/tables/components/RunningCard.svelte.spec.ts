@@ -11,6 +11,7 @@ const person = (n: number, name: string) => ({
 const base = {
   slug: 'cronicas',
   title: 'Crônicas de Arton',
+  kind: 'one_shot' as const,
   tableStatus: 'active' as const,
   capacity: 4,
   timezone: 'America/Sao_Paulo',
@@ -65,6 +66,18 @@ describe('RunningCard', () => {
     expect(document.querySelector('form[action$="?/happened"]')).toBeNull();
     expect(document.querySelector('form[action="/t/cronicas/manage?/notHeld"]')).not.toBeNull();
   });
+
+  it.each(['campaign', 'adventure', 'open'] as const)(
+    'asks what happens to a %s before "Não aconteceu" can end it',
+    async (kind) => {
+      render(RunningCard, props({ kind, tableStatus: 'awaiting_confirmation' }));
+
+      await expect
+        .element(page.getByRole('link', { name: 'Não aconteceu' }))
+        .toHaveAttribute('href', '/t/cronicas/manage?etapa=nao#session-confirmation');
+      expect(document.querySelector('form[action$="?/notHeld"]')).toBeNull();
+    },
+  );
 
   it('lists the players, each with a remove button that posts to the table and returns here', async () => {
     render(RunningCard, props());

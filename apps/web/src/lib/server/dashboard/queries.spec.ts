@@ -201,7 +201,12 @@ describe('listRunning', () => {
 
     expect(item.players).toEqual([{ playerId: me, username: 'eu' }]);
     expect(item.requests.map((r) => r.username).sort()).toEqual(['mestra', 'outra-pessoa']);
-    expect(item).toMatchObject({ capacity: 3, seatsLeft: 2, joinMode: 'approval' });
+    expect(item).toMatchObject({
+      kind: table.kind,
+      capacity: 3,
+      seatsLeft: 2,
+      joinMode: 'approval',
+    });
   });
 
   it('orders by the next session, tables with none left last', async () => {
