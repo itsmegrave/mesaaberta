@@ -72,7 +72,7 @@ export function accountRoutes(open: Open = openDb, deps: AccountDeps = {}) {
       ) => Promise<void | Record<string, unknown>>;
     };
 
-    const body = await c.req.json().catch(() => null);
+    const body = await c.req.json<Record<string, unknown> | null>().catch(() => null);
     if (body === null || typeof body !== 'object' || Array.isArray(body))
       return c.json({ error: 'invalid', field: '', message: 'invalid' }, 400);
 
