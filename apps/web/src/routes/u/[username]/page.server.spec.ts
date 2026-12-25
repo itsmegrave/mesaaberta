@@ -97,6 +97,15 @@ describe('the public profile route', () => {
       canonical: 'https://mesaaberta.app/u/ana?page=2',
     });
   });
+  it('links the owner to the past year through January', async () => {
+    vi.useFakeTimers({ now: new Date('2027-01-10T12:00:00Z'), toFake: ['Date'] });
+    try {
+      answer(body({ isOwner: true }));
+      await expect(loaded()).resolves.toMatchObject({ reviewYear: 2026 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('asks the rollouts about the profile being shown and drops what is off', async () => {
     isEnabled.mockImplementation(async (name) => name === 'use_badges');
     const data = await loaded();
