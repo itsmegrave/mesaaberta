@@ -142,10 +142,12 @@ function playsOf(db: AnyDb, where: { playerId: string } | { gmId: string }) {
   const by = (playerId: typeof registrations.playerId | typeof tableSessionAttendance.playerId) =>
     'playerId' in where ? eq(playerId, where.playerId) : eq(gameTables.gmId, where.gmId);
   const notAbsent = sql`${registrations.attended} is distinct from false`;
+  // Null for a table with no session on record.
+  const sessionId = sql<string | null>`${tableSessions.id}`.as('session_id');
   const recorded = db
     .select({
       tableId: tableSessions.tableId,
-      sessionId: tableSessions.id,
+      sessionId,
       playerId: tableSessionAttendance.playerId,
     })
     .from(tableSessionAttendance)
@@ -155,7 +157,7 @@ function playsOf(db: AnyDb, where: { playerId: string } | { gmId: string }) {
   const seated = db
     .select({
       tableId: registrations.tableId,
-      sessionId: tableSessions.id,
+      sessionId,
       playerId: registrations.playerId,
     })
     .from(registrations)
