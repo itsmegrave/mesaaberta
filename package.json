@@ -101,7 +101,7 @@
     "@sentry/core": "11.1.0",
     "@sentry/node": "11.1.0",
     "@sentry/sveltekit": "^11.1.0",
-    "@sindresorhus/slugify": "^3.0.1",
+    "@sindresorhus/slugify": "^4.0.1",
     "@skeletonlabs/skeleton": "5.0.1",
     "@skeletonlabs/skeleton-svelte": "5.0.1",
     "@supabase/ssr": "^0.12.7",
