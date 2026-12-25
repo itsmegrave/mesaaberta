@@ -15,6 +15,7 @@ export const REPORT_TARGETS = [
   'message',
   'person',
   'place',
+  'bug',
 ] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
@@ -145,6 +146,17 @@ export const closeReportSchema = z.object({
 /** An admin action that names only the report. */
 export const reportIdSchema = z.object({ id: uuid });
 
+/** How many bug reports one grouping takes: a page of the list. */
+export const BUG_GROUP_MAX = 100;
+
+/** Grouping bug reports about the same problem: their ids as one comma-separated text field. */
+export const groupBugsSchema = z.object({
+  ids: z
+    .string()
+    .transform((value) => [...new Set(value.split(','))])
+    .pipe(z.array(uuid).min(2).max(BUG_GROUP_MAX)),
+});
+
 /** Closing a reported table: the justification is required, and only its GM reads it. */
 export const closeTableSchema = z.object({
   id: uuid,
@@ -233,6 +245,19 @@ export type PlaceReportInput = z.output<typeof placeReportSchema>;
 
 /** The report form on a place's page: the place it is about, with the reason and details. */
 export const reportPlaceSchema = z.object({ id: uuid, ...placeReportSchema.shape });
+
+/** The longest page path and browser description a bug report keeps; the rest is cut. */
+export const BUG_CONTEXT_MAX = 300;
+
+/** "Relatar bug": what went wrong, and the page the person was on (its path, without the query). */
+export const bugReportSchema = z.object({
+  details: z.string().trim().min(1).max(REPORT_DETAILS_MAX),
+  // A path on this site and nothing else: the admin's page links to it.
+  page: z
+    .string()
+    .max(BUG_CONTEXT_MAX)
+    .regex(/^\/(?:[^\s/\\][^\s\\]*)?$/),
+});
 
 /** An admin putting back a place its reports hid: the reports are dismissed with the note. */
 export const restorePlaceSchema = z.object({

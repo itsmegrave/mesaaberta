@@ -12,6 +12,8 @@ import { pendingToolCount } from '../tools/service';
 /** What waits on an admin, counted beside each section of the admin pages. */
 export type AdminCounts = {
   reports: number;
+  /** Bugs people reported on the site, apart from the reports about people and listings. */
+  bugs: number;
   queue: number;
   connections: number;
   events: number;
@@ -33,6 +35,7 @@ export async function adminCounts(
 ): Promise<AdminCounts> {
   const [
     reports,
+    bugs,
     queue,
     events,
     partners,
@@ -44,6 +47,7 @@ export async function adminCounts(
     tools,
   ] = await Promise.all([
     waitingReports(db),
+    waitingReports(db, { bugs: true }),
     pendingCount(db),
     failedEventCount(db),
     pendingPartnerCount(db),
@@ -61,6 +65,7 @@ export async function adminCounts(
   ]);
   return {
     reports,
+    bugs,
     queue,
     connections,
     events,

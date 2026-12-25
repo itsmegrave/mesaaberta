@@ -3,6 +3,7 @@ import { loadRead } from '#lib/server/reads/load.js';
 import { can } from '@mesaaberta/core/server/auth/policy';
 import { badgesEnabled } from '#lib/server/badges/enabled.js';
 import { NO_DIRECTORIES, directoryFlags } from '#lib/server/directories/flags.js';
+import { bugReportsEnabled } from '#lib/server/bug-reports.js';
 import { beginnersEnabled } from '#lib/server/tables/beginners.js';
 import { pictureOf, supabaseUrlOf } from '@mesaaberta/core/server/images';
 import { readShell } from '#lib/server/me.js';
@@ -54,6 +55,7 @@ export const load: LayoutServerLoad = async (event) => {
       directories: NO_DIRECTORIES,
       beginners: false,
       overdrive: false,
+      bugReports: false,
     };
   }
   // An admin still uses the site while it is down, with a banner saying so.
@@ -63,7 +65,7 @@ export const load: LayoutServerLoad = async (event) => {
     const profile = await locals.getProfile();
     const viewerFlags = profile ? { id: profile.id, isAdmin: can(profile, 'admin:access') } : {};
     // Everything below needs only the profile, so it is read at once instead of one after another.
-    const [cacheIdentity, accountRead, shell, directories, beginners, overdrive] =
+    const [cacheIdentity, accountRead, shell, directories, beginners, overdrive, bugReports] =
       await Promise.all([
         locals.getUser().then((user) => user?.id ?? 'anonymous'),
         loadRead(event, 'account'),
@@ -79,6 +81,8 @@ export const load: LayoutServerLoad = async (event) => {
         beginnersEnabled(locals),
         // The Overdrive pedal (`use_overdrive_theme`), for the person reading or for visitors.
         locals.flags.isEnabled('use_overdrive_theme', viewerFlags),
+        // "Relatar bug" in the breadcrumbs, the account menu and the footer.
+        bugReportsEnabled(locals, profile),
       ]);
 
     return {
@@ -90,6 +94,7 @@ export const load: LayoutServerLoad = async (event) => {
       directories,
       beginners,
       overdrive,
+      bugReports,
       maintenance: false,
       maintenanceBypass,
       // Every time on the site is shown in this zone.
@@ -128,6 +133,7 @@ export const load: LayoutServerLoad = async (event) => {
       directories: NO_DIRECTORIES,
       beginners: false,
       overdrive: false,
+      bugReports: false,
     };
   }
 };

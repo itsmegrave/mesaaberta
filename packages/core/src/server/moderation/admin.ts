@@ -1,5 +1,18 @@
 import { cancelPendingInvitations, lockInvitationTablesForProfile } from '../invitations/service';
-import { and, asc, count, desc, eq, ilike, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import {
   auditFilters,
@@ -47,15 +60,31 @@ const statusesOf = (filter: ReportFilter): readonly ReportStatus[] | null =>
   filter === 'all' ? null : filter === 'waiting' ? OPEN_REPORT_STATUSES : [filter];
 
 /**
+ * The site bugs, or every other report: the two lists never mix. Bugs grouped as one problem count
+ * once, by the group's first report.
+ */
+const aboutBugs = (bugs: boolean) =>
+  bugs
+    ? and(eq(reports.targetType, 'bug'), isNull(reports.duplicateOf))
+    : ne(reports.targetType, 'bug');
+
+/**
  * One page of the queue, newest first unless the admin turns it around. `page` past the last one is
  * `null`, so the route answers 404 (the first page always exists, even empty). The filter's counts
- * are what each status would show with the same kind of report.
+ * are what each status would show with the same kind of report. Site bugs are a list of their own
+ * (`bugs`, for `/admin/bugs`) and never in this one.
  */
-export async function listReports(db: AnyDb, actor: Actor | null, params: URLSearchParams) {
+export async function listReports(
+  db: AnyDb,
+  actor: Actor | null,
+  params: URLSearchParams,
+  { bugs = false }: { bugs?: boolean } = {},
+) {
   authorize(actor, 'moderation:manage');
   const filters = reportFilters(params);
   const statuses = statusesOf(filters.status);
-  const aboutTarget = filters.target === 'all' ? undefined : eq(reports.targetType, filters.target);
+  const aboutTarget =
+    bugs || filters.target === 'all' ? aboutBugs(bugs) : eq(reports.targetType, filters.target);
   const where = and(statuses ? inArray(reports.status, [...statuses]) : undefined, aboutTarget);
 
   const [counted] = await db
@@ -95,6 +124,14 @@ export async function listReports(db: AnyDb, actor: Actor | null, params: URLSea
       partner: partners.name,
       // The "Onde jogar" place a place report is about.
       place: places.name,
+      // A bug: what the person wrote, and the page and browser it was made from.
+      details: reports.details,
+      bugContext: reports.bugContext,
+      // How many reports the bug has, with the ones grouped under it.
+      grouped:
+        sql<number>`(select count(*) + 1 from ${reports} as duplicate where duplicate.duplicate_of = ${reports.id})`.mapWith(
+          Number,
+        ),
       reporter: reporter.username,
     })
     .from(reports)
@@ -125,12 +162,12 @@ export async function listReports(db: AnyDb, actor: Actor | null, params: URLSea
 
 export type AdminReports = NonNullable<Awaited<ReturnType<typeof listReports>>>;
 
-/** How many reports wait on an admin, for the overview and the nav. */
-export async function waitingReports(db: AnyDb) {
+/** How many reports (or site bugs) wait on an admin, for the overview and the nav. */
+export async function waitingReports(db: AnyDb, { bugs = false }: { bugs?: boolean } = {}) {
   const [{ total }] = await db
     .select({ total: count() })
     .from(reports)
-    .where(inArray(reports.status, [...OPEN_REPORT_STATUSES]));
+    .where(and(inArray(reports.status, [...OPEN_REPORT_STATUSES]), aboutBugs(bugs)));
   return total;
 }
 
@@ -269,8 +306,25 @@ export async function reportDetail(db: AnyDb, actor: Actor | null, id: string) {
     ? await db.select().from(profiles).where(eq(profiles.id, player.id))
     : [];
   const open = (OPEN_REPORT_STATUSES as readonly string[]).includes(row.report.status);
+  // Every report of the bug: this one first, then the ones grouped under it.
+  const bugReports =
+    row.report.targetType === 'bug'
+      ? await db
+          .select({
+            id: reports.id,
+            details: reports.details,
+            bugContext: reports.bugContext,
+            createdAt: reports.createdAt,
+            reporter: { id: reporter.id, username: reporter.username },
+          })
+          .from(reports)
+          .innerJoin(reporter, eq(reporter.id, reports.reporterId))
+          .where(or(eq(reports.id, id), eq(reports.duplicateOf, id)))
+          .orderBy(asc(isNotNull(reports.duplicateOf)), asc(reports.createdAt), asc(reports.id))
+      : [];
   return {
     ...row,
+    bugReports,
     player: player ?? null,
     crowdfunding: campaign ?? null,
     partner: partner ? { ...partner, links: partnerLinkRows } : null,
@@ -311,6 +365,12 @@ async function reportForDecision(db: AnyDb, id: string) {
   return report;
 }
 
+const closureOf = (report: Awaited<ReturnType<typeof reportForDecision>>) => ({
+  reportId: report.id,
+  reporterId: report.reporterId,
+  ...(report.targetType === 'bug' ? { bug: true as const } : {}),
+});
+
 /** An admin takes a report up: it stays waiting, marked as being looked at. */
 export async function startReview(db: AnyDb, actor: Actor | null, id: string) {
   authorize(actor, 'moderation:manage');
@@ -320,14 +380,15 @@ export async function startReview(db: AnyDb, actor: Actor | null, id: string) {
     const moved = await applyTransition(t, {
       table: reports,
       status: reports.status,
-      where: eq(reports.id, id),
+      // A bug grouped meanwhile is answered with its group.
+      where: and(eq(reports.id, id), isNull(reports.duplicateOf)),
       machine: reportMachine,
       from: 'open',
       event: 'REVIEW',
       record: {
         type: 'ReportReviewing',
         actorId: actor!.id,
-        payload: { reportId: id, reporterId: report.reporterId },
+        payload: closureOf(report),
       },
     });
     // Someone else took it up or closed it since it was read.
@@ -344,11 +405,16 @@ async function settle(
   outcome: 'resolved' | 'dismissed',
   note: string,
   now: Date,
+  /** The bug this one is grouped under, when it closes with it; on its own it is refused. */
+  group: string | null = null,
 ) {
   const moved = await applyTransition(t, {
     table: reports,
     status: reports.status,
-    where: eq(reports.id, report.id),
+    where: and(
+      eq(reports.id, report.id),
+      group ? eq(reports.duplicateOf, group) : isNull(reports.duplicateOf),
+    ),
     machine: reportMachine,
     from: OPEN_REPORT_STATUSES,
     event: outcome === 'resolved' ? 'RESOLVE' : 'DISMISS',
@@ -356,7 +422,7 @@ async function settle(
     record: {
       type: outcome === 'resolved' ? 'ReportResolved' : 'ReportDismissed',
       actorId: actor.id,
-      payload: { reportId: report.id, reporterId: report.reporterId },
+      payload: closureOf(report),
     },
   });
   // Closed already, now or by another admin since it was read.
@@ -366,7 +432,8 @@ async function settle(
 
 /**
  * An admin closes a report without acting on it here: accepted (`resolved`) or dismissed, with an
- * optional note for the other admins.
+ * optional note for the other admins. A bug takes the reports grouped under it along, so everyone who
+ * reported it is told.
  */
 export async function closeReport(
   db: AnyDb,
@@ -375,11 +442,77 @@ export async function closeReport(
   outcome: 'resolved' | 'dismissed',
   note: string,
   { now = new Date() }: { now?: Date } = {},
-) {
+): Promise<string[]> {
   authorize(actor, 'moderation:manage');
   return db.transaction(async (tx) => {
     const t = tx as unknown as AnyDb;
-    return settle(t, actor!, await reportForDecision(t, id), outcome, note, now);
+    // Settling locks this report first, so a grouping made meanwhile is either seen here or refused.
+    const eventIds = [await settle(t, actor!, await reportForDecision(t, id), outcome, note, now)];
+    const grouped = await t
+      .select({ id: reports.id })
+      .from(reports)
+      .where(and(eq(reports.duplicateOf, id), inArray(reports.status, [...OPEN_REPORT_STATUSES])))
+      .for('update');
+    for (const duplicate of grouped)
+      eventIds.push(
+        await settle(t, actor!, await reportForDecision(t, duplicate.id), outcome, note, now, id),
+      );
+    return eventIds;
+  });
+}
+
+/**
+ * Groups bug reports about the same problem under the oldest of them, with whatever was already
+ * grouped under any. Only waiting bugs: a closed one has told its reporter already.
+ */
+export async function groupBugs(db: AnyDb, actor: Actor | null, ids: string[]) {
+  authorize(actor, 'moderation:manage');
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .select({ id: reports.id, createdAt: reports.createdAt, duplicateOf: reports.duplicateOf })
+      .from(reports)
+      .where(
+        and(
+          inArray(reports.id, ids),
+          eq(reports.targetType, 'bug'),
+          inArray(reports.status, [...OPEN_REPORT_STATUSES]),
+        ),
+      )
+      .orderBy(asc(reports.id))
+      .for('update');
+    // One was closed, or grouped by another admin, since the list was read.
+    if (rows.length !== ids.length || rows.some((row) => row.duplicateOf))
+      throw new Invalid('ids', 'not_open');
+    const [first, ...others] = rows.sort((a, b) => +a.createdAt - +b.createdAt);
+    const moved = others.map((row) => row.id);
+    await tx
+      .update(reports)
+      .set({ duplicateOf: first.id })
+      .where(or(inArray(reports.id, moved), inArray(reports.duplicateOf, moved)));
+    return recordEvent(tx as unknown as AnyDb, {
+      type: 'BugsGrouped',
+      actorId: actor!.id,
+      payload: { reportId: first.id, groupedIds: moved, bug: true },
+    });
+  });
+}
+
+/** Takes one report out of its group, back to the list as a bug of its own. */
+export async function ungroupBug(db: AnyDb, actor: Actor | null, id: string) {
+  authorize(actor, 'moderation:manage');
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ groupId: reports.duplicateOf })
+      .from(reports)
+      .where(and(eq(reports.id, id), inArray(reports.status, [...OPEN_REPORT_STATUSES])))
+      .for('update');
+    if (!row?.groupId) throw new Invalid('id', 'not_open');
+    await tx.update(reports).set({ duplicateOf: null }).where(eq(reports.id, id));
+    return recordEvent(tx as unknown as AnyDb, {
+      type: 'BugUngrouped',
+      actorId: actor!.id,
+      payload: { reportId: id, groupId: row.groupId, bug: true },
+    });
   });
 }
 
@@ -681,6 +814,8 @@ export const AUDIT_EVENT_TYPES = [
   'ReportReviewing',
   'ReportResolved',
   'ReportDismissed',
+  'BugsGrouped',
+  'BugUngrouped',
   'AccountBanned',
   'AccountReinstated',
   'AccountBanLifted',
@@ -703,7 +838,7 @@ export const AUDIT_EVENT_TYPES = [
 
 /** The events each kind of decision is made of; `all` is every decision the log keeps. */
 const AUDIT_KIND_TYPES: Record<Exclude<AuditKind, 'all'>, readonly EventType[]> = {
-  reports: ['ReportReviewing', 'ReportResolved', 'ReportDismissed'],
+  reports: ['ReportReviewing', 'ReportResolved', 'ReportDismissed', 'BugsGrouped', 'BugUngrouped'],
   accounts: [
     'AccountBanned',
     'AccountReinstated',
@@ -821,6 +956,7 @@ export async function auditLog(db: AnyDb, actor: Actor | null, params: URLSearch
         name: typeof facts.name === 'string' ? facts.name : null,
         title: typeof facts.title === 'string' ? facts.title : null,
         reportId: typeof facts.reportId === 'string' ? facts.reportId : null,
+        bug: facts.bug === true,
         eventType: typeof facts.eventType === 'string' ? facts.eventType : null,
         section: typeof facts.section === 'string' ? facts.section : null,
         badgeId: typeof facts.badgeId === 'string' ? facts.badgeId : null,

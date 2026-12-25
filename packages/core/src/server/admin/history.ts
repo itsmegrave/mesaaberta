@@ -29,6 +29,8 @@ export type HistoryEntry = {
   changes: Changes | null;
   /** The badge a grant or a revocation is about. */
   badgeId: string | null;
+  /** A decision on a report of a site bug. */
+  bug: boolean;
 };
 
 /** `retentionDays`: events are deleted after it, so a history reaches back only that far. */
@@ -95,6 +97,7 @@ async function history(db: AnyDb, where: SQL | undefined): Promise<History> {
         changes?: Changes;
         autoClosed?: boolean;
         badgeId?: string;
+        bug?: boolean;
       };
       const subjectId = payload.profileId ?? payload.playerId;
       return {
@@ -109,6 +112,7 @@ async function history(db: AnyDb, where: SQL | undefined): Promise<History> {
         autoClosed: payload.autoClosed === true,
         changes: payload.changes ?? null,
         badgeId: payload.badgeId ?? null,
+        bug: payload.bug === true,
       };
     }),
   };

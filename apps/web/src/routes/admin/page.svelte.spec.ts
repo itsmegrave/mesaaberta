@@ -27,12 +27,14 @@ const show = (over = {}) =>
       suggestions: { platforms: 0, tags: 0 },
       attention: {
         reports: { oldestAt: null },
+        bugs: { oldestAt: null },
         posts: { count: 0, first: null },
         suggestions: { platforms: 0, tags: 0, duplicates: 0 },
       },
       recent: [],
       adminCounts: {
         reports: 0,
+        bugs: 0,
         queue: 0,
         connections: 0,
         events: 0,
@@ -134,6 +136,7 @@ describe('admin overview', () => {
     show({
       adminCounts: {
         reports: 2,
+        bugs: 0,
         queue: 0,
         connections: 0,
         events: 0,
@@ -144,6 +147,7 @@ describe('admin overview', () => {
       },
       attention: {
         reports: { oldestAt: new Date('2026-10-01T12:00:00Z') },
+        bugs: { oldestAt: null },
         posts: { count: 0, first: null },
         suggestions: { platforms: 1, tags: 2, duplicates: 1 },
       },

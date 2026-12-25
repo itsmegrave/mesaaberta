@@ -14,10 +14,16 @@ import type { Actor } from '@mesaaberta/core/server/auth/policy';
 import { Forbidden, Invalid, NotFound, RateLimited } from '@mesaaberta/core/server/errors';
 import { moderationHandler } from '@mesaaberta/core/server/events/moderation';
 import type { StoredEvent } from '@mesaaberta/core/server/events/types';
-import { fileReport, reportTargetsOf } from '@mesaaberta/core/server/moderation/reports';
+import {
+  fileBugReport,
+  fileReport,
+  reportTargetsOf,
+} from '@mesaaberta/core/server/moderation/reports';
 import {
   auditLog,
   closeReport,
+  groupBugs,
+  ungroupBug,
   listReports,
   banAccount,
   closeReportedTable,
@@ -27,6 +33,8 @@ import {
   revokeBan,
   startReview,
 } from '@mesaaberta/core/server/moderation/admin';
+import { bugReportSchema } from '@mesaaberta/core/moderation/reports';
+import { adminCounts } from '@mesaaberta/core/server/admin/counts';
 import { liftExpiredBans, stillBanned } from '@mesaaberta/core/server/moderation/bans';
 
 let test: Awaited<ReturnType<typeof createTestDb>>;
@@ -207,6 +215,120 @@ describe('reportTargetsOf', () => {
     const theGm = await reportTargetsOf(test.db, gm, table);
     expect(theGm.table).toBe(false);
     expect(theGm.people.map((person) => person.id).sort()).toEqual([id(2), id(3)].sort());
+  });
+});
+
+describe('fileBugReport', () => {
+  const bug = { details: 'O botão não faz nada.', page: '/t/mesa', browser: 'Firefox' };
+
+  it('puts the bug in the queue with its page and browser, and says it is a bug in both bells', async () => {
+    const { eventId } = await fileBugReport(test.db, member(2), bug);
+
+    const page = await listReports(test.db, admin, new URLSearchParams(), { bugs: true });
+    // Never in Denúncias, not even when asked for.
+    for (const query of ['', 'target=bug', 'status=all'])
+      expect((await listReports(test.db, admin, new URLSearchParams(query)))?.total).toBe(0);
+    expect(await adminCounts(test.db, [])).toMatchObject({ reports: 0, bugs: 1 });
+    expect(page?.rows).toHaveLength(1);
+    expect(page?.rows[0]).toMatchObject({
+      targetType: 'bug',
+      bugContext: { page: '/t/mesa', browser: 'Firefox' },
+    });
+    const reportId = page!.rows[0].id;
+    const detail = await reportDetail(test.db, admin, reportId);
+    expect(detail?.report.details).toBe(bug.details);
+    expect(detail?.can).toMatchObject({ close: true, ban: false, closeTable: false });
+
+    await moderationHandler.handle(await stored(eventId), test.db);
+    const told = await test.db.select().from(notifications);
+    expect(told.map((row) => row.recipientId).sort()).toEqual([admin.id, otherAdmin.id].sort());
+    expect(told[0]).toMatchObject({
+      type: 'report_filed_admin',
+      link: `/admin/bugs/${reportId}`,
+      metadata: { reportId, bug: 'true' },
+    });
+
+    await test.db.delete(notifications);
+    const [closedEvent] = await closeReport(test.db, admin, reportId, 'resolved', '');
+    await moderationHandler.handle(await stored(closedEvent), test.db);
+    const [answer] = await test.db.select().from(notifications);
+    expect(answer).toMatchObject({
+      recipientId: member(2).id,
+      type: 'report_resolved',
+      metadata: { bug: 'true' },
+    });
+  });
+
+  it('groups reports of one problem: one row, one count, and closing it answers everyone', async () => {
+    const list = async () =>
+      (await listReports(test.db, admin, new URLSearchParams(), { bugs: true }))!;
+    for (const n of [2, 3, 5]) await fileBugReport(test.db, member(n), bug);
+    const ids = (await list()).rows.map((row) => row.id).reverse();
+
+    await expect(groupBugs(test.db, member(2), ids)).rejects.toBeInstanceOf(Forbidden);
+    // Two groupings: what was under the second bug follows it to the oldest one.
+    await groupBugs(test.db, admin, ids.slice(1));
+    await groupBugs(test.db, admin, ids.slice(0, 2));
+
+    expect((await list()).rows).toMatchObject([{ id: ids[0], grouped: 3 }]);
+    expect((await adminCounts(test.db, [])).bugs).toBe(1);
+    const detail = await reportDetail(test.db, admin, ids[0]);
+    expect(detail?.bugReports.map((row) => row.id)).toEqual(ids);
+    await expect(groupBugs(test.db, admin, ids.slice(1))).rejects.toBeInstanceOf(Invalid);
+    // One of the group is never answered on its own, even from a page opened before the grouping.
+    await expect(closeReport(test.db, admin, ids[1], 'resolved', '')).rejects.toBeInstanceOf(
+      Invalid,
+    );
+    await expect(startReview(test.db, admin, ids[1])).rejects.toBeInstanceOf(Invalid);
+
+    await ungroupBug(test.db, admin, ids[2]);
+    expect((await list()).total).toBe(2);
+    const log = await auditLog(test.db, admin, new URLSearchParams('kind=reports'));
+    expect(log?.rows.map((row) => [row.type, row.reportId, row.bug])).toEqual([
+      ['BugUngrouped', ids[2], true],
+      ['BugsGrouped', ids[0], true],
+      ['BugsGrouped', ids[1], true],
+    ]);
+
+    const closed = await closeReport(test.db, admin, ids[0], 'resolved', '');
+    const told = await Promise.all(closed.map(stored));
+    expect(told.map((event) => event.payload)).toEqual([
+      { reportId: ids[0], reporterId: member(2).id, bug: true },
+      { reportId: ids[1], reporterId: member(3).id, bug: true },
+    ]);
+    expect((await list()).rows.map((row) => row.id)).toEqual([ids[2]]);
+    await expect(groupBugs(test.db, admin, [ids[0], ids[2]])).rejects.toBeInstanceOf(Invalid);
+    await expect(ungroupBug(test.db, admin, ids[1])).rejects.toBeInstanceOf(Invalid);
+  });
+
+  it('takes a second bug on the same page, up to its own limit, apart from the reports of people', async () => {
+    const table = await makeTable();
+    for (let n = 0; n < 10; n++) await fileBugReport(test.db, member(2), bug);
+
+    await expect(fileBugReport(test.db, member(2), bug)).rejects.toBeInstanceOf(RateLimited);
+    await fileReport(test.db, member(2), table.slug, { ...tableReport, details: '' });
+  });
+
+  it('is for active members only', async () => {
+    await expect(fileBugReport(test.db, null, bug)).rejects.toThrow();
+    await expect(
+      fileBugReport(test.db, { ...member(2), status: 'suspended' }, bug),
+    ).rejects.toBeInstanceOf(Forbidden);
+  });
+
+  it('links an admin only to a page of this site', () => {
+    const accepts = (page: string) => bugReportSchema.safeParse({ details: 'x', page }).success;
+    for (const page of ['/', '/t/mesa', '/u/ana/review/2026']) expect(accepts(page)).toBe(true);
+    for (const page of [
+      '',
+      't/mesa',
+      '//evil.example',
+      '/\\evil.example',
+      '/\t/evil.example',
+      'https://evil.example',
+      'javascript:alert(1)',
+    ])
+      expect(accepts(page)).toBe(false);
   });
 });
 
@@ -621,7 +743,7 @@ describe('moderationHandler', () => {
     await fileReport(test.db, member(2), table.slug, { ...tableReport, details: '' });
     const { id: reportId } = await reportRow();
 
-    const eventId = await closeReport(test.db, admin, reportId, 'dismissed', '');
+    const [eventId] = await closeReport(test.db, admin, reportId, 'dismissed', '');
     await moderationHandler.handle(await stored(eventId), test.db);
 
     const rows = await test.db.select().from(notifications);

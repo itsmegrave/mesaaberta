@@ -1,6 +1,7 @@
 /** The counts beside the admin sections, as `adminCounts` answers them. */
 export type WaitingCounts = {
   reports: number;
+  bugs: number;
   queue: number;
   connections: number;
   partners: number;
@@ -15,6 +16,7 @@ export type WaitingCounts = {
  */
 export const waitingOnAdmin = (counts: WaitingCounts) =>
   counts.reports +
+  counts.bugs +
   counts.queue +
   counts.connections +
   counts.partners +

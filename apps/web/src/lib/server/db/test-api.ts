@@ -17,6 +17,7 @@ import { crowdfundingRoutes } from '../../../../../api/src/crowdfundings';
 import { placeRoutes } from '../../../../../api/src/places';
 import { profileRoutes } from '../../../../../api/src/profiles';
 import { readRoutes } from '../../../../../api/src/reads';
+import { reportRoutes } from '../../../../../api/src/reports';
 
 /**
  * For specs only: an access token the api's stand-in Supabase answers as this user's, for the routes
@@ -68,6 +69,7 @@ export function apiOver(db: AnyDb, env: Record<string, string> = {}) {
     ['/v1/account', accountRoutes(open)],
     ['/v1/partners', partnerRoutes(open)],
     ['/v1/places', placeRoutes(open)],
+    ['/v1/reports', reportRoutes(open)],
     ['/v1/crowdfundings', crowdfundingRoutes(open)],
     ['/v1/auth', authRoutes(open, undefined, { request: supabaseUser })],
     // After every `/v1/admin/<area>` above: an installed extension's admin routes.

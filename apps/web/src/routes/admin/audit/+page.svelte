@@ -52,11 +52,15 @@
     const name = entry.name ?? '';
     switch (entry.type) {
       case 'ReportReviewing':
-        return m.audit_report_reviewing();
+        return entry.bug ? m.audit_bug_reviewing() : m.audit_report_reviewing();
       case 'ReportResolved':
-        return m.audit_report_resolved();
+        return entry.bug ? m.audit_bug_resolved() : m.audit_report_resolved();
       case 'ReportDismissed':
-        return m.audit_report_dismissed();
+        return entry.bug ? m.audit_bug_dismissed() : m.audit_report_dismissed();
+      case 'BugsGrouped':
+        return m.audit_bugs_grouped();
+      case 'BugUngrouped':
+        return m.audit_bug_ungrouped();
       case 'AccountBanned':
         return m.audit_account_banned({ user });
       case 'AccountReinstated':
@@ -145,7 +149,8 @@
                 {#if entry.reportId}
                   <a
                     class="ml-1 anchor text-sm font-normal"
-                    href={`/admin/reports/${entry.reportId}`}>{m.admin_audit_see_report()}</a
+                    href={`/admin/${entry.bug ? 'bugs' : 'reports'}/${entry.reportId}`}
+                    >{entry.bug ? m.admin_audit_see_bug() : m.admin_audit_see_report()}</a
                   >
                 {/if}
               </p>

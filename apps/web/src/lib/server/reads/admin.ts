@@ -4,6 +4,8 @@ import { requireAdmin } from '../admin-access';
 import type { adminOverview } from '@mesaaberta/core/server/admin/queries';
 import { readFromApi } from '../api-read';
 
+const dateOf = (value: Date | string | null) => (value ? new Date(value) : null);
+
 export async function read({ locals, setHeaders }: RequestEvent) {
   await requireAdmin(locals);
   setHeaders({ 'cache-control': 'private, no-store' });
@@ -18,12 +20,8 @@ export async function read({ locals, setHeaders }: RequestEvent) {
     ...remote,
     attention: {
       ...remote.attention,
-      reports: {
-        ...remote.attention.reports,
-        oldestAt: remote.attention.reports.oldestAt
-          ? new Date(remote.attention.reports.oldestAt)
-          : null,
-      },
+      reports: { oldestAt: dateOf(remote.attention.reports.oldestAt) },
+      bugs: { oldestAt: dateOf(remote.attention.bugs.oldestAt) },
     },
     recent: remote.recent.map((row) => ({ ...row, startsAt: new Date(row.startsAt) })),
     updatedAt: new Date(remote.updatedAt),

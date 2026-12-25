@@ -136,8 +136,9 @@
 >
   {#snippet title()}<UserText text={titleText} {username} />{/snippet}
   <MAForm method="POST" {action} onsubmit={form.submit} class="mt-4 grid gap-4">
-    {#each Object.keys(fields) as name (name)}
-      <input type="hidden" {name} value={data[name]} />
+    <!-- From the page, not the form's first copy: the page is reused when another report opens. -->
+    {#each Object.entries(fields) as [name, value] (name)}
+      <input type="hidden" {name} {value} />
     {/each}
     {#if durations && choices.length === 1}
       <input type="hidden" name="duration" value={choices[0]} />

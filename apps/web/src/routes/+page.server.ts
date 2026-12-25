@@ -1,6 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { loadRead } from '#lib/server/reads/load.js';
+import { bugReportSchema } from '@mesaaberta/core/moderation/reports';
+import { bugReportsEnabled } from '#lib/server/bug-reports.js';
 import { followAction } from '#lib/server/follows/action.js';
+import { moderationAction } from '#lib/server/moderation/form-action.js';
 import { signedInHomeEnabled } from '#lib/server/profile/signed-in-home.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -20,4 +23,10 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
   // Seguir next to the people "Você já jogou com" suggests.
   follow: followAction,
+  // "Relatar bug", posted here from every page.
+  reportBug: moderationAction(bugReportSchema, ['details', 'page'], {
+    path: '/v1/reports/bug',
+    body: (data, { request }) => ({ ...data, browser: request.headers.get('user-agent') ?? '' }),
+    allow: async ({ locals }) => bugReportsEnabled(locals, await locals.getProfile()),
+  }),
 };

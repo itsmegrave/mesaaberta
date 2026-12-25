@@ -170,11 +170,16 @@ export type DomainEvent =
   | { type: 'CatalogEntryDisabled'; payload: CatalogDecision }
   // A member reported a table or a player. The details stay on the report row, admins only.
   | { type: 'ReportFiled'; payload: ReportFiled }
+  | { type: 'BugReported'; payload: { reportId: string } }
   // An admin took a report up, or closed it. `reporterId` is who hears the outcome; the reported
   // party is never told who reported them.
   | { type: 'ReportReviewing'; payload: ReportClosure }
   | { type: 'ReportResolved'; payload: ReportClosure }
   | { type: 'ReportDismissed'; payload: ReportClosure }
+  // An admin joined bug reports under one (`reportId`), or took one out of it. Nobody is told; the
+  // record is for the audit log, since the group decides who hears a closing.
+  | { type: 'BugsGrouped'; payload: { reportId: string; groupedIds: string[]; bug: true } }
+  | { type: 'BugUngrouped'; payload: { reportId: string; groupId: string; bug: true } }
   // A member added a crowdfunding campaign. It is public at once; nobody is told.
   | { type: 'CrowdfundingAdded'; payload: CrowdfundingFact }
   | {
@@ -398,7 +403,8 @@ export type PartnerInvitationFact = PartnerFact & {
   invitationId: string;
 };
 
-export type ReportClosure = { reportId: string; reporterId: string };
+/** `bug`: the report was about the site itself, so it is worded and linked as a bug. */
+export type ReportClosure = { reportId: string; reporterId: string; bug?: true };
 
 export type CatalogDecision = {
   /** `placeTag` is a place's tag (`place_features`); the rest are what tables pick. */

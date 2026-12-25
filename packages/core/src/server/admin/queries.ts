@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne, sql, type SQL } from 'drizzle-orm';
 import { OPEN_REPORT_STATUSES } from '../../moderation/reports';
 import type { AnyDb } from '@mesaaberta/core/server/db/client';
 import {
@@ -100,11 +100,23 @@ export async function adminOverview(db: AnyDb, now = new Date()) {
       })
       .from(playerRatings),
   ]);
-  const [oldestReport, uncertainPosts, suggestions, recent] = await Promise.all([
+  const [oldestReport, oldestBug, uncertainPosts, suggestions, recent] = await Promise.all([
     db
       .select({ createdAt: reports.createdAt })
       .from(reports)
-      .where(inArray(reports.status, [...OPEN_REPORT_STATUSES]))
+      .where(and(inArray(reports.status, [...OPEN_REPORT_STATUSES]), ne(reports.targetType, 'bug')))
+      .orderBy(asc(reports.createdAt))
+      .limit(1),
+    db
+      .select({ createdAt: reports.createdAt })
+      .from(reports)
+      .where(
+        and(
+          inArray(reports.status, [...OPEN_REPORT_STATUSES]),
+          eq(reports.targetType, 'bug'),
+          isNull(reports.duplicateOf),
+        ),
+      )
       .orderBy(asc(reports.createdAt))
       .limit(1),
     db
@@ -140,6 +152,7 @@ export async function adminOverview(db: AnyDb, now = new Date()) {
     // waiting for its GM to confirm is the GM's to do, not an admin's, so it is not listed here.
     attention: {
       reports: { oldestAt: oldestReport[0]?.createdAt ?? null },
+      bugs: { oldestAt: oldestBug[0]?.createdAt ?? null },
       posts: { count: uncertainPosts.length, first: uncertainPosts[0]?.title ?? null },
       suggestions: {
         platforms: suggestions.filter((entry) => entry.kind === 'platform').length,

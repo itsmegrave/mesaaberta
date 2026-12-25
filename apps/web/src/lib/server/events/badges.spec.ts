@@ -409,6 +409,14 @@ describe('badges-v1, phase 2', () => {
         .returning({ id: reports.id });
     await file('resolved');
     await file('resolved');
+    // A site bug that got fixed is not guarding the tables.
+    await test.db.insert(reports).values({
+      reporterId: p1,
+      targetType: 'bug',
+      targetId: id(95),
+      reason: 'other',
+      status: 'resolved',
+    });
     const [dismissed] = await file('dismissed');
     const resolved = (reportId: string) =>
       stored({ type: 'ReportResolved', payload: { reportId, reporterId: p1 } });

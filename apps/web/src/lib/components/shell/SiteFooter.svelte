@@ -1,6 +1,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
+  import { bugReport } from '#lib/bug-report.js';
+  import MAButton from '#lib/components/ui/MAButton.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import TableLogo from '#lib/components/ui/TableLogo.svelte';
   import { footerNotes } from '#lib/extensions/panels.js';
@@ -27,6 +29,8 @@
     /** Whether a blog post is out: the Blog link shows only then. */
     blogLive?: boolean;
   } = $props();
+
+  const bug = bugReport();
 
   // `route` is the list's route id (its group included), `items` where the section's own pages
   // live under its letter (`/t/<slug>`). The directories follow, each while it is on.
@@ -174,6 +178,13 @@
             class="inline-flex min-h-11 items-center text-sm text-muted hover:text-surface-950-50 md:min-h-0"
             >{m.blog_title()}</a
           >{/if}
+        {#if bug?.available}
+          <MAButton
+            size="custom"
+            class="inline-flex min-h-11 items-center self-start text-sm text-muted hover:text-surface-950-50 md:min-h-0"
+            onclick={bug.open}>{m.bug_report_trigger()}</MAButton
+          >
+        {/if}
         <p class="text-sm leading-relaxed text-muted">
           {m.footer_help()}
           <a href="mailto:{site.CONTACT_EMAIL}" class="{strong} whitespace-nowrap"

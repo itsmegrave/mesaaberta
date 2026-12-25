@@ -7,6 +7,7 @@ import {
   follows,
   gmInviteBlocks,
   playerInvitations,
+  reports,
   gameTables,
   gmScores,
   messages,
@@ -200,49 +201,66 @@ export async function exportAccount(db: AnyDb, userId: string, email: string, no
       .orderBy(asc(playerRatings.createdAt)),
   ]);
 
-  const [invitationsReceived, invitationsSent, invitationBlocks, favoriteSystems, following] =
-    await Promise.all([
-      db
-        .select({
-          id: playerInvitations.id,
-          tableId: playerInvitations.tableId,
-          gmId: playerInvitations.gmId,
-          status: playerInvitations.status,
-          createdAt: playerInvitations.createdAt,
-          expiresAt: playerInvitations.expiresAt,
-          respondedAt: playerInvitations.respondedAt,
-          cancellationReason: playerInvitations.cancellationReason,
-        })
-        .from(playerInvitations)
-        .where(eq(playerInvitations.playerId, userId)),
-      db
-        .select({
-          id: playerInvitations.id,
-          tableId: playerInvitations.tableId,
-          status: playerInvitations.status,
-          createdAt: playerInvitations.createdAt,
-          expiresAt: playerInvitations.expiresAt,
-        })
-        .from(playerInvitations)
-        .where(eq(playerInvitations.gmId, userId)),
-      db
-        .select({ gmId: gmInviteBlocks.gmId, createdAt: gmInviteBlocks.createdAt })
-        .from(gmInviteBlocks)
-        .where(eq(gmInviteBlocks.playerId, userId)),
-      db
-        .select({ system: systems.name, createdAt: profileFavoriteSystems.createdAt })
-        .from(profileFavoriteSystems)
-        .innerJoin(systems, eq(profileFavoriteSystems.systemId, systems.id))
-        .where(eq(profileFavoriteSystems.profileId, userId))
-        .orderBy(asc(systems.position), asc(systems.name)),
-      // Who the person follows, by their public @. Who follows them is those people's data.
-      db
-        .select({ username: profiles.username, createdAt: follows.createdAt })
-        .from(follows)
-        .innerJoin(profiles, eq(follows.followeeId, profiles.id))
-        .where(eq(follows.followerId, userId))
-        .orderBy(asc(follows.createdAt)),
-    ]);
+  const [
+    invitationsReceived,
+    invitationsSent,
+    invitationBlocks,
+    favoriteSystems,
+    following,
+    bugReports,
+  ] = await Promise.all([
+    db
+      .select({
+        id: playerInvitations.id,
+        tableId: playerInvitations.tableId,
+        gmId: playerInvitations.gmId,
+        status: playerInvitations.status,
+        createdAt: playerInvitations.createdAt,
+        expiresAt: playerInvitations.expiresAt,
+        respondedAt: playerInvitations.respondedAt,
+        cancellationReason: playerInvitations.cancellationReason,
+      })
+      .from(playerInvitations)
+      .where(eq(playerInvitations.playerId, userId)),
+    db
+      .select({
+        id: playerInvitations.id,
+        tableId: playerInvitations.tableId,
+        status: playerInvitations.status,
+        createdAt: playerInvitations.createdAt,
+        expiresAt: playerInvitations.expiresAt,
+      })
+      .from(playerInvitations)
+      .where(eq(playerInvitations.gmId, userId)),
+    db
+      .select({ gmId: gmInviteBlocks.gmId, createdAt: gmInviteBlocks.createdAt })
+      .from(gmInviteBlocks)
+      .where(eq(gmInviteBlocks.playerId, userId)),
+    db
+      .select({ system: systems.name, createdAt: profileFavoriteSystems.createdAt })
+      .from(profileFavoriteSystems)
+      .innerJoin(systems, eq(profileFavoriteSystems.systemId, systems.id))
+      .where(eq(profileFavoriteSystems.profileId, userId))
+      .orderBy(asc(systems.position), asc(systems.name)),
+    // Who the person follows, by their public @. Who follows them is those people's data.
+    db
+      .select({ username: profiles.username, createdAt: follows.createdAt })
+      .from(follows)
+      .innerJoin(profiles, eq(follows.followeeId, profiles.id))
+      .where(eq(follows.followerId, userId))
+      .orderBy(asc(follows.createdAt)),
+    // The site bugs the person reported, with the page and the browser that went along.
+    db
+      .select({
+        details: reports.details,
+        context: reports.bugContext,
+        status: reports.status,
+        createdAt: reports.createdAt,
+      })
+      .from(reports)
+      .where(and(eq(reports.reporterId, userId), eq(reports.targetType, 'bug')))
+      .orderBy(asc(reports.createdAt)),
+  ]);
   return {
     invitationsReceived,
     invitationsSent,
@@ -261,6 +279,7 @@ export async function exportAccount(db: AnyDb, userId: string, email: string, no
     playerRatingsReceived,
     favoriteSystems,
     following,
+    bugReports,
   };
 }
 
@@ -344,6 +363,11 @@ export async function closeAccount(
           t.select({ id: gameTables.id }).from(gameTables).where(eq(gameTables.gmId, userId)),
         ),
       );
+    // Their bug reports keep their place in the queue, without the text, the page or the browser.
+    await t
+      .update(reports)
+      .set({ details: '', bugContext: null })
+      .where(and(eq(reports.reporterId, userId), eq(reports.targetType, 'bug')));
     await eraseMessagesOf(t, userId);
     await eraseMatchesOf(t, userId);
     // What extensions keep about the person (a poll's votes): the profile row stays, so no cascade.

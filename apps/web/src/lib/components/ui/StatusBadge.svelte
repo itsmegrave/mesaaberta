@@ -28,6 +28,10 @@
     | 'report:reviewing'
     | 'report:resolved'
     | 'report:dismissed'
+    | 'bug:open'
+    | 'bug:reviewing'
+    | 'bug:resolved'
+    | 'bug:dismissed'
     | 'crowdfunding:upcoming'
     | 'crowdfunding:running'
     | 'crowdfunding:ended'
@@ -150,6 +154,13 @@
     'report:resolved': { label: () => m.report_status_resolved(), dot: 'bg-success-500' },
     'report:dismissed': {
       label: () => m.report_status_dismissed(),
+      dot: 'border-2 border-surface-500 bg-transparent',
+    },
+    'bug:open': { label: () => m.bug_status_open(), dot: 'bg-error-500' },
+    'bug:reviewing': { label: () => m.report_status_reviewing(), dot: 'bg-warning-500' },
+    'bug:resolved': { label: () => m.bug_status_resolved(), dot: 'bg-success-500' },
+    'bug:dismissed': {
+      label: () => m.bug_status_dismissed(),
       dot: 'border-2 border-surface-500 bg-transparent',
     },
     // A campaign's situation is worked out from its dates; an admin's removal is the only one stored.

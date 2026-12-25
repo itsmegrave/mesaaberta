@@ -53,6 +53,7 @@ test('the admin pages follow the rules', async ({ page }) => {
     '/admin/catalog',
     '/admin/queue',
     '/admin/reports',
+    '/admin/bugs',
     '/admin/audit',
     '/admin/notifications',
   ]) {

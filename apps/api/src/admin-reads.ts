@@ -104,6 +104,14 @@ export function adminReadRoutes(open: Open = createDb) {
     return list ? c.json(list) : c.json({ error: 'not_found' }, 404);
   });
 
+  // The bugs people reported on the site, with the same filters.
+  app.get('/bugs', async (c) => {
+    const list = await listReports(c.get('db'), c.get('actor'), new URL(c.req.url).searchParams, {
+      bugs: true,
+    });
+    return list ? c.json(list) : c.json({ error: 'not_found' }, 404);
+  });
+
   app.get('/reports/:id', async (c) => {
     if (!uuid.safeParse(c.req.param('id')).success) return c.json({ error: 'not_found' }, 404);
     const report = await reportDetail(c.get('db'), c.get('actor'), c.req.param('id'));

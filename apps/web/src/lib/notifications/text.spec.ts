@@ -164,6 +164,15 @@ describe('notificationText', () => {
     expect(notificationText(reminder({}))).toBe('A sessão de Mesa do Dragão está chegando.');
   });
 
+  it('words a bug report apart from a report about a person or a table', () => {
+    const text = (type: string, metadata = {}) => notificationText(shown({ type, metadata }));
+    const bug = { bug: 'true' };
+    expect(text('report_filed_admin', bug)).toMatch(/bug/i);
+    expect(text('report_filed_admin')).not.toMatch(/bug/i);
+    expect(text('report_resolved', bug)).toMatch(/bug/i);
+    expect(text('report_resolved')).not.toMatch(/bug/i);
+  });
+
   it('says someone when the account behind it is gone', () => {
     expect(notificationText(shown({ type: 'player_left' }))).toBe('Alguém saiu de Mesa do Dragão.');
   });

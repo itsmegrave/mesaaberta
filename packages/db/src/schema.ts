@@ -8,7 +8,7 @@ import { WIDGET_STATUSES } from './widget-status';
 import { CROWDFUNDING_STATUSES, LISTING_STATUSES } from './listing-status';
 import { REGISTRATION_STATUSES, SESSION_SIGNUP_STATUSES } from './seat-status';
 import { EVENT_REVIEWS } from './event-review';
-import type { ReportExcerpt } from './report-excerpt';
+import type { BugContext, ReportExcerpt } from './report-excerpt';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -1097,6 +1097,7 @@ export const reportTarget = pgEnum('report_target', [
   'message',
   'person',
   'place',
+  'bug',
 ]);
 export const reportReason = pgEnum('report_reason', [
   'spam',
@@ -1143,6 +1144,13 @@ export const reports = pgTable(
     // A `message` or `person` report: a copy of the messages the reporter saw, taken when they
     // reported (`ReportExcerpt`). An admin reads this, never the conversation itself.
     excerpt: jsonb('excerpt').$type<ReportExcerpt>(),
+    // A `bug` report: the page it was made on and the browser. Its `target_id` is the report's own id.
+    bugContext: jsonb('bug_context').$type<BugContext>(),
+    // A `bug` report an admin grouped under another one about the same problem. Always points at the
+    // group's first report, never at one that is itself grouped.
+    duplicateOf: uuid('duplicate_of').references((): AnyPgColumn => reports.id, {
+      onDelete: 'set null',
+    }),
     ...timestamps,
   },
   (report) => [
@@ -1154,6 +1162,7 @@ export const reports = pgTable(
     index('reports_status_created_idx').on(report.status, report.createdAt),
     index('reports_subject_idx').on(report.subjectId),
     index('reports_table_idx').on(report.tableId),
+    index('reports_duplicate_of_idx').on(report.duplicateOf),
     // Mirror REPORT_DETAILS_MAX and RESOLUTION_NOTE_MAX in apps/web/src/lib/moderation/reports.
     check('reports_details_length', sql`char_length(${report.details}) <= 1000`),
     check('reports_resolution_note_length', sql`char_length(${report.resolutionNote}) <= 1000`),

@@ -12,6 +12,7 @@ import {
   profiles,
   ratings,
   registrations,
+  reports,
   systems,
   userBadges,
 } from '@mesaaberta/core/server/db/schema';
@@ -204,6 +205,32 @@ describe('exportAccount messages', () => {
       expect.objectContaining({ kind: 'table', table: 'Chat da mesa', body: 'oi, mestre' }),
     ]);
     expect(JSON.stringify(data)).not.toContain('segredo do bruno');
+  });
+});
+
+describe('bug reports', () => {
+  it('are in the export, and lose the text, the page and the browser when the account closes', async () => {
+    const reporter = id(60);
+    await test.db.insert(profiles).values({ id: reporter, username: 'relatora' });
+    const bugContext = { page: '/u/ana', browser: 'Firefox' };
+    await test.db.insert(reports).values({
+      reporterId: reporter,
+      targetType: 'bug',
+      targetId: id(61),
+      reason: 'other',
+      details: 'O botão sumiu',
+      bugContext,
+    });
+
+    const { bugReports } = await exportAccount(test.db, reporter, 'r@example.com');
+    expect(bugReports).toEqual([
+      expect.objectContaining({ details: 'O botão sumiu', context: bugContext }),
+    ]);
+    expect((await exportAccount(test.db, other, 'b@example.com')).bugReports).toEqual([]);
+
+    await closeAccount(test.db, reporter);
+    const [kept] = await test.db.select().from(reports).where(eq(reports.reporterId, reporter));
+    expect(kept).toMatchObject({ details: '', bugContext: null, status: 'open' });
   });
 });
 

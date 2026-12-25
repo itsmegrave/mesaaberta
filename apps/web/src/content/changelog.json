@@ -5,6 +5,11 @@
     "summary": "Em Minhas mesas, dizer que uma sessão não aconteceu encerrava a mesa inteira, mesmo com outras sessões marcadas.",
     "changes": [
       {
+        "kind": "new",
+        "title": "Botão “Relatar bug”",
+        "description": "Ele fica no topo das páginas de mesas, perfis, lugares e parceiros, no menu da conta e no rodapé. Conte o que aconteceu; o endereço da página e o navegador vão junto, e você recebe um aviso quando o relato for analisado."
+      },
+      {
         "kind": "fixed",
         "title": "Pular a sessão ou encerrar a mesa",
         "description": "Em campanhas, aventuras e Campanha aberta, “Não aconteceu” agora pergunta o que fazer: pular só aquela sessão e seguir para a próxima data, ou encerrar a mesa."

@@ -26,6 +26,7 @@ vi.mock('$app/state', () => ({
       viewer: { timezone: 'America/Sao_Paulo' },
       adminCounts: {
         reports: 3,
+        bugs: 0,
         queue: 2,
         connections: 1,
         events: 0,
@@ -243,6 +244,7 @@ describe('admin pages on a phone', () => {
         suggestions: { platforms: 1, tags: 2 },
         attention: {
           reports: { oldestAt: new Date('2026-10-01T12:00:00Z') },
+          bugs: { oldestAt: null },
           posts: { count: 1, first: long },
           suggestions: { platforms: 1, tags: 2, duplicates: 1 },
         },
@@ -262,6 +264,7 @@ describe('admin pages on a phone', () => {
         ],
         adminCounts: {
           reports: 3,
+          bugs: 0,
           queue: 2,
           connections: 1,
           events: 0,

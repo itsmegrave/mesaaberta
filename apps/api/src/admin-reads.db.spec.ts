@@ -61,6 +61,14 @@ describe('GET /v1/admin-reads', () => {
     );
   });
 
+  it('bugs answers the page, only to an admin, and 404 past the last one', async () => {
+    const answer = await get('/bugs');
+    expect(answer.status).toBe(200);
+    expect(await answer.json()).toMatchObject({ rows: [], total: 0, status: 'waiting' });
+    expect((await get('/bugs', member)).status).toBe(403);
+    expect((await get('/bugs?page=9')).status).toBe(404);
+  });
+
   it('tables answers what the in-process list builds for the same filters', async () => {
     const answer = await get('/tables');
     expect(answer.status).toBe(200);

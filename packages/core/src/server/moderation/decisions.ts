@@ -11,6 +11,7 @@ import {
   closeReportSchema,
   closeTableByIdSchema,
   closeTableSchema,
+  groupBugsSchema,
   partnerTypesSchema,
   removeCrowdfundingSchema,
   removePartnerSchema,
@@ -37,8 +38,10 @@ import {
   closeReport,
   closeReportedTable,
   closeTableByAdmin,
+  groupBugs,
   revokeBan,
   startReview,
+  ungroupBug,
 } from './admin';
 import { reportSubject } from './reports';
 
@@ -82,6 +85,15 @@ export const moderationDecisions = {
   'report.dismiss': decision({
     schema: closeReportSchema,
     apply: (db, actor, { id, note }) => closeReport(db, actor, id, 'dismissed', note),
+  }),
+  // Bugs about the same problem, from `/admin/bugs`.
+  'bug.group': decision({
+    schema: groupBugsSchema,
+    apply: (db, actor, { ids }) => groupBugs(db, actor, ids),
+  }),
+  'bug.ungroup': decision({
+    schema: reportIdSchema,
+    apply: (db, actor, { id }) => ungroupBug(db, actor, id),
   }),
   // A table report: close the table, with the justification its GM reads.
   'report.closeTable': decision({

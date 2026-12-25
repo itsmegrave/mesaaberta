@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { requireAdmin } from '#lib/server/admin-access.js';
 import { requireUser } from '#lib/server/auth/guard.js';
 import type { reportDetail } from '@mesaaberta/core/server/moderation/admin';
@@ -21,6 +21,10 @@ export const load: PageServerLoad = async ({ locals, params, url, setHeaders }) 
     user.id,
     `/v1/admin-reads/reports/${encodeURIComponent(params.id)}`,
   );
+  // `/admin/bugs/[id]` loads through here too; a bug opened as a report goes to its own page.
+  if (report.report.targetType === 'bug' && url.pathname.startsWith('/admin/reports/')) {
+    redirect(303, `/admin/bugs/${params.id}`);
+  }
   return { report: revivedDates(report) };
 };
 

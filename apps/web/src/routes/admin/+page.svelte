@@ -121,7 +121,7 @@
     href: string;
   };
   const attention = $derived.by(() => {
-    const { reports, posts, suggestions } = data.attention;
+    const { reports, bugs, posts, suggestions } = data.attention;
     const found: Attention[] = [];
     const waitingReports = counts.current.reports;
     if (reports.oldestAt)
@@ -134,6 +134,15 @@
           date: shortDate(reports.oldestAt, locale, zone),
         }),
         href: '/admin/reports',
+      });
+    if (bugs.oldestAt)
+      found.push({
+        id: 'bugs',
+        icon: 'game-icons:ladybug',
+        title: m.admin_attention_bugs(),
+        count: counts.current.bugs,
+        detail: m.admin_attention_bugs_detail({ date: shortDate(bugs.oldestAt, locale, zone) }),
+        href: '/admin/bugs',
       });
     if (posts.count > 0)
       found.push({

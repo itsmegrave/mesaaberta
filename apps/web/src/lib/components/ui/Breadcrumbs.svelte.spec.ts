@@ -1,7 +1,10 @@
 import { page } from 'vitest/browser';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Breadcrumbs from './Breadcrumbs.svelte';
+
+const bug = vi.hoisted(() => ({ available: false, open: vi.fn() }));
+vi.mock('#lib/bug-report.js', () => ({ bugReport: () => bug }));
 
 const trail = () => page.getByRole('navigation', { name: 'Trilha de navegação' });
 
@@ -93,5 +96,18 @@ describe('Breadcrumbs', () => {
     expect(trail().getByText('Editar mesa').elements()).toHaveLength(1);
     expect(trail().getByText('Minhas mesas').elements()).toHaveLength(1);
     expect(trail().element().querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+  });
+
+  it('ends with "Relatar bug", only where the layout offers it', async () => {
+    const button = page.getByRole('button', { name: 'Relatar bug' });
+    const off = await render(Breadcrumbs, { items: [{ label: 'Mesas' }] });
+    await expect.element(trail()).toBeInTheDocument();
+    expect(button.elements()).toHaveLength(0);
+    await off.unmount();
+
+    bug.available = true;
+    await render(Breadcrumbs, { items: [{ label: 'Mesas' }] });
+    await button.click();
+    expect(bug.open).toHaveBeenCalledOnce();
   });
 });
