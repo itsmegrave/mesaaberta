@@ -53,6 +53,22 @@ describe('SearchSelect.svelte on a wide screen, with a search', () => {
     await expect.element(page.getByRole('option', { name: 'Ordem Paranormal' })).toBeVisible();
   });
 
+  it('tells screen readers in Portuguese how many options match, the undrawn ones included', async () => {
+    const many = Array.from({ length: 100 }, (_, n) => ({ name: `Sistema ${n}`, slug: `s-${n}` }));
+    render(SearchSelect, { ...searching, items: [...items, ...many] });
+    const announced = () =>
+      [...document.querySelectorAll('[aria-live="polite"]')].map((region) => region.textContent);
+
+    await input().fill('sistema');
+    await expect.poll(announced, { timeout: 4000 }).toContain('100 resultados');
+
+    await input().fill('sistema 42');
+    await expect.poll(announced, { timeout: 4000 }).toContain('1 resultado');
+
+    await input().fill('gurps');
+    await expect.poll(announced, { timeout: 4000 }).toContain('Nada encontrado com esse nome.');
+  });
+
   it('says so when nothing matches', async () => {
     render(SearchSelect, searching);
 

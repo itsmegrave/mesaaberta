@@ -284,6 +284,14 @@
     {required}
     {invalid}
     {disabled}
+    translations={{
+      // Read out by screen readers. The library's own texts are in English, and it counts only the
+      // options drawn.
+      noResults: m.search_select_none(),
+      resultsCount: (count) => m.search_select_results({ count: count + select.hidden }),
+      highlightedItem: ({ label, selected }) =>
+        selected ? m.search_select_chosen({ name: label }) : label,
+    }}
     ids={{ input: id }}
     openOnClick
     closeOnSelect={!multiple}

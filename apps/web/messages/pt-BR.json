@@ -342,6 +342,17 @@
   "tables_filter_modality_all": "Todas",
   "search_select_open": "Abrir a lista: {label}",
   "search_select_none": "Nada encontrado com esse nome.",
+  "search_select_results": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 resultado",
+        "count=*": "{count} resultados"
+      }
+    }
+  ],
+  "search_select_chosen": "{name}, escolhido",
   "search_select_more": "Mais {count}: digite para encontrar.",
   "search_select_picked": "{label}: escolhidos",
   "search_select_remove": "Remover {name}",
