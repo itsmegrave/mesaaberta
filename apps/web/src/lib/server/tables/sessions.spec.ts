@@ -5,6 +5,7 @@ import {
   events,
   gameTables,
   profiles,
+  ratings,
   registrations,
   systems,
   tableSessionAttendance,
@@ -12,6 +13,7 @@ import {
   tableSessions,
 } from '@mesaaberta/core/server/db/schema';
 import { createTestDb } from '../db/test-db';
+import { statsFor } from '@mesaaberta/core/server/badges/catalog';
 import type { Actor } from '@mesaaberta/core/server/auth/policy';
 import type { TableInput } from '@mesaaberta/core/tables/schema';
 import { createTable, disableTable, updateTable } from '@mesaaberta/core/server/tables/write';
@@ -241,6 +243,60 @@ describe('table sessions follow the table', () => {
       .from(tableSessionAttendance)
       .where(eq(tableSessionAttendance.sessionId, session.id));
     expect(attendance.map((row) => row.playerId).sort()).toEqual([ana.id, bia.id].sort());
+  });
+
+  const next = { nextStartsAtLocal: '2026-10-08T19:00' };
+  const played = (who: Actor) => statsFor(test.db, who.id).sessionsPlayed();
+  const leave = (tableId: string, who: Actor) =>
+    test.db
+      .delete(registrations)
+      .where(and(eq(registrations.tableId, tableId), eq(registrations.playerId, who.id)));
+
+  it('a session held with no answer stays with whoever had a seat, not with who comes later', async () => {
+    const before = { ana: await played(ana), caio: await played(caio) };
+    const table = await awaitingTable();
+    await holdSession(test.db, gm, table.slug, next, now);
+
+    await leave(table.id, ana);
+    // Asked for the seat long ago, got it only now.
+    await test.db.insert(registrations).values({
+      tableId: table.id,
+      playerId: caio.id,
+      status: 'confirmed',
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+    });
+
+    expect(await played(ana)).toBe(before.ana + 1);
+    expect(await played(caio)).toBe(before.caio);
+  });
+
+  it('a Campanha aberta session stays with who was going, even after they leave', async () => {
+    const before = { ana: await played(ana), bia: await played(bia) };
+    const table = await awaitingTable({ kind: 'open', sessionSize: 2 });
+    const [session] = await sessionsOf(table.id);
+    await test.db
+      .insert(tableSessionSignups)
+      .values({ sessionId: session.id, tableId: table.id, playerId: ana.id, status: 'going' });
+    await holdSession(test.db, gm, table.slug, next, now);
+    await leave(table.id, ana);
+
+    expect(await played(ana)).toBe(before.ana + 1);
+    expect(await played(bia)).toBe(before.bia);
+  });
+
+  it('a player who rated a table that goes on can still miss a session', async () => {
+    const before = await played(ana);
+    const table = await awaitingTable();
+    await test.db.insert(ratings).values({ tableId: table.id, playerId: ana.id, gmScore: 5 });
+    await holdSession(test.db, gm, table.slug, { presentPlayerIds: [bia.id], ...next }, now);
+
+    expect(await played(ana)).toBe(before);
+    const [seat] = await test.db
+      .select({ attended: registrations.attended })
+      .from(registrations)
+      .where(and(eq(registrations.tableId, table.id), eq(registrations.playerId, ana.id)));
+    // They did play some session, so the table's summary keeps them.
+    expect(seat.attended).toBe(true);
   });
 
   it('a Campanha aberta that ends marks the roster who never played absent', async () => {

@@ -427,18 +427,20 @@ describe('pruneEvents', () => {
   });
 
   it('keeps a removal from a table for the six months "Presença confiável" looks back, but not a departure', async () => {
-    const left = (reason: 'left' | 'removed') => ({
+    const left = (reason?: 'left' | 'removed') => ({
       type: 'PlayerLeft' as const,
       payload: { tableId: crypto.randomUUID(), slug: 'x', playerId: crypto.randomUUID(), reason },
       processedAt: t0,
     });
-    const [departure, removal] = await test.db
+    // An old row without a reason goes with the rest.
+    const [departure, removal, unknown] = await test.db
       .insert(events)
-      .values([left('left'), left('removed')])
+      .values([left('left'), left('removed'), left(undefined)])
       .returning({ id: events.id });
 
     await pruneEvents(test.db, days(RETENTION_DAYS + 1));
     expect(await row(departure.id)).toBeUndefined();
+    expect(await row(unknown.id)).toBeUndefined();
     expect(await row(removal.id)).toBeDefined();
 
     await pruneEvents(test.db, days(REMOVAL_RETENTION_DAYS + 1));

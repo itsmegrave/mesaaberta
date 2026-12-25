@@ -457,7 +457,7 @@ export async function pruneEvents(db: AnyDb, now = new Date()): Promise<number> 
     .delete(events)
     .where(
       or(
-        and(ne(events.type, 'UserSignedIn'), sql`not ${isRemoval}`, finishedBefore(cutoff)),
+        and(ne(events.type, 'UserSignedIn'), sql`${isRemoval} is not true`, finishedBefore(cutoff)),
         and(isRemoval, finishedBefore(removalCutoff)),
         and(eq(events.type, 'UserSignedIn'), finishedBefore(connectionCutoff)),
       ),

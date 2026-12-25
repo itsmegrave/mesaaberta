@@ -58,6 +58,9 @@ const stored = (event: DomainEvent): StoredEvent => ({
   attempts: 0,
 });
 
+/** Before sessions were tracked, when a concluded table counts as one. */
+const untracked = { createdAt: new Date('2026-08-01T00:00:00Z') };
+
 /** A concluded table with its players; `absent` are marked as not having shown up. */
 async function concluded(
   players: string[],
@@ -79,6 +82,7 @@ async function concluded(
       gmId: gm,
       systemId: system,
       status: 'concluded',
+      ...untracked,
       ...(inPerson ? { modality: 'in_person' as const, locationArea: 'Centro' } : {}),
     })
     .returning();
@@ -270,6 +274,7 @@ describe('badges-v1, phase 2', () => {
         gmId: gm,
         systemId: system,
         status,
+        ...untracked,
       })
       .returning();
     if (players.length)
@@ -577,7 +582,7 @@ describe('counting by session', () => {
   it('leaves out the sessions a player missed or that came before their seat', async () => {
     const table = await campaign({ [p1]: { attended: false }, [p2]: { createdAt: day(3) } });
     await session(table, 2, { [p1]: false });
-    // Nobody said who came: a past absence at the table says nothing about this session.
+    // Closed before attendance was recorded: a past absence says nothing about this session.
     await session(table, 4);
 
     expect(await played(p1)).toBe(1);
@@ -630,6 +635,14 @@ describe('counting by session', () => {
     expect(await stats.playersWelcomed()).toBe(2);
     expect(await stats.fullTablesRun()).toBe(1);
     expect(await statsFor(test.db, p1).systemsPlayed()).toBe(1);
+  });
+
+  it('counts nothing for a campaign finished with no session held', async () => {
+    const table = await campaign({ [p1]: {} }, { status: 'concluded' });
+    await session(table, 2, {}, 'not_held');
+
+    expect(await played(p1)).toBe(0);
+    expect(await run()).toBe(0);
   });
 
   it('counts a one-shot once, for a seat given after it began too', async () => {

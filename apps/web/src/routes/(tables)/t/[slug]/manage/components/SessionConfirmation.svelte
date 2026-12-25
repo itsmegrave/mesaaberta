@@ -21,9 +21,10 @@
   export type ConfirmationStep = 'pergunta' | 'presenca' | 'adiar' | 'nao';
 
   // `players` are the confirmed seats. "It happened" asks who showed up, everyone checked, and
-  // whoever is left unchecked cannot rate the GM. A player who already rated (a table that goes
-  // on, where the GM let them) played it: their box stays checked and locked, and the server keeps
-  // them present too. A disabled box is not posted, so a hidden field sends them.
+  // whoever is left unchecked cannot rate the GM. A one-shot's player who already rated it played
+  // it: their box stays checked and locked, and the server keeps them present too. A disabled box is
+  // not posted, so a hidden field sends them. At a table that goes on a rating says nothing about
+  // this session, so the box stays open.
   // `multi`: a campaign or adventure, whose table can go on after this session; an adventure has no
   // repeat rule, so its picker starts empty and the server asks for the date.
   let {
@@ -330,15 +331,15 @@
                 {#each players as player (player.playerId)}
                   <li class="border-b border-surface-200-800 last:border-b-0">
                     <label class="{rowClass} min-h-16">
-                      {#if player.rated}
+                      {#if player.rated && !multi}
                         <input type="hidden" name="present" value={player.playerId} />
                       {/if}
                       <input
                         type="checkbox"
-                        name={player.rated ? undefined : 'present'}
+                        name={player.rated && !multi ? undefined : 'present'}
                         value={player.playerId}
                         checked
-                        disabled={player.rated}
+                        disabled={player.rated && !multi}
                         onchange={(event) =>
                           (absent = event.currentTarget.checked
                             ? absent.filter((id) => id !== player.playerId)
@@ -348,7 +349,7 @@
                       <MAAvatar src={player.avatarUrl} name={player.username} size={36} />
                       <span class="flex min-w-0 flex-col">
                         <span class="truncate font-semibold">{player.username}</span>
-                        {#if player.rated}
+                        {#if player.rated && !multi}
                           <span class="text-sm text-muted">{m.manage_attendance_rated()}</span>
                         {:else if absent.includes(player.playerId)}
                           <span class="text-sm text-muted"

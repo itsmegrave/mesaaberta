@@ -691,8 +691,9 @@ export const tableSessions = pgTable(
   ],
 ).enableRLS();
 
-// Who showed up at one session, as the GM said when confirming it. `registrations.attended` stays
-// the summary (present at least once), which ratings and badges read. Personal data: it goes with
+// Who showed up at one session, as the GM said when confirming it, or everyone with a place when it
+// closed without an answer. Badges count these; `registrations.attended` stays the summary (present
+// at least once), which ratings read. Personal data: it goes with
 // the session and with the account.
 export const tableSessionAttendance = pgTable(
   'table_session_attendance',

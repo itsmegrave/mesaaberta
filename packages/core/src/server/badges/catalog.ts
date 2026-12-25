@@ -116,6 +116,17 @@ const memo = <T>(load: () => Promise<T>): (() => Promise<T>) => {
   return () => (pending ??= load());
 };
 
+/**
+ * Sessions are on record from here on. A table opened earlier and concluded with none held may have
+ * been played before that; a later one with none held never was.
+ */
+const SESSIONS_TRACKED_SINCE = new Date('2026-11-04T00:00:00Z');
+const playedUntracked = and(
+  isNull(tableSessions.id),
+  eq(gameTables.status, 'concluded'),
+  lt(gameTables.createdAt, SESSIONS_TRACKED_SINCE),
+);
+
 const heldSession = and(eq(tableSessions.tableId, gameTables.id), eq(tableSessions.status, 'held'));
 
 const going = (db: AnyDb, who?: SQL) =>
@@ -132,11 +143,15 @@ const going = (db: AnyDb, who?: SQL) =>
 
 /**
  * Who played which session, one row each, at the tables `where` picks:
- * - whoever the GM said was there, even if they left the table since;
- * - when nothing was said about them (a session the sweeper held), whoever had the seat by then,
+ * - whoever its attendance says was there, even if they left the table since;
+ * - for a session closed before every one recorded its attendance, whoever had the seat by then,
  *   and at a Campanha aberta with sign-ups only who was going. `registrations.attended` is about
  *   the whole table, so it only speaks for a session where that is the same thing, a one-shot;
- * - a table concluded with no session on record (from before they were tracked) counts as one.
+ * - a table concluded before sessions were tracked counts as one.
+ *
+ * shortcut: `registrations.createdAt` is when the seat was asked for, so someone approved after a
+ * session with no attendance on record (an older one, or one with an empty table) still gets it;
+ * store when the seat was given if that ever matters.
  */
 function playsOf(db: AnyDb, where: { playerId: string } | { gmId: string }) {
   const by = (playerId: typeof registrations.playerId | typeof tableSessionAttendance.playerId) =>
@@ -168,19 +183,14 @@ function playsOf(db: AnyDb, where: { playerId: string } | { gmId: string }) {
         by(registrations.playerId),
         eq(registrations.status, 'confirmed'),
         or(
-          and(isNull(tableSessions.id), eq(gameTables.status, 'concluded'), notAbsent),
+          and(playedUntracked, notAbsent),
           and(
             isNotNull(tableSessions.id),
             notExists(
               db
                 .select({ one: sql`1` })
                 .from(tableSessionAttendance)
-                .where(
-                  and(
-                    eq(tableSessionAttendance.sessionId, tableSessions.id),
-                    eq(tableSessionAttendance.playerId, registrations.playerId),
-                  ),
-                ),
+                .where(eq(tableSessionAttendance.sessionId, tableSessions.id)),
             ),
             or(
               and(eq(gameTables.kind, 'one_shot'), notAbsent),
@@ -240,7 +250,7 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
         and(
           eq(gameTables.gmId, profileId),
           or(
-            and(isNull(tableSessions.id), eq(gameTables.status, 'concluded')),
+            playedUntracked,
             inArray(tableSessions.id, db.select({ id: plays.sessionId }).from(plays)),
           ),
         ),
@@ -505,7 +515,7 @@ export const BADGES: readonly BadgeDefinition[] = [
     // Short of the goal while anything recent stands against the person, whatever they played.
     measure: async (stats) => {
       const sessions = await stats.sessionsPlayed();
-      return (await stats.recentlyUnreliable()) ? Math.min(sessions, 9) : sessions;
+      return sessions >= 10 && (await stats.recentlyUnreliable()) ? 9 : sessions;
     },
   },
   {
