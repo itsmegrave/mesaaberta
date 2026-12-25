@@ -15,7 +15,7 @@ import { eq } from 'drizzle-orm';
 import { adminCounts } from '@mesaaberta/core/server/admin/counts';
 import { adminTable } from '@mesaaberta/core/server/admin/tables';
 import { tableHistory } from '@mesaaberta/core/server/admin/history';
-import { badgeCatalogAdmin } from '@mesaaberta/core/server/badges/admin';
+import { badgeAdmin, badgeCatalogAdmin } from '@mesaaberta/core/server/badges/admin';
 import { auditLog, listReports, reportDetail } from '@mesaaberta/core/server/moderation/admin';
 import {
   audienceSizes,
@@ -91,6 +91,17 @@ export function adminReadRoutes(open: Open = createDb) {
 
   // Every badge with how many hold it and how many were taken away.
   app.get('/badges', async (c) => c.json(await badgeCatalogAdmin(c.get('db'), c.get('actor'))));
+
+  // One badge: its goal, its ladder and a page of who holds it.
+  app.get('/badges/:id', async (c) => {
+    const badge = await badgeAdmin(
+      c.get('db'),
+      c.get('actor'),
+      c.req.param('id'),
+      new URL(c.req.url).searchParams,
+    );
+    return badge ? c.json(badge) : c.json({ error: 'not_found' }, 404);
+  });
 
   // The audit log and the reports list, for the filters in the query string (a page past the last
   // is a 404).

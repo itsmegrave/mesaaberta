@@ -17,6 +17,7 @@
   import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
   import ModerationDialog from '#lib/components/admin/ModerationDialog.svelte';
   import MAButton from '#lib/components/ui/MAButton.svelte';
+  import BadgeProgressList from './components/ui/BadgeProgressList.svelte';
   import BadgeMedal from '#lib/components/ui/BadgeMedal.svelte';
   import { presentationOf } from '#lib/badges/presentation.js';
   import { BADGE_REASON_MAX, badgeDecisionSchema } from '@mesaaberta/core/badges/grants';
@@ -378,6 +379,13 @@
         </div>
       {/if}
     </Panel>
+
+    {#if data.badges.progress.length > 0}
+      <Panel title={m.admin_user_progress()} class="mt-6 p-5">
+        <p class="mt-1 text-sm text-muted">{m.admin_user_progress_lede()}</p>
+        <BadgeProgressList progress={data.badges.progress} timezone={data.viewer.timezone} />
+      </Panel>
+    {/if}
 
     {#if chosen}
       {#key `${chosen.mode}-${chosen.badgeId}`}

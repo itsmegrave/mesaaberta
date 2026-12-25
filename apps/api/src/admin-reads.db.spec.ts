@@ -91,6 +91,8 @@ describe('GET /v1/admin-reads', () => {
   it('answers the counts, badges, audit log, reports and recipients', async () => {
     expect(await (await get('/counts')).json()).toMatchObject({ reports: 0, queue: 0, events: 0 });
     expect((await get('/badges')).status).toBe(200);
+    expect(await (await get('/badges/regular-player-2')).json()).toMatchObject({ goal: 25 });
+    expect((await get('/badges/nope')).status).toBe(404);
     expect((await get('/audit')).status).toBe(200);
     expect((await get('/reports')).status).toBe(200);
     expect((await get('/audit?page=99')).status).toBe(404);

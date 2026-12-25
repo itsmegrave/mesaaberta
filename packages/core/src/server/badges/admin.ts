@@ -1,12 +1,21 @@
 import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { BadgeDecision } from '../../badges/grants';
+import { pageNumber } from '../../admin/catalog';
+import { PAGE_SIZES } from '../../admin/list';
 import { authorize, type Actor } from '../auth/policy';
 import type { AnyDb } from '../db/client';
 import { profiles, userBadges } from '../db/schema';
 import { Invalid, NotFound } from '../errors';
 import { recordEvent } from '../events/outbox';
-import { MANUAL_BADGES, PIONEER_BADGE } from './catalog';
+import {
+  BELOVED_RATINGS,
+  BELOVED_SCORE,
+  MANUAL_BADGES,
+  PIONEER_BADGE,
+  RELIABLE_MS,
+  statsFor,
+} from './catalog';
 import { ruleBadges } from './rules';
 
 /** How a badge is given: by a rule after an event, only by the backfill, or only by an admin. */
@@ -51,9 +60,148 @@ export async function badgeCatalogAdmin(db: AnyDb, actor: Actor | null) {
   }));
 }
 
+/** A grant names the admin; a rule names its event; the backfill names neither. */
+const sourceOf = (row: { grantedById: string | null; sourceEventId: string | null }) =>
+  row.grantedById
+    ? ('grant' as const)
+    : row.sourceEventId
+      ? ('rule' as const)
+      : ('backfill' as const);
+
+/**
+ * `/admin/badges/[id]`: one badge's goal, the ladder it is on, and a page of who holds it, the
+ * latest first. Null for an id there is not and for a page past the last.
+ */
+export async function badgeAdmin(
+  db: AnyDb,
+  actor: Actor | null,
+  badgeId: string,
+  params: URLSearchParams,
+) {
+  const catalog = await badgeCatalogAdmin(db, actor);
+  const badge = catalog.find((entry) => entry.badgeId === badgeId);
+  if (!badge) return null;
+  const page = pageNumber(params.get('page'));
+  const pageSize = PAGE_SIZES[0];
+  if (page > Math.max(1, Math.ceil(badge.holders / pageSize))) return null;
+
+  const rules = ruleBadges();
+  const rule = rules.find((entry) => entry.id === badgeId);
+  const rows = await db
+    .select({
+      id: profiles.id,
+      username: profiles.username,
+      awardedAt: userBadges.awardedAt,
+      sourceEventId: userBadges.sourceEventId,
+      grantedById: userBadges.grantedBy,
+    })
+    .from(userBadges)
+    .innerJoin(profiles, eq(profiles.id, userBadges.profileId))
+    .where(and(eq(userBadges.badgeId, badgeId), isNull(userBadges.revokedAt)))
+    .orderBy(desc(userBadges.awardedAt), asc(profiles.id))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  return {
+    badgeId,
+    kind: badge.kind,
+    goal: rule?.goal ?? null,
+    triggers: rule?.triggers ?? [],
+    ladder: rule?.ladder
+      ? rules
+          .filter((entry) => entry.ladder === rule.ladder)
+          .map((entry) => ({
+            badgeId: entry.id,
+            goal: entry.goal,
+            holders: catalog.find((row) => row.badgeId === entry.id)!.holders,
+          }))
+      : [],
+    total: badge.holders,
+    revoked: badge.revoked,
+    page,
+    pageSize,
+    holders: rows.map(({ sourceEventId, grantedById, ...row }) => ({
+      ...row,
+      source: sourceOf({ sourceEventId, grantedById }),
+    })),
+  };
+}
+
+export type BadgeBlocker =
+  { reason: 'revoked'; at: Date } | { reason: 'no_show' | 'removed'; at: Date; until: Date };
+
+export type AdminBadgeProgress = {
+  badgeId: string;
+  /** What the rule counted, past the goal too when something else keeps the badge away. */
+  current: number;
+  goal: number;
+  blocker: BadgeBlocker | null;
+  /** The GM's score, for the badge that asks for one besides the count. */
+  rating?: { score: number | null; needs: number };
+};
+
+/**
+ * What the rules count for one person toward each badge they do not hold: the next rung of each
+ * ladder, every single badge, and the ones taken away. "100!" is out: it depends only on the signup.
+ */
+async function progressFor(
+  db: AnyDb,
+  profileId: string,
+  rows: readonly { badgeId: string; revokedAt: Date | null }[],
+): Promise<AdminBadgeProgress[]> {
+  const had = new Map(rows.map((row) => [row.badgeId, row.revokedAt]));
+  const stats = statsFor(db, profileId);
+  const rules = ruleBadges();
+  const missing = rules.filter((rule) => {
+    if (rule.triggers.length === 0) return false;
+    if (rule.unlisted && rule.id !== 'beloved-gm') return false;
+    if (had.has(rule.id)) return had.get(rule.id) !== null;
+    return !rules.some(
+      (other) =>
+        rule.ladder !== undefined &&
+        other.ladder === rule.ladder &&
+        (other.tier ?? 0) < (rule.tier ?? 0) &&
+        !had.has(other.id),
+    );
+  });
+  return Promise.all(
+    missing.map(async (rule) => {
+      const revokedAt = had.get(rule.id);
+      const revoked = revokedAt ? { reason: 'revoked' as const, at: revokedAt } : null;
+      if (rule.id === 'beloved-gm') {
+        const { score, count: total } = await stats.gmRating();
+        return {
+          badgeId: rule.id,
+          current: total,
+          goal: BELOVED_RATINGS,
+          blocker: revoked,
+          rating: { score, needs: BELOVED_SCORE },
+        };
+      }
+      if (rule.id === 'reliable-player') {
+        const against = await stats.unreliableSince();
+        return {
+          badgeId: rule.id,
+          current: await stats.sessionsPlayed(),
+          goal: rule.goal,
+          blocker:
+            revoked ??
+            (against && { ...against, until: new Date(against.at.getTime() + RELIABLE_MS) }),
+        };
+      }
+      return {
+        badgeId: rule.id,
+        current: await rule.measure(stats),
+        goal: rule.goal,
+        blocker: revoked,
+      };
+    }),
+  );
+}
+
 /**
  * The badges on the user's admin page: every one the person has or had, revoked ones included, with
- * who granted it; and the manual badges an admin can still give them.
+ * who granted it; the manual badges an admin can still give them; and how far the rules have
+ * counted toward the ones they do not hold.
  */
 export async function adminBadgesOf(db: AnyDb, actor: Actor | null, profileId: string) {
   authorize(actor, 'moderation:manage');
@@ -77,14 +225,10 @@ export async function adminBadgesOf(db: AnyDb, actor: Actor | null, profileId: s
   return {
     held: rows.map(({ sourceEventId, grantedById, ...row }) => ({
       ...row,
-      // A grant names the admin; a rule names its event; the backfill names neither.
-      source: grantedById
-        ? ('grant' as const)
-        : sourceEventId
-          ? ('rule' as const)
-          : ('backfill' as const),
+      source: sourceOf({ sourceEventId, grantedById }),
     })),
     grantable: MANUAL_BADGES.filter((badgeId) => !had.has(badgeId)),
+    progress: await progressFor(db, profileId, rows),
   };
 }
 

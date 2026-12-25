@@ -86,6 +86,8 @@ export type BadgeStats = {
    * report an admin accepted, or a GM removing them from a table.
    */
   recentlyUnreliable(): Promise<boolean>;
+  /** The latest of those, or null when nothing stands against the person. */
+  unreliableSince(): Promise<{ reason: 'no_show' | 'removed'; at: Date } | null>;
 };
 
 /** How many members the "100!" badge (once "Primeira centena") goes to. */
@@ -257,6 +259,39 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
       );
     return row;
   });
+  const unreliableSince = memo(async () => {
+    const since = new Date(Date.now() - RELIABLE_MS);
+    const [noShow] = await db
+      .select({ at: reports.createdAt })
+      .from(reports)
+      .where(
+        and(
+          eq(reports.targetType, 'player'),
+          eq(reports.targetId, profileId),
+          eq(reports.reason, 'no_show'),
+          eq(reports.status, 'resolved'),
+          gte(reports.createdAt, since),
+        ),
+      )
+      .orderBy(desc(reports.createdAt))
+      .limit(1);
+    const [removed] = await db
+      .select({ at: events.createdAt })
+      .from(events)
+      .where(
+        and(
+          eq(events.type, 'PlayerLeft'),
+          sql`${events.payload}->>'playerId' = ${profileId}`,
+          sql`${events.payload}->>'reason' = 'removed'`,
+          gte(events.createdAt, since),
+        ),
+      )
+      .orderBy(desc(events.createdAt))
+      .limit(1);
+    if (noShow && !(removed && removed.at > noShow.at))
+      return { reason: 'no_show' as const, at: noShow.at };
+    return removed ? { reason: 'removed' as const, at: removed.at } : null;
+  });
   return {
     person: { db, profileId },
     sessionsPlayed: async () => (await played()).total,
@@ -355,33 +390,8 @@ export function statsFor(db: AnyDb, profileId: string): BadgeStats {
       const broken = latest.findIndex((table) => table.status !== 'concluded');
       return broken === -1 ? latest.length : broken;
     }),
-    recentlyUnreliable: memo(async () => {
-      const since = new Date(Date.now() - RELIABLE_MONTHS * 30 * 24 * 60 * 60 * 1000);
-      const [noShow] = await db
-        .select({ total: count() })
-        .from(reports)
-        .where(
-          and(
-            eq(reports.targetType, 'player'),
-            eq(reports.targetId, profileId),
-            eq(reports.reason, 'no_show'),
-            eq(reports.status, 'resolved'),
-            gte(reports.createdAt, since),
-          ),
-        );
-      const [removed] = await db
-        .select({ total: count() })
-        .from(events)
-        .where(
-          and(
-            eq(events.type, 'PlayerLeft'),
-            sql`${events.payload}->>'playerId' = ${profileId}`,
-            sql`${events.payload}->>'reason' = 'removed'`,
-            gte(events.createdAt, since),
-          ),
-        );
-      return noShow.total > 0 || removed.total > 0;
-    }),
+    recentlyUnreliable: async () => (await unreliableSince()) !== null,
+    unreliableSince,
     hasApprovedPartner: memo(async () => {
       const [row] = await db
         .select({ total: count() })
@@ -402,11 +412,12 @@ const ATTENDANCE: readonly EventType[] = ['TableConcluded', 'TableSessionHeld'];
 
 /** How far back a no-show report keeps the "Presença confiável" away. */
 const RELIABLE_MONTHS = 6;
+export const RELIABLE_MS = RELIABLE_MONTHS * 30 * 24 * 60 * 60 * 1000;
 /** How many tables in a row the "Palavra cumprida" asks. */
 const KEPT_IN_A_ROW = 10;
 /** The "Mestragem querida": a score of at least this, from at least `BELOVED_RATINGS` ratings. */
-const BELOVED_SCORE = 4.5;
-const BELOVED_RATINGS = 10;
+export const BELOVED_SCORE = 4.5;
+export const BELOVED_RATINGS = 10;
 
 const ladder = (
   name: string,

@@ -4,6 +4,7 @@ import { events, notifications, profiles, userBadges } from '@mesaaberta/core/se
 import { createTestDb } from '../db/test-db';
 import {
   adminBadgesOf,
+  badgeAdmin,
   badgeCatalogAdmin,
   grantBadge,
   knownBadges,
@@ -211,5 +212,88 @@ describe('the decisions', () => {
     expect((await heldBadges(test.db, ana)).map((badge) => badge.badgeId)).not.toContain(
       'community-helper',
     );
+  });
+});
+
+describe('badgeAdmin', () => {
+  const page = (badgeId: string, query = '') =>
+    badgeAdmin(test.db, staff, badgeId, new URLSearchParams(query));
+
+  it('says the goal, the ladder and who holds it now, how each one got it', async () => {
+    expect(await page('first-table')).toMatchObject({
+      badgeId: 'first-table',
+      kind: 'rule',
+      goal: 1,
+      ladder: [],
+      total: 1,
+      revoked: 1,
+      holders: [{ id: ana, username: 'ana', source: 'rule' }],
+    });
+    expect((await page('regular-player-2'))!.ladder).toEqual([
+      { badgeId: 'regular-player-1', goal: 5, holders: 0 },
+      { badgeId: 'regular-player-2', goal: 25, holders: 0 },
+      { badgeId: 'regular-player-3', goal: 100, holders: 0 },
+    ]);
+    expect(await page('pioneer')).toMatchObject({
+      kind: 'backfill',
+      goal: null,
+      holders: [{ source: 'backfill' }],
+    });
+  });
+
+  it('is null for an unknown badge or a page past the last, and for admins only', async () => {
+    expect(await page('no-such-badge')).toBeNull();
+    expect(await page('first-table', 'page=2')).toBeNull();
+    await expect(
+      badgeAdmin(test.db, member, 'first-table', new URLSearchParams()),
+    ).rejects.toBeInstanceOf(Forbidden);
+  });
+});
+
+describe("a person's progress", () => {
+  const progressOf = async (profileId: string) =>
+    new Map(
+      (await adminBadgesOf(test.db, staff, profileId)).progress.map((row) => [row.badgeId, row]),
+    );
+
+  it('counts toward the next rung and the single badges, not what the person holds', async () => {
+    const progress = await progressOf(ana);
+    expect(progress.has('first-table')).toBe(false);
+    expect(progress.get('regular-player-1')).toEqual({
+      badgeId: 'regular-player-1',
+      current: 0,
+      goal: 5,
+      blocker: null,
+    });
+    expect(progress.has('regular-player-2')).toBe(false);
+    expect(progress.has('first-100')).toBe(false);
+  });
+
+  it('says a revoked badge is kept away by the revocation', async () => {
+    expect((await progressOf(bia)).get('first-table')).toMatchObject({
+      blocker: { reason: 'revoked', at: new Date('2026-10-04T00:00:00Z') },
+    });
+  });
+
+  it('says what keeps the reliable badge away and until when', async () => {
+    const at = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+    await test.db.insert(events).values({
+      type: 'PlayerLeft',
+      payload: { playerId: ana, reason: 'removed' },
+      createdAt: at,
+    });
+    expect((await progressOf(ana)).get('reliable-player')).toMatchObject({
+      current: 0,
+      goal: 10,
+      blocker: { reason: 'removed', at, until: new Date(at.getTime() + 180 * 24 * 3600 * 1000) },
+    });
+  });
+
+  it('shows the score beside the ratings for the beloved badge', async () => {
+    expect((await progressOf(ana)).get('beloved-gm')).toMatchObject({
+      current: 0,
+      goal: 10,
+      rating: { score: null, needs: 4.5 },
+    });
   });
 });
