@@ -166,8 +166,14 @@ async function seatedPlayers(tx: AnyDb, tableId: string, sessionId: string): Pro
   const going = await tx
     .select({ id: tableSessionSignups.playerId })
     .from(tableSessionSignups)
+    .innerJoin(gameTables, eq(gameTables.id, tableSessionSignups.tableId))
     .where(
-      and(eq(tableSessionSignups.sessionId, sessionId), eq(tableSessionSignups.status, 'going')),
+      and(
+        eq(tableSessionSignups.sessionId, sessionId),
+        eq(tableSessionSignups.status, 'going'),
+        // The GM may have changed the kind since; the sign-ups stay.
+        eq(gameTables.kind, 'open'),
+      ),
     );
   if (going.length > 0) return going.map(({ id }) => id);
   const seated = await tx

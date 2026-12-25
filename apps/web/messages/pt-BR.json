@@ -2118,7 +2118,7 @@
   "history_empty": "Nada registrado ainda.",
   "history_system": "Sistema",
   "history_more": "Mostrando os {count} registros mais recentes.",
-  "history_retention": "Os registros são guardados por {days} dias.",
+  "history_retention": "Os registros são guardados por pelo menos {days} dias.",
   "history_on_table": "Mesa \"{table}\"",
   "history_changed_hidden": "alterado (o valor não é guardado)",
   "history_changed_none": "sem detalhes (registro anterior)",

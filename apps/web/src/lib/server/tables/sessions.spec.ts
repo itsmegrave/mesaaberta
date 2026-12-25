@@ -284,6 +284,18 @@ describe('table sessions follow the table', () => {
     expect(await played(bia)).toBe(before.bia);
   });
 
+  it('sign-ups left from when it was a Campanha aberta do not shrink a campaign', async () => {
+    const before = await played(bia);
+    const table = await awaitingTable();
+    const [session] = await sessionsOf(table.id);
+    await test.db
+      .insert(tableSessionSignups)
+      .values({ sessionId: session.id, tableId: table.id, playerId: ana.id, status: 'going' });
+    await holdSession(test.db, gm, table.slug, next, now);
+
+    expect(await played(bia)).toBe(before + 1);
+  });
+
   it('a player who rated a table that goes on can still miss a session', async () => {
     const before = await played(ana);
     const table = await awaitingTable();
