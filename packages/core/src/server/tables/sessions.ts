@@ -151,12 +151,13 @@ async function dropSessions(tx: AnyDb, rows: Row[]) {
  * from its rule to `UPCOMING_SESSIONS` dates. `reflow` (the rule, time or length changed): the
  * later dates nobody pinned are written again from the rule. A table that ended, was closed or was
  * taken down has nothing scheduled left: the next session is cancelled, as are the ones its GM
- * scheduled, and the dates the rule wrote go.
+ * scheduled, and the dates the rule wrote go. `grid` is a date of the rule to count from when no
+ * date it wrote is left, so a next session on another weekday does not move the whole series.
  */
 export async function syncTableSessions(
   tx: AnyDb,
   tableIds: string[],
-  { reflow = false }: { reflow?: boolean } = {},
+  { reflow = false, grid }: { reflow?: boolean; grid?: Date } = {},
 ): Promise<void> {
   if (tableIds.length === 0) return;
   const tables = await tx
@@ -227,6 +228,7 @@ export async function syncTableSessions(
     const anchor =
       [...kept].reverse().find((row) => !row.pinned)?.startsAt ??
       (next?.pinned ? next.movedFrom : null) ??
+      grid ??
       table.startsAt;
     // A date already there is not written twice; and the week of a session that was moved away or
     // cancelled stays without one, whatever the time the rule now says.
@@ -252,9 +254,10 @@ export async function syncTableSessions(
     const fresh: Date[] = [];
     let date = anchor;
     for (let step = 0; fresh.length < missing && step < 52; step++) {
-      date = nextWeeklySession(date, interval, table.timezone, date);
+      const after = date > table.startsAt ? date : table.startsAt;
+      date = nextWeeklySession(date, interval, table.timezone, after);
       if (table.until && date > table.until) break;
-      if (date <= table.startsAt || taken(date)) continue;
+      if (taken(date)) continue;
       fresh.push(date);
     }
     if (fresh.length > 0) {

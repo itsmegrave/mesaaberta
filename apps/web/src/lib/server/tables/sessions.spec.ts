@@ -504,6 +504,23 @@ describe('table sessions follow the table', () => {
       expect(extra.status).toBe('scheduled');
     });
 
+    it.each([
+      ['an extra session', { pinned: true }, '2026-10-17', ['10-17', '10-22', '10-29', '11-05']],
+      ['a one-off weekday', undefined, '2026-10-10', ['10-10', '10-15', '10-22', '10-29']],
+      ['over a year later', undefined, '2027-12-04', ['12-04', '12-09', '12-16', '12-23']],
+    ])('keeps the weekday of the series when it goes on from %s', async (_, extra, day, dates) => {
+      const { table } = await closedWith(extra);
+
+      await reopenTable(test.db, gm, table.slug, `${day}T05:00`, now);
+
+      const rows = await sessionsOf(table.id);
+      expect(
+        rows
+          .filter(({ status }) => status === 'scheduled')
+          .map(({ startsAt }) => startsAt.toISOString().slice(5, 10)),
+      ).toEqual(dates);
+    });
+
     it('refuses anyone but the GM, a past date, and a one-shot', async () => {
       const { table } = await closedWith();
       await expect(

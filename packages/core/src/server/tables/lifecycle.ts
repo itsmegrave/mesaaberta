@@ -497,7 +497,7 @@ export async function reopenTable(
     });
     if (!reopened) throw new Forbidden('table:reopen');
     await reviveSessions(tx, table.id, startsAt);
-    await syncTableSessions(tx, [table.id]);
+    await syncTableSessions(tx, [table.id], { grid: table.startsAt });
     return recordEvent(tx, {
       type: 'TableUpdated',
       actorId: actor!.id,
