@@ -85,7 +85,7 @@
     "@cf-wasm/resvg": "^0.5.1",
     "@fontsource-variable/cinzel": "^5.3.1",
     "@fontsource/bangers": "^5.3.1",
-    "@growthbook/growthbook": "^1.7.0",
+    "@growthbook/growthbook": "^2.2.0",
     "@iconify-svelte/game-icons": "^1.0.3",
     "@iconify-svelte/reicon": "^1.0.3",
     "@iconify-svelte/simple-icons": "1.0.44",
