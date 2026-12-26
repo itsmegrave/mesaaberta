@@ -32,7 +32,12 @@
   const scored = $derived(!rating.isNew && rating.score !== null);
 </script>
 
-<span class="inline-flex flex-wrap items-center gap-2 text-sm font-semibold text-muted {className}">
+<!-- The debut words wrap beside the sprout, never under it, in a narrow tile. -->
+<span
+  class="inline-flex items-center gap-2 text-sm font-semibold text-muted {scored
+    ? 'flex-wrap'
+    : ''} {className}"
+>
   {#if scored}
     <span class="sr-only">{label}:</span>
     <Icon name="star" size={16} class="text-lamp" />

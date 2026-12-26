@@ -91,7 +91,7 @@
   });
 </script>
 
-<section class="pt-2 pb-4 md:pt-8">
+<section class="pt-2 pb-8 md:pt-8">
   <Breadcrumbs class="mb-6 md:mb-8" items={[{ label: atHandle(profile.username) }]} />
 
   {#if data.previewing}
@@ -291,10 +291,10 @@
         {/if}
       </div>
 
-      <div class="mt-8 border-t border-surface-200-800 pt-6">
+      <div class="@container mt-8 border-t border-surface-200-800 pt-6">
         <!-- Each score sits in its tile: as a participant under "Mesas jogadas", the GM's under
-             "Mesas mestradas". -->
-        <dl class="grid max-w-xl grid-cols-2 gap-4">
+             "Mesas mestradas". They stack where two do not fit (a 360px screen). -->
+        <dl class="grid max-w-xl gap-4 @2xs:grid-cols-2">
           {#each stats as stat (stat.label)}
             <div class="rounded-lg border border-surface-200-800 p-4">
               <dt class="flex items-center gap-2 text-sm font-semibold text-muted">
@@ -311,20 +311,20 @@
             </div>
           {/each}
         </dl>
-        <p class="mt-3 max-w-prose text-sm text-muted">{m.public_profile_counts_hint()}</p>
+        <p class="mt-4 max-w-prose text-sm text-muted">{m.public_profile_counts_hint()}</p>
         {#if data.isOwner && profile.participantRating}
-          <p class="mt-1 max-w-prose text-sm text-muted">{m.public_profile_scores_hint()}</p>
+          <p class="mt-2 max-w-prose text-sm text-muted">{m.public_profile_scores_hint()}</p>
         {/if}
       </div>
     </div>
   </header>
 
-  <section aria-labelledby="upcoming-tables" class="mt-8">
+  <section aria-labelledby="upcoming-tables" class="mt-10 md:mt-12">
     <h2 id="upcoming-tables" class="text-2xl leading-tight font-semibold tracking-tight">
       {m.public_profile_upcoming()}
     </h2>
     {#if data.tables.length === 0}
-      <p class="mt-4 text-muted">{m.public_profile_no_tables()}</p>
+      <p class="mt-5 text-muted">{m.public_profile_no_tables()}</p>
     {:else}
       <CardGrid class="mt-5">
         {#each data.tables as table (table.slug)}<li>
