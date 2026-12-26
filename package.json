@@ -124,7 +124,7 @@
     "linkifyjs": "^4.4.0",
     "marked": "^18.4.4",
     "pg-boss": "~12.40.1",
-    "postgres": "^3.4.9",
+    "postgres": "^4.3.0",
     "qrcode": "^1.5.4",
     "temporal-polyfill": "1.0.9",
     "timezones-ical-library": "^2.3.2",
