@@ -40,6 +40,8 @@ describe('OverdrivePedal', () => {
     await expect.element(pedal).toHaveAttribute('aria-pressed', 'true');
     expect(root.dataset.theme).toBe('overdrive');
     expect(localStorage.getItem('theme-style')).toBe('overdrive');
+    // The report goes out just after the look changes, so it may not be there yet.
+    await expect.poll(() => send.mock.lastCall).toBeDefined();
     const body = JSON.parse(send.mock.lastCall![1]!.body as string);
     expect(body).toMatchObject({ kind: 'changed', theme: 'overdrive' });
 
