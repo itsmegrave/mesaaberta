@@ -123,7 +123,7 @@
     "jpeg-js": "^0.4.4",
     "linkifyjs": "^4.4.0",
     "marked": "^18.4.4",
-    "pg-boss": "^12.43.0",
+    "pg-boss": "~12.40.1",
     "postgres": "^3.4.9",
     "qrcode": "^1.5.4",
     "temporal-polyfill": "1.0.9",
