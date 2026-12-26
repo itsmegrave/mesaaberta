@@ -13,6 +13,10 @@ updates:
       # We run TS 6 for them and TS 7 side by side as @typescript/native.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
+      # A minor can change pg-boss's own tables, which the worker migrates after the api has started
+      # (`migrate: false`). Bump it by hand, in a release that deploys the worker first.
+      - dependency-name: pg-boss
+        update-types: [version-update:semver-minor, version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
