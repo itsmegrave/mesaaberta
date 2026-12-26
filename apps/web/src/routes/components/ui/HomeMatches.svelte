@@ -4,7 +4,7 @@
   // deck today. Open when there is something to do (an invitation, a new match, cards waiting);
   // closed, its header says it.
   import { buttonClass } from '#lib/components/ui/MAButton.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { atHandle } from '@mesaaberta/core/profile/handle';
   import { routes } from '@mesaaberta/core/routes';
   import { HOME_MATCHES_WAITING_MAX } from '@mesaaberta/core/matches/schema';
@@ -67,7 +67,7 @@
                   href={routes.profile(person.username)}
                   class="flex items-center gap-2 font-semibold text-surface-950-50"
                 >
-                  <MAAvatar src={person.avatarUrl} name={person.username} size={32} />
+                  <PersonAvatar src={person.avatarUrl} username={person.username} size={32} />
                   {atHandle(person.username)}
                 </a>
               </li>

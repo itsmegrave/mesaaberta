@@ -5,7 +5,7 @@
   import MAForm from '#lib/components/ui/MAForm.svelte';
   import UserLink from '#lib/components/ui/UserLink.svelte';
   import { Popover, Portal } from '@skeletonlabs/skeleton-svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import ThemeToggle from '#lib/components/shell/ThemeToggle.svelte';
   import OverdrivePedal from '#lib/components/shell/OverdrivePedal.svelte';
@@ -72,7 +72,7 @@
 <svelte:window onpageshow={() => (signingOut = false)} />
 
 {#snippet avatarButton()}
-  <MAAvatar src={avatarUrl} {name} size={wide ? 36 : 32} />
+  <PersonAvatar {username} src={avatarUrl} {name} size={wide ? 36 : 32} />
   {#if wide}
     <!-- The button's accessible name already carries them. -->
     <span aria-hidden="true" class="min-w-0 flex-1 text-left">

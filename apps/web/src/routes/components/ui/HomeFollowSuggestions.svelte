@@ -2,7 +2,7 @@
   // In place of "Mesas de quem você segue" while you follow nobody: the people you already played
   // with, each with Seguir.
   import FollowButton from '#lib/components/FollowButton.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { atHandle } from '@mesaaberta/core/profile/handle';
   import { routes } from '@mesaaberta/core/routes';
   import { m } from '#lib/paraglide/messages.js';
@@ -35,7 +35,7 @@
     <ul class="mt-3 flex flex-col divide-y divide-surface-200-800">
       {#each people as person (person.id)}
         <li class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-          <MAAvatar src={person.avatarUrl} name={person.username} size={40} />
+          <PersonAvatar src={person.avatarUrl} username={person.username} size={40} />
           <span class="min-w-0 flex-1">
             <a href={routes.profile(person.username)} class="block truncate font-semibold">
               {atHandle(person.username)}

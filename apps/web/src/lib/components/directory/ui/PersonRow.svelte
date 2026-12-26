@@ -1,6 +1,6 @@
 <script lang="ts">
   import GmRating from '#lib/components/ui/GmRating.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
 
   /**
    * One person in a directory's compact list (who runs a system): the 44px avatar, the name linking
@@ -22,7 +22,7 @@
 </script>
 
 <div class="flex items-center gap-4 rounded-lg border border-surface-200-800 bg-panel p-4">
-  <MAAvatar src={person.avatarUrl} name={person.username} size={44} />
+  <PersonAvatar src={person.avatarUrl} username={person.username} size={44} />
   <div class="min-w-0 flex-1">
     <a
       href="/u/{person.username}"

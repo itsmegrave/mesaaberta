@@ -5,7 +5,7 @@
   // it again; the page reloads its data afterwards.
   import FormField from '#lib/components/ui/FormField.svelte';
   import FormSection from '#lib/components/ui/FormSection.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import MAButton from '#lib/components/ui/MAButton.svelte';
   import MAForm from '#lib/components/ui/MAForm.svelte';
   import Pill from '#lib/components/ui/Pill.svelte';
@@ -70,7 +70,7 @@
     <ul class="grid gap-3">
       {#each hosts as host (host.profileId)}
         <li class="flex flex-wrap items-center gap-3 rounded-lg border border-surface-200-800 p-3">
-          <MAAvatar name={host.username} size={36} />
+          <PersonAvatar username={host.username} size={36} />
           <div class="min-w-0 flex-1">
             <p class="flex flex-wrap items-center gap-2">
               <span class="truncate font-semibold">{atHandle(host.username)}</span>
@@ -97,7 +97,7 @@
         <li
           class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-surface-200-800 p-3"
         >
-          <MAAvatar name={invitation.username} size={36} />
+          <PersonAvatar username={invitation.username} size={36} />
           <div class="min-w-0 flex-1">
             <p class="flex flex-wrap items-center gap-2">
               <span class="truncate font-semibold">{atHandle(invitation.username)}</span>

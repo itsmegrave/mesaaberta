@@ -1,7 +1,7 @@
 <script lang="ts">
   import Breadcrumbs from '#lib/components/ui/Breadcrumbs.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import MAButton from '#lib/components/ui/MAButton.svelte';
   import PostButton from '#lib/components/PostButton.svelte';
   import { copyText } from '#lib/clipboard.js';
@@ -43,7 +43,7 @@
   <header
     class="flex flex-col items-start gap-4 rounded-lg border border-surface-200-800 bg-panel p-6 md:flex-row md:items-center md:p-8"
   >
-    <MAAvatar src={data.person.avatarUrl} name={data.person.username} size={80} />
+    <PersonAvatar src={data.person.avatarUrl} username={data.person.username} size={80} />
     <div class="min-w-0">
       <p class="text-sm font-semibold tracking-wide text-muted uppercase">
         {m.year_review_title({ year })}

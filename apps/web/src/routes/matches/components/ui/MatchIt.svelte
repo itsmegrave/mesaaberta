@@ -2,7 +2,7 @@
   import type { MatchPerson } from '@mesaaberta/core/server/matches/service';
   import { page } from '$app/state';
   import Icon from '#lib/components/ui/Icon.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import MAButton from '#lib/components/ui/MAButton.svelte';
   import { m } from '#lib/paraglide/messages.js';
   import { routes } from '@mesaaberta/core/routes';
@@ -61,13 +61,13 @@
       in:fly={{ x: -160, duration: ms(420), delay: ms(200), easing: backOut }}
       class="flex -rotate-8 rounded-full border-4 border-punk-ink shadow-[5px_5px_0_var(--color-punk-ink)]"
     >
-      <MAAvatar src={me?.avatarUrl} name={me?.username} size={120} />
+      <PersonAvatar src={me?.avatarUrl} username={me?.username} size={120} />
     </span>
     <span
       in:fly={{ x: 160, duration: ms(420), delay: ms(200), easing: backOut }}
       class="-ml-6 flex rotate-8 rounded-full border-4 border-punk-ink shadow-[5px_5px_0_var(--color-punk-ink)]"
     >
-      <MAAvatar src={person.avatarUrl} name={person.username} size={120} />
+      <PersonAvatar src={person.avatarUrl} username={person.username} size={120} />
     </span>
   </div>
   <div in:fly={{ y: 32, duration: ms(260), delay: ms(420) }} class="grid w-full max-w-sm gap-3.5">

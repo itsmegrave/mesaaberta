@@ -3,7 +3,7 @@
   import GmRating from '#lib/components/ui/GmRating.svelte';
   import UserLink from '#lib/components/ui/UserLink.svelte';
   import UserText from '#lib/components/ui/UserText.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import AdminPage from '#lib/components/admin/AdminPage.svelte';
   import AuditTimeline from '../../components/ui/AuditTimeline.svelte';
   import DetailList from '#lib/components/ui/DetailList.svelte';
@@ -182,10 +182,11 @@
   {menu}
 >
   {#snippet lead()}
-    <MAAvatar
+    <PersonAvatar
+      username={data.user.username}
       src={data.avatar}
       name={data.user.name ?? data.user.username ?? m.admin_user_title()}
-      size={72}
+      size={64}
     />
   {/snippet}
   {#snippet status()}

@@ -12,7 +12,7 @@
   import { getLocale } from '#lib/paraglide/runtime.js';
   import { toast } from '#lib/toaster.js';
   import Icon from '#lib/components/ui/Icon.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import MAAccordion from '#lib/components/ui/MAAccordion.svelte';
   import MAAccordionItem from '#lib/components/ui/MAAccordionItem.svelte';
   import SessionPicker from '#lib/components/ui/SessionPicker.svelte';
@@ -350,7 +350,7 @@
                             : [...absent, player.playerId])}
                         class="checkbox size-6"
                       />
-                      <MAAvatar src={player.avatarUrl} name={player.username} size={36} />
+                      <PersonAvatar src={player.avatarUrl} username={player.username} size={36} />
                       <span class="flex min-w-0 flex-col">
                         <span class="truncate font-semibold">{player.username}</span>
                         {#if player.rated && !multi}

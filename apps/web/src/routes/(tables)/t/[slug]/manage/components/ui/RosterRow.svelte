@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import UserLink from '#lib/components/ui/UserLink.svelte';
 
   // A person on a table's roster (a request, the GM, a player): the photo, the name and a line
@@ -41,7 +41,7 @@
 
 <li class="{panel ? rosterRowPanelClass : rosterRowClass} {wrap ? 'flex-wrap' : ''}">
   <span class="flex min-w-0 items-center gap-3">
-    <MAAvatar src={avatarUrl} name={username} size={48} />
+    <PersonAvatar src={avatarUrl} {username} size={48} />
     <span class="min-w-0">
       <span class="block truncate font-semibold"><UserLink {username} /></span>
       <span class="block text-sm text-muted">{subline}</span>

@@ -4,6 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import InboxList, { type InboxItem } from './InboxList.svelte';
 
+const decorated = vi.hoisted(() => vi.fn<(username: string | null | undefined) => void>());
+vi.mock('#lib/components/decorations.svelte', () => ({
+  personDecorations: (username: () => string | null | undefined) => {
+    decorated(username());
+    return { current: undefined };
+  },
+}));
+
 const direct: InboxItem = {
   id: 'chat-ana',
   kind: 'direct',
@@ -31,6 +39,14 @@ describe('inbox profile links', () => {
     expect(onselect).not.toHaveBeenCalled();
     await page.getByRole('link', { name: '@ana Olá!', exact: true }).click();
     expect(onselect).toHaveBeenCalledWith('chat-ana');
+  });
+
+  it("asks for the person's decoration, and for none on a table named like a person", async () => {
+    decorated.mockClear();
+    const table: InboxItem = { ...direct, id: 'chat-table', kind: 'table', tableSlug: 'ana' };
+    render(InboxList, { items: [direct, table], page: 1, pages: 1 });
+    await expect.element(page.getByRole('link', { name: 'ana @ana: Olá!' })).toBeInTheDocument();
+    expect(decorated.mock.calls).toEqual([['ana'], [null]]);
   });
 
   it('links the sender in a table preview', async () => {

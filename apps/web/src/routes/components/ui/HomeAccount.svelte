@@ -4,7 +4,7 @@
   // new ratings; closed, its header holds both scores.
   import { buttonClass } from '#lib/components/ui/MAButton.svelte';
   import ScoreLine from '#lib/components/ui/ScoreLine.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { presentationOf } from '#lib/badges/presentation.js';
   import { atHandle } from '@mesaaberta/core/profile/handle';
   import { routes } from '@mesaaberta/core/routes';
@@ -92,7 +92,7 @@
     {#if review}
       <figure class="rounded-lg bg-surface-wash p-4">
         <figcaption class="flex items-center gap-2 text-sm font-semibold">
-          <MAAvatar src={review.avatarUrl} name={review.username} size={28} />
+          <PersonAvatar src={review.avatarUrl} username={review.username} size={28} />
           {atHandle(review.username ?? '')}
         </figcaption>
         <blockquote class="mt-2">“{review.comment}”</blockquote>

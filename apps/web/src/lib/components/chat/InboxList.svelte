@@ -18,7 +18,7 @@
 <script lang="ts">
   import UserText from '#lib/components/ui/UserText.svelte';
   import UserLink from '#lib/components/ui/UserLink.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { buttonClass } from '#lib/components/ui/MAButton.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import { shortTime } from '#lib/messages/format.js';
@@ -84,7 +84,8 @@
           class="absolute inset-0 z-1 rounded-lg focus-visible:outline-4 focus-visible:outline-primary-500"
         ></a>
         <span class="relative shrink-0">
-          <MAAvatar
+          <PersonAvatar
+            username={item.kind === 'table' ? null : item.title}
             src={item.kind === 'table' ? item.imageUrl : item.avatarUrl}
             name={item.title}
             size={48}

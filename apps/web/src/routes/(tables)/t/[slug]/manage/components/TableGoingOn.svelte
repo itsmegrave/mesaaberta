@@ -5,7 +5,7 @@
   import MAForm from '#lib/components/ui/MAForm.svelte';
   import MAButton, { buttonClass } from '#lib/components/ui/MAButton.svelte';
   import ConfirmAction from '#lib/components/ConfirmAction.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
   import MAAccordion from '#lib/components/ui/MAAccordion.svelte';
@@ -91,7 +91,7 @@
                     class="checkbox"
                     onchange={(event) => (picked += event.currentTarget.checked ? 1 : -1)}
                   />
-                  <MAAvatar src={player.avatarUrl} name={player.username} size={32} />
+                  <PersonAvatar src={player.avatarUrl} username={player.username} size={32} />
                   <span class="min-w-0 truncate">{player.username}</span>
                 </label>
               </li>
@@ -101,7 +101,7 @@
                 class="flex min-h-16 items-center gap-3 rounded-lg border border-surface-200-800 px-3"
               >
                 <Icon name="check" size={20} class="shrink-0 text-success-500" />
-                <MAAvatar src={player.avatarUrl} name={player.username} size={32} />
+                <PersonAvatar src={player.avatarUrl} username={player.username} size={32} />
                 <span class="flex min-w-0 flex-col">
                   <span class="truncate font-semibold">{player.username}</span>
                   <span class="text-sm text-muted">

@@ -2,7 +2,7 @@
   // De quem você segue: the last two weeks of what people you follow did in public. News, not
   // something to do: it starts closed, its header counting the news and saying when the last was.
   import { presentationOf } from '#lib/badges/presentation.js';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { atHandle } from '@mesaaberta/core/profile/handle';
   import { routes } from '@mesaaberta/core/routes';
   import type { Home } from '@mesaaberta/core/server/reads/home';
@@ -34,7 +34,7 @@
   <ul class="flex flex-col gap-4">
     {#each feed as item (`${item.kind}-${item.username}-${item.at.getTime()}`)}
       <li class="flex items-start gap-3">
-        <MAAvatar name={item.username} size={32} />
+        <PersonAvatar username={item.username} size={32} />
         <span class="min-w-0 flex-1">
           {#if item.slug}
             <a href={routes.table(item.slug)} class="text-surface-950-50">{text(item)}</a>

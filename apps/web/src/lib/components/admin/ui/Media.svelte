@@ -1,7 +1,7 @@
 <script lang="ts">
   // What sits before the title of a list row: a table's cover (56×36), a person's picture, or an icon
   // in a tile (a report, a notification, a decision). Decorative: the title beside it names the row.
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import type { IconName } from '#lib/icons/names.js';
 
@@ -9,6 +9,7 @@
     kind,
     src = null,
     name = null,
+    username = null,
     icon = 'game-icons:tavern-sign',
     size = 36,
     tone = 'quiet',
@@ -16,6 +17,8 @@
     kind: 'cover' | 'avatar' | 'icon';
     src?: string | null;
     name?: string | null;
+    /** Whose picture (kind `avatar`): an extension may draw around it. */
+    username?: string | null;
     icon?: IconName;
     size?: 36 | 40;
     /** An icon tile that marks something waiting takes the lamp. */
@@ -24,7 +27,7 @@
 </script>
 
 {#if kind === 'avatar'}
-  <MAAvatar {src} {name} {size} />
+  <PersonAvatar {username} {src} {name} {size} />
 {:else if kind === 'cover'}
   <!-- Calculated: the cover keeps its 14:9 shape (56×36) next to a two-line title. -->
   {#if src}
