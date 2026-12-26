@@ -8,7 +8,7 @@
         "@cf-wasm/resvg": "^0.5.1",
         "@fontsource-variable/cinzel": "^5.3.1",
         "@fontsource/bangers": "^5.3.1",
-        "@growthbook/growthbook": "^1.7.0",
+        "@growthbook/growthbook": "^2.2.0",
         "@iconify-svelte/game-icons": "^1.0.3",
         "@iconify-svelte/reicon": "^1.0.3",
         "@iconify-svelte/simple-icons": "1.0.44",
@@ -452,7 +452,7 @@
 
     "@fontsource/chakra-petch": ["@fontsource/chakra-petch@5.3.1", "", {}, "sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA=="],
 
-    "@growthbook/growthbook": ["@growthbook/growthbook@1.7.0", "", { "dependencies": { "dom-mutator": "0.6.0" } }, "sha512-Vmad3fWRh1XaFH4q+AS62ofX6Q3IxSTD7sBGuhEHCaad8VyZerxrVdojucjzlnJDUocfrnZFUSpEkR6R/wCV+A=="],
+    "@growthbook/growthbook": ["@growthbook/growthbook@2.2.0", "", { "dependencies": { "dom-mutator": "^0.6.0" } }, "sha512-21b84B0FU+OvCdSW4RASqw1Z5vsBbNKhY0S3WCqDEtqeOi2Dsk7BFl5MTtNaLJNKr6OEy2sOI1oS6rJMakDjfw=="],
 
     "@hono/node-server": ["@hono/node-server@2.1.6", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ=="],
 
