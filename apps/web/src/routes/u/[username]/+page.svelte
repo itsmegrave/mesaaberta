@@ -291,10 +291,10 @@
         {/if}
       </div>
 
-      <div class="mt-8 border-t border-surface-200-800 pt-6">
+      <div class="@container mt-8 border-t border-surface-200-800 pt-6">
         <!-- Each score sits in its tile: as a participant under "Mesas jogadas", the GM's under
-             "Mesas mestradas". -->
-        <dl class="grid max-w-xl grid-cols-2 gap-4">
+             "Mesas mestradas". They stack where two do not fit (a 320px screen). -->
+        <dl class="grid max-w-xl gap-4 @3xs:grid-cols-2">
           {#each stats as stat (stat.label)}
             <div class="rounded-lg border border-surface-200-800 p-4">
               <dt class="flex items-center gap-2 text-sm font-semibold text-muted">

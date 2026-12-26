@@ -52,7 +52,7 @@
     </span>
   {:else}
     <span class="sr-only">{label}:</span>
-    <Icon name="game-icons:sprout" size={14} class="shrink-0 text-success-500" />
+    <Icon name="game-icons:sprout" size={14} class="text-success-500" />
     <span>{debut}</span>
   {/if}
 </span>
