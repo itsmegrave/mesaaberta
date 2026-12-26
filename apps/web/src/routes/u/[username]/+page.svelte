@@ -91,7 +91,7 @@
   });
 </script>
 
-<section class="pt-2 pb-4 md:pt-8">
+<section class="pt-2 pb-8 md:pt-8">
   <Breadcrumbs class="mb-6 md:mb-8" items={[{ label: atHandle(profile.username) }]} />
 
   {#if data.previewing}
@@ -311,20 +311,20 @@
             </div>
           {/each}
         </dl>
-        <p class="mt-3 max-w-prose text-sm text-muted">{m.public_profile_counts_hint()}</p>
+        <p class="mt-4 max-w-prose text-sm text-muted">{m.public_profile_counts_hint()}</p>
         {#if data.isOwner && profile.participantRating}
-          <p class="mt-1 max-w-prose text-sm text-muted">{m.public_profile_scores_hint()}</p>
+          <p class="mt-2 max-w-prose text-sm text-muted">{m.public_profile_scores_hint()}</p>
         {/if}
       </div>
     </div>
   </header>
 
-  <section aria-labelledby="upcoming-tables" class="mt-8">
+  <section aria-labelledby="upcoming-tables" class="mt-10 md:mt-12">
     <h2 id="upcoming-tables" class="text-2xl leading-tight font-semibold tracking-tight">
       {m.public_profile_upcoming()}
     </h2>
     {#if data.tables.length === 0}
-      <p class="mt-4 text-muted">{m.public_profile_no_tables()}</p>
+      <p class="mt-5 text-muted">{m.public_profile_no_tables()}</p>
     {:else}
       <CardGrid class="mt-5">
         {#each data.tables as table (table.slug)}<li>
