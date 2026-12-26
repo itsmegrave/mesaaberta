@@ -3,7 +3,7 @@
   // and save at once; the name, the bio and the links save with the form below.
   import { page } from '$app/state';
   import ActionForm from '#lib/components/ActionForm.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import ProfileForm from '../components/ProfileForm.svelte';
   import ExtensionCard from './components/ExtensionCard.svelte';
   import HostedPlaces from './components/HostedPlaces.svelte';
@@ -81,7 +81,12 @@
       </div>
     {/if}
     <div class="absolute bottom-0 left-4 rounded-full bg-panel p-1 md:left-6">
-      <MAAvatar src={data.avatarUrl} name={data.form.data.name || data.username} size={96} />
+      <PersonAvatar
+        username={data.username}
+        src={data.avatarUrl}
+        name={data.form.data.name || data.username}
+        size={96}
+      />
     </div>
   </div>
 

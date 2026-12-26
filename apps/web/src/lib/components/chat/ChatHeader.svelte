@@ -1,7 +1,7 @@
 <script lang="ts">
   import Breadcrumbs from '#lib/components/ui/Breadcrumbs.svelte';
   import MAButton from '#lib/components/ui/MAButton.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import PostButton from '#lib/components/PostButton.svelte';
   import KebabMenu, { type KebabItem } from '#lib/components/ui/KebabMenu.svelte';
@@ -83,7 +83,12 @@
   <!-- "Mensagens › nome": the way back is the first crumb, not an arrow. In the drawer it is a
        button that shows the list again; on a page, the shared trail from "Início". -->
   {#snippet identity()}
-    <MAAvatar src={picture} name={title} size={32} />
+    <PersonAvatar
+      username={conversation.kind === 'table' ? null : conversation.other?.username}
+      src={picture}
+      name={title}
+      size={32}
+    />
     <h1 class="min-w-0 truncate text-base font-semibold">{title}</h1>
   {/snippet}
   {#snippet current()}

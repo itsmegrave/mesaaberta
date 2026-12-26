@@ -5,7 +5,7 @@
   import MAForm from '#lib/components/ui/MAForm.svelte';
   import MAButton from '#lib/components/ui/MAButton.svelte';
   import MATextArea from '#lib/components/ui/MATextArea.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import StarRating from '#lib/components/ui/StarRating.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import { m } from '#lib/paraglide/messages.js';
@@ -51,7 +51,7 @@
 <!-- On a phone: who on the first line, the stars and the button on the second. From `sm` one line. -->
 {#snippet who()}
   <span class="flex min-w-0 flex-1 items-center gap-3">
-    <MAAvatar src={player.avatarUrl} name={player.username} size={36} />
+    <PersonAvatar src={player.avatarUrl} username={player.username} size={36} />
     <span class="flex min-w-0 flex-col">
       <span class="truncate font-semibold">{player.username}</span>
       <span class="text-sm text-muted">

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { m } from '#lib/paraglide/messages.js';
 
   /**
@@ -25,7 +25,7 @@
     <span class="flex items-center" aria-hidden="true">
       {#each people as person, index (person.username)}
         <span class="flex rounded-full border-2 border-surface-50-950 {index > 0 ? '-ml-2' : ''}">
-          <MAAvatar src={person.avatarUrl} name={person.username} size={24} />
+          <PersonAvatar src={person.avatarUrl} username={person.username} size={24} />
         </span>
       {/each}
       {#if more > 0}

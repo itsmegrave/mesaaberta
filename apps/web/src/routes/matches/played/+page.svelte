@@ -4,7 +4,7 @@
   import PostButton from '#lib/components/PostButton.svelte';
   import DirectoryEmpty from '#lib/components/directory/ui/DirectoryEmpty.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { buttonClass } from '#lib/components/ui/MAButton.svelte';
   import PageHead from '#lib/components/ui/PageHead.svelte';
   import Pager from '#lib/components/ui/Pager.svelte';
@@ -56,7 +56,7 @@
         {@const line = role(person.tableRole)}
         <li class="flex flex-col gap-4 rounded-lg border border-surface-200-800 bg-panel p-5">
           <div class="flex items-center gap-4">
-            <MAAvatar src={person.avatarUrl} name={person.username} size={56} />
+            <PersonAvatar src={person.avatarUrl} username={person.username} size={56} />
             <div class="min-w-0 flex-1">
               <a
                 href={routes.profile(person.username)}

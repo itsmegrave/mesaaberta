@@ -2,7 +2,7 @@
   import MAButton from '#lib/components/ui/MAButton.svelte';
   import UserLink from '#lib/components/ui/UserLink.svelte';
   import { tick } from 'svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import MessageBubble from '#lib/components/chat/ui/MessageBubble.svelte';
   import KebabMenu from '#lib/components/ui/KebabMenu.svelte';
   import { toast } from '#lib/toaster.js';
@@ -94,7 +94,7 @@
   role="log"
   aria-live="polite"
   aria-label={m.messages_thread_label()}
-  class="flex min-h-0 min-w-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto py-3"
+  class="flex min-h-0 min-w-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto px-1 py-3"
 >
   {#if hasMore}
     <MAButton
@@ -120,7 +120,12 @@
       <div class="flex items-end gap-2 {group.own ? 'justify-end' : ''}">
         {#if !group.own}
           <span class="w-8 shrink-0">
-            <MAAvatar src={group.avatarUrl} name={group.sender} size={32} />
+            <PersonAvatar
+              username={group.sender}
+              src={group.avatarUrl}
+              name={group.sender}
+              size={32}
+            />
           </span>
         {/if}
         <div

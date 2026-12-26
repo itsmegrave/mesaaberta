@@ -1,7 +1,7 @@
 <script lang="ts">
   // One comment a player chose to show on the GM's profile: who wrote it, the score in stars, the
   // table it was about, and the comment in quotes.
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import { atHandle } from '@mesaaberta/core/profile/handle';
   import { m } from '#lib/paraglide/messages.js';
@@ -21,7 +21,7 @@
 
 <article class="flex h-full flex-col gap-3 rounded-lg border border-surface-200-800 bg-panel p-5">
   <div class="flex items-center gap-3">
-    <MAAvatar src={review.avatarUrl} name={review.username} size={40} />
+    <PersonAvatar src={review.avatarUrl} username={review.username} size={40} />
     <a
       href="/u/{review.username}"
       class="min-w-0 flex-1 truncate text-sm font-semibold hover:underline"

@@ -107,7 +107,13 @@
     {#snippet cell(row: Profile, id: string)}
       {#if id === 'user'}
         <div class="flex min-w-0 items-center gap-3">
-          <Media kind="avatar" src={row.avatar} name={row.name ?? row.username} size={40} />
+          <Media
+            kind="avatar"
+            src={row.avatar}
+            name={row.name ?? row.username}
+            username={row.username}
+            size={40}
+          />
           <div class="min-w-0">
             <p class="truncate font-semibold">
               <UserLink
@@ -132,6 +138,7 @@
             kind="avatar"
             src={row.avatar}
             name={row.name ?? row.username}
+            username={row.username}
             size={40}
           />{/snippet}
         {#snippet title()}

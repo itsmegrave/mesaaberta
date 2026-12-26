@@ -6,7 +6,7 @@
   import BadgeMedal from '#lib/components/ui/BadgeMedal.svelte';
   import GmRating from '#lib/components/ui/GmRating.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import Pill from '#lib/components/ui/Pill.svelte';
   import TableRoleTag from '#lib/components/ui/TableRoleTag.svelte';
   import { linkedCardClass } from '#lib/components/ui/MediaCard.svelte';
@@ -42,7 +42,13 @@
 
 <article class="{linkedCardClass} min-w-0 gap-4 p-5">
   <div class="flex items-start gap-4">
-    <MAAvatar src={gm.avatarUrl} name={gm.name ?? gm.username} size={56} class="shrink-0" />
+    <PersonAvatar
+      username={gm.username}
+      src={gm.avatarUrl}
+      name={gm.name ?? gm.username}
+      size={56}
+      class="shrink-0"
+    />
     <div class="min-w-0 flex-1">
       <h3 class="truncate text-xl leading-tight font-semibold tracking-tight">
         <a

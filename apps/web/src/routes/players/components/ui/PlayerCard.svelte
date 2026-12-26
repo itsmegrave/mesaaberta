@@ -4,7 +4,7 @@
   // what it is given.
   import AvailabilityList from '#lib/components/ui/AvailabilityList.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { linkedCardClass } from '#lib/components/ui/MediaCard.svelte';
   import { m } from '#lib/paraglide/messages.js';
 
@@ -30,7 +30,8 @@
 
 <article class="{linkedCardClass} min-w-0 gap-4 p-5">
   <div class="flex items-start gap-4">
-    <MAAvatar
+    <PersonAvatar
+      username={player.username}
       src={player.avatarUrl}
       name={player.name ?? player.username}
       size={56}

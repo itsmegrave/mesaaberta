@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { MatchPerson } from '@mesaaberta/core/server/matches/service';
   import Icon from '#lib/components/ui/Icon.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import { m } from '#lib/paraglide/messages.js';
   import { cornersOf } from '../suits';
   import { cardLine, seatOf } from '../person';
@@ -69,7 +69,7 @@
     <span
       class="flex -rotate-4 rounded-full border-4 border-punk-ink shadow-[5px_5px_0_var(--color-punk-ink)]"
     >
-      <MAAvatar src={person.avatarUrl} name={person.username} size={compact ? 120 : 128} />
+      <PersonAvatar src={person.avatarUrl} username={person.username} size={compact ? 120 : 128} />
     </span>
     {#if person.fit}
       <span

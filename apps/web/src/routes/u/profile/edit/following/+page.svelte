@@ -4,7 +4,7 @@
   // and the people they follow, each with "Deixar de seguir". Nobody else sees any of it.
   import MAButton from '#lib/components/ui/MAButton.svelte';
   import MAForm from '#lib/components/ui/MAForm.svelte';
-  import MAAvatar from '#lib/components/ui/MAAvatar.svelte';
+  import PersonAvatar from '#lib/components/PersonAvatar.svelte';
   import Pager from '#lib/components/ui/Pager.svelte';
   import FollowButton from '#lib/components/FollowButton.svelte';
   import SettingsSection from '../components/ui/SettingsSection.svelte';
@@ -86,7 +86,7 @@
     <ul aria-label={m.follow_following_label()} class="mt-2 divide-y divide-surface-200-800">
       {#each data.following.people as person (person.id)}
         <li class="flex flex-wrap items-center gap-3 py-3">
-          <MAAvatar src={person.avatarUrl} name={person.username} size={44} />
+          <PersonAvatar src={person.avatarUrl} username={person.username} size={44} />
           <div class="min-w-0 flex-1">
             <a
               href="/u/{encodeURIComponent(person.username)}"
