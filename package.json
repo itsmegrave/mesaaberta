@@ -52,7 +52,7 @@
     "@playwright/test": "^1.66.1",
     "@sveltejs/adapter-bun": "^1.0.4",
     "@sveltejs/adapter-cloudflare": "8.0.2",
-    "@sveltejs/kit": "^3.6.0",
+    "@sveltejs/kit": "^3.7.0",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
@@ -78,7 +78,7 @@
     "vite": "^8.4.5",
     "vitest": "~5.1.2",
     "vitest-browser-svelte": "^3.1.0",
-    "wrangler": "^4.176.2"
+    "wrangler": "^4.177.0"
   },
   "packageManager": "bun@1.4.2",
   "dependencies": {
@@ -108,7 +108,7 @@
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/svelte-form": "^1.33.6",
     "@tanstack/svelte-query": "^6.4.12",
-    "@tanstack/svelte-table": "^9.3.5",
+    "@tanstack/svelte-table": "^9.3.7",
     "@tiptap/core": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
@@ -122,7 +122,7 @@
     "ical.js": "^2.2.1",
     "jpeg-js": "^0.4.4",
     "linkifyjs": "^4.4.0",
-    "marked": "^18.4.2",
+    "marked": "^18.4.4",
     "pg-boss": "^12.43.0",
     "postgres": "^3.4.9",
     "qrcode": "^1.5.4",
