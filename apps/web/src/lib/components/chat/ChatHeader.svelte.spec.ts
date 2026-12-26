@@ -3,6 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import ChatHeader from './ChatHeader.svelte';
 
+const decorated = vi.hoisted(() => vi.fn<(username: string | null | undefined) => void>());
+vi.mock('#lib/components/decorations.svelte', () => ({
+  personDecorations: (username: () => string | null | undefined) => {
+    decorated(username());
+    return { current: undefined };
+  },
+}));
+
 const direct = {
   kind: 'direct' as const,
   table: null,
@@ -57,6 +65,23 @@ describe('ChatHeader', () => {
     await expect
       .element(trail().getByRole('link', { name: 'A Torre' }))
       .toHaveAttribute('href', '/t/a-torre');
+  });
+
+  it("asks for the person's decoration, and for none on a table", async () => {
+    decorated.mockClear();
+    const onback = () => {};
+    render(ChatHeader, { conversation: direct, onback });
+    render(ChatHeader, {
+      onback,
+      conversation: {
+        kind: 'table',
+        table: { slug: 'bruno', title: 'bruno', imageUrl: null },
+        other: null,
+        muted: false,
+      },
+    });
+    await expect.element(trail().first()).toBeInTheDocument();
+    expect(decorated.mock.calls).toEqual([['bruno'], [null]]);
   });
 
   it('offers reporting and blocking the person only when the thread passes them', async () => {

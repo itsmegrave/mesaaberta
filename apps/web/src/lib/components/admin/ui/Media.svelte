@@ -17,7 +17,7 @@
     kind: 'cover' | 'avatar' | 'icon';
     src?: string | null;
     name?: string | null;
-    /** Whose picture (kind `avatar`): a supporter's gets its frame. */
+    /** Whose picture (kind `avatar`): an extension may draw around it. */
     username?: string | null;
     icon?: IconName;
     size?: 36 | 40;
