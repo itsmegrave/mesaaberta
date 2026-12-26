@@ -50,7 +50,7 @@
         "postgres": "^3.4.9",
         "qrcode": "^1.5.4",
         "temporal-polyfill": "1.0.9",
-        "timezones-ical-library": "^2.3.2",
+        "timezones-ical-library": "^3.2.0",
         "xss": "^1.0.17",
         "xstate": "^5.33.5",
         "zod": "^4.6.7",
@@ -1742,7 +1742,7 @@
 
     "temporal-utils": ["temporal-utils@1.0.5", "", {}, "sha512-8gRTzLbYDO3e4riWZ+wbKQ70Q8A5j8EI7fpSPgni151f/dDg26mPwfin1d/xk0TssDGuPE3hNfUwWsZf9DZi3A=="],
 
-    "timezones-ical-library": ["timezones-ical-library@2.3.2", "", {}, "sha512-AEhFhnhx6jI40kbcZ+rnpDnvb9raIvkyJGuBJvr6a1tfsbHWVM0oIqxbDZ3h8o/4m/x7lAXW9z+Abahdrlwn3Q=="],
+    "timezones-ical-library": ["timezones-ical-library@3.2.0", "", {}, "sha512-1cxrUpiRW5mzYAWjl1tBO962RkAv63w7wk4nXHZ+0Z1BMVBsLE4XB6EvrvQzRn5Wdz5uSwOhWy6inM8idD9dIg=="],
 
     "tiny-glob": ["tiny-glob@0.2.9", "", { "dependencies": { "globalyzer": "0.1.0", "globrex": "0.1.2" } }, "sha512-g/55ssRPUjShh+xkfx9UPDXqhckHEsHr4Vd9zX55oSdGZc/MD0m3sferOkwWtp98bv+kcVfEHtRJgBVJzelrzg=="],
 
