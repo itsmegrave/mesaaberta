@@ -17,6 +17,10 @@ updates:
       # (`migrate: false`). Bump it by hand, in a release that deploys the worker first.
       - dependency-name: pg-boss
         update-types: [version-update:semver-minor, version-update:semver-major]
+      # Version 10 removed the adapter's `config` option, which the web build uses to find
+      # `wrangler.jsonc`. Move to it by hand, with the build changed to match.
+      - dependency-name: '@sveltejs/adapter-cloudflare'
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
