@@ -145,7 +145,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@fontsource/bangers": "^5.3.1",
-        "@fontsource/chakra-petch": "^5.3.1",
+        "@fontsource/chakra-petch": "^6.0.0",
         "@simplewebauthn/browser": "14.2.0",
       },
     },
@@ -448,7 +448,7 @@
 
     "@fontsource/bangers": ["@fontsource/bangers@5.3.1", "", {}, "sha512-L1n8Io4bVm2JwEMvjq3wjlkR40faOhC1/LH7A/3aIKVG8+6j/ynoCKjIoWN8riIP2cHdi4oMZ0Z8nvMD/AWIkg=="],
 
-    "@fontsource/chakra-petch": ["@fontsource/chakra-petch@5.3.1", "", {}, "sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA=="],
+    "@fontsource/chakra-petch": ["@fontsource/chakra-petch@6.0.0", "", {}, "sha512-1zLNaIMhtwiz8JxMb1x7aZrkSA2YceouI+Yx59DB6aeP8cP7z6BEbMcyr0SpocVlNzSV51VPjdsYWhrRsP6jTw=="],
 
     "@growthbook/growthbook": ["@growthbook/growthbook@2.2.0", "", { "dependencies": { "dom-mutator": "^0.6.0" } }, "sha512-21b84B0FU+OvCdSW4RASqw1Z5vsBbNKhY0S3WCqDEtqeOi2Dsk7BFl5MTtNaLJNKr6OEy2sOI1oS6rJMakDjfw=="],
 
