@@ -6,7 +6,7 @@
       "name": "mesaaberta",
       "dependencies": {
         "@cf-wasm/resvg": "^0.5.1",
-        "@fontsource-variable/cinzel": "^5.3.1",
+        "@fontsource-variable/cinzel": "^6.0.0",
         "@fontsource/bangers": "^5.3.1",
         "@growthbook/growthbook": "^2.2.0",
         "@iconify-svelte/game-icons": "^1.0.3",
@@ -444,7 +444,7 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/cinzel": ["@fontsource-variable/cinzel@5.3.1", "", {}, "sha512-EdOgkXcXp7MlKfFRgZlP3no40zPPrqKqj62BdAgs/Qs/WYbioooIbiRvZABodFpvTUvqmZVTRt61uacaudZHIg=="],
+    "@fontsource-variable/cinzel": ["@fontsource-variable/cinzel@6.0.0", "", {}, "sha512-bw4rRs/NJLAjtbxGNqhUBFCEdd8VosSbzVEK7xzc7CNygp+B49/jIgPUFfTtO+6/tJrPPl9QMGxrqbGvvQj0Rw=="],
 
     "@fontsource/bangers": ["@fontsource/bangers@5.3.1", "", {}, "sha512-L1n8Io4bVm2JwEMvjq3wjlkR40faOhC1/LH7A/3aIKVG8+6j/ynoCKjIoWN8riIP2cHdi4oMZ0Z8nvMD/AWIkg=="],
 
