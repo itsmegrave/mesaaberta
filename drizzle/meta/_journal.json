@@ -701,6 +701,13 @@
       "when": 1798197745556,
       "tag": "0099_badge_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1798720208555,
+      "tag": "0100_more_rpg_systems",
+      "breakpoints": true
     }
   ]
 }

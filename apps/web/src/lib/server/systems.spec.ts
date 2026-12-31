@@ -10,12 +10,12 @@ beforeAll(async () => (test = await createTestDb()));
 afterAll(() => test.close());
 
 describe('the seeded RPG systems', () => {
-  it('has all 682 of them, each once', async () => {
+  it('has all 709 of them, each once', async () => {
     const all = await listSystems(test.db);
 
-    expect(all).toHaveLength(682);
-    expect(new Set(all.map((system) => system.name)).size).toBe(682);
-    expect(new Set(all.map((system) => system.slug)).size).toBe(682);
+    expect(all).toHaveLength(709);
+    expect(new Set(all.map((system) => system.name)).size).toBe(709);
+    expect(new Set(all.map((system) => system.slug)).size).toBe(709);
   });
 
   it('keeps the names exactly as written, accents, symbols and case included', async () => {
@@ -77,7 +77,22 @@ describe('the seeded RPG systems', () => {
       'Daggerheart',
       'Chamado de Cthulhu',
     ]);
-    expect(all.at(-1)?.name).toBe('Zweihander');
+    // Systems added later come after the source list, A to Z.
+    const last = all.findIndex((system) => system.name === 'Zweihander');
+    expect(all[last + 1].name).toBe('2d6World 2ª Edição');
+    expect(all.at(-1)?.name).toBe('Zombicide: Chronicles');
+  });
+});
+
+describe('the two Cosmere games', () => {
+  it('keeps the old slug for Guerra das Tempestades and lists Mistborn right after it', async () => {
+    const all = await listSystems(test.db);
+    const at = all.findIndex((system) => system.slug === 'cosmere-roleplaying-game');
+
+    expect(all.slice(at, at + 2)).toEqual([
+      { name: 'Cosmere RPG: Guerra das Tempestades', slug: 'cosmere-roleplaying-game' },
+      { name: 'Cosmere RPG: Mistborn', slug: 'cosmere-rpg-mistborn' },
+    ]);
   });
 });
 
