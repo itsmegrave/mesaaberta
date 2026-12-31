@@ -1,8 +1,7 @@
--- 27 more RPG systems, listed after the seeded ones (position 1000, then A to Z).
+-- 26 more RPG systems, listed after the seeded ones (position 1000, then A to Z).
 INSERT INTO "systems" ("name", "slug", "position") VALUES
 	('2d6World 2ª Edição', '2d6world-2-edicao', 1000),
 	('Atomic Highway', 'atomic-highway', 1000),
-	('Bestiário do Folclore Brasileiro', 'bestiario-do-folclore-brasileiro', 1000),
 	('Black Powder and Brimstone', 'black-powder-and-brimstone', 1000),
 	('Colostle', 'colostle', 1000),
 	('Dungeon Crawler Carl RPG', 'dungeon-crawler-carl-rpg', 1000),

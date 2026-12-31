@@ -10,12 +10,12 @@ beforeAll(async () => (test = await createTestDb()));
 afterAll(() => test.close());
 
 describe('the seeded RPG systems', () => {
-  it('has all 710 of them, each once', async () => {
+  it('has all 709 of them, each once', async () => {
     const all = await listSystems(test.db);
 
-    expect(all).toHaveLength(710);
-    expect(new Set(all.map((system) => system.name)).size).toBe(710);
-    expect(new Set(all.map((system) => system.slug)).size).toBe(710);
+    expect(all).toHaveLength(709);
+    expect(new Set(all.map((system) => system.name)).size).toBe(709);
+    expect(new Set(all.map((system) => system.slug)).size).toBe(709);
   });
 
   it('keeps the names exactly as written, accents, symbols and case included', async () => {
