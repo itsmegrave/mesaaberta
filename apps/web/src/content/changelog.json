@@ -1,22 +1,5 @@
 [
   {
-    "date": "2026-12-31",
-    "title": "Mais sistemas de RPG",
-    "summary": "O catálogo ganhou 28 sistemas para escolher ao abrir ou procurar uma mesa.",
-    "changes": [
-      {
-        "kind": "new",
-        "title": "28 sistemas novos",
-        "description": "Entre eles, Stonetop, Dungeon Crawler Carl RPG, Ker Nethalas, Vampiro de Mil Anos e Guaxinins e Gambiarras. Faltou algum? Sugira ao abrir uma mesa."
-      },
-      {
-        "kind": "improved",
-        "title": "Cosmere em dois sistemas",
-        "description": "O Cosmere que já existia agora se chama Cosmere RPG: Guerra das Tempestades, e o Cosmere RPG: Mistborn tem uma entrada própria."
-      }
-    ]
-  },
-  {
     "date": "2026-12-25",
     "title": "“Não aconteceu” não encerra mais a mesa",
     "summary": "Em Minhas mesas, dizer que uma sessão não aconteceu encerrava a mesa inteira, mesmo com outras sessões marcadas.",
