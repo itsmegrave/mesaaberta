@@ -86,12 +86,14 @@ test.describe('table list', () => {
 
     // Typed without the accent or the capital, it is still found.
     await filter.fill('cosmere');
-    await page.getByRole('option', { name: 'Cosmere Roleplaying Game', exact: true }).click();
+    await page
+      .getByRole('option', { name: 'Cosmere RPG: Guerra das Tempestades', exact: true })
+      .click();
 
     await expect(page).toHaveURL(/system=cosmere-roleplaying-game/);
     const picked = page.getByRole('list', { name: 'Filtros ativos' });
     await expect(
-      picked.getByRole('button', { name: 'Tirar o filtro Cosmere Roleplaying Game' }),
+      picked.getByRole('button', { name: 'Tirar o filtro Cosmere RPG: Guerra das Tempestades' }),
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Crônicas de Roshar' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Os Sinos de Sablewood' })).toHaveCount(0);
@@ -107,7 +109,9 @@ test.describe('table list', () => {
 
     // The list stays open for another pick; Escape closes it.
     await filter.press('Escape');
-    await picked.getByRole('button', { name: 'Tirar o filtro Cosmere Roleplaying Game' }).click();
+    await picked
+      .getByRole('button', { name: 'Tirar o filtro Cosmere RPG: Guerra das Tempestades' })
+      .click();
     await expect(page).toHaveURL(/\?system=daggerheart$/);
     await expect(page.getByRole('link', { name: 'Crônicas de Roshar' })).toHaveCount(0);
 
