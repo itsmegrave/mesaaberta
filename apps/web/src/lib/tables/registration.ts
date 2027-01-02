@@ -18,8 +18,14 @@ export const sessionSignupSchema = tableActionSchema.extend({ sessionId: z.uuid(
 /** Mirrors the `registrations_message_length` check. */
 export const JOIN_MESSAGE_MAX = 500;
 
-/** Join: where to come back to, and the optional note the player leaves for the GM. */
-export const joinSchema = tableActionSchema.extend({
+/** The first line of the extension's note this page shows, so the api can tell when it changed. */
+const note = z.string().max(500).default('');
+
+/** The lista de espera: where to come back to, and the note the player saw. */
+export const waitlistSchema = tableActionSchema.extend({ note });
+
+/** Join: the same, and the optional note the player leaves for the GM. */
+export const joinSchema = waitlistSchema.extend({
   message: z.string().trim().max(JOIN_MESSAGE_MAX).default(''),
 });
 

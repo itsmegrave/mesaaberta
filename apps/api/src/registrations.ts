@@ -1,8 +1,14 @@
 import { Hono } from 'hono';
 import type { ZodType } from 'zod';
-import type { createDb, DatabaseEnv } from '@mesaaberta/core/server/db/client';
+import type { AnyDb, createDb, DatabaseEnv } from '@mesaaberta/core/server/db/client';
 import { createDb as openDb } from '@mesaaberta/core/server/db/client';
+import {
+  checkSeenNote,
+  extensions,
+  type Extension,
+} from '@mesaaberta/core/server/extensions/index';
 import { registrationActions } from '@mesaaberta/core/server/registrations/decisions';
+import { apiFlags, type FlagsEnv } from './flags';
 import { refusal } from './refusal';
 import { userGuard, type UserVariables } from './user-guard';
 
@@ -13,11 +19,14 @@ type Open = typeof createDb;
  * and remove), moved out of the table page's form actions. The action is looked up by name in
  * core's `registrationActions`, the registry the web actions run too. Answers `{ eventIds }` for
  * the web Worker to dispatch after its response, or the refusal the service made, as the code the
- * web form already shows: 400 `invalid`, 403 `forbidden`, 404 `not_found`, 409 `table_full` or
- * `already_registered`, 429 `rate_limited` with `retryAfter`.
+ * web form already shows: 400 `invalid`, 403 `forbidden`, 404 `not_found`, 409 `table_full`,
+ * `already_registered` or `note_changed`, 429 `rate_limited` with `retryAfter`.
  */
-export function registrationRoutes(open: Open = openDb) {
-  const app = new Hono<{ Bindings: DatabaseEnv; Variables: UserVariables }>();
+export function registrationRoutes(
+  open: Open = openDb,
+  installed: readonly Extension[] = extensions,
+) {
+  const app = new Hono<{ Bindings: DatabaseEnv & FlagsEnv; Variables: UserVariables }>();
 
   app.use('*', userGuard(open));
 
@@ -31,6 +40,7 @@ export function registrationRoutes(open: Open = openDb) {
         actor: unknown,
         slug: string,
         data: unknown,
+        checkNote: (tx: AnyDb, slug: string, seen: string) => Promise<void>,
       ) => Promise<{ eventIds: string[] }>;
     };
 
@@ -43,6 +53,7 @@ export function registrationRoutes(open: Open = openDb) {
         c.get('actor'),
         c.req.param('slug'),
         parsed.data,
+        (tx, slug, seen) => checkSeenNote(tx, slug, seen, apiFlags(c.env), installed),
       );
       return c.json({ eventIds });
     } catch (error) {

@@ -2,7 +2,7 @@ import type { AnyDb } from '../db/client';
 import type { Handler } from '../events/types';
 import type { Flags } from '../flags/flags';
 import { isFlagName } from '../flags/registry';
-import { Invalid } from '../errors';
+import { Invalid, NoteChanged } from '../errors';
 import type {
   Extension,
   PersonDecorations,
@@ -166,4 +166,19 @@ export async function withTableNotes<T extends { slug: string }>(
       return note ? { ...table, note } : table;
     }),
   );
+}
+
+/**
+ * Refuses (`NoteChanged`) someone who takes a place on terms other than the table's own now: `seen`
+ * is the first line of the note their page showed, empty for none. Runs under the table's lock.
+ */
+export async function checkSeenNote(
+  db: AnyDb,
+  slug: string,
+  seen: string,
+  flags: Flags,
+  list: readonly Extension[] = extensions,
+): Promise<void> {
+  const [[table]] = await withTableNotes(db, [[{ slug }]], flags, list);
+  if ((table.note?.lines[0]?.text ?? '') !== seen) throw new NoteChanged();
 }

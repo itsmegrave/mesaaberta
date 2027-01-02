@@ -18,6 +18,11 @@ import { ratePlayer } from '../ratings/players';
 /** Mirrors the `registrations_message_length` check. */
 export const JOIN_MESSAGE_MAX = 500;
 
+/** The first line of the table's note as the player's page showed it, empty for none (`checkSeenNote`). */
+const note = z.string().max(500).default('');
+/** Refuses a place taken on a note that is no longer the table's. */
+type NoteCheck = (tx: AnyDb, slug: string, seen: string) => Promise<void>;
+
 const player = z.object({ playerId: z.guid() });
 
 /**
@@ -29,9 +34,14 @@ const player = z.object({ playerId: z.guid() });
  */
 export const registrationActions = {
   join: {
-    schema: z.object({ message: z.string().trim().max(JOIN_MESSAGE_MAX).default('') }),
-    apply: (db: AnyDb, actor: Actor | null, slug: string, { message }: { message: string }) =>
-      joinTable(db, actor, slug, { message }),
+    schema: z.object({ message: z.string().trim().max(JOIN_MESSAGE_MAX).default(''), note }),
+    apply: (
+      db: AnyDb,
+      actor: Actor | null,
+      slug: string,
+      { message, note }: { message: string; note: string },
+      checkNote: NoteCheck,
+    ) => joinTable(db, actor, slug, { message, check: (tx) => checkNote(tx, slug, note) }),
   },
   leave: {
     schema: z.object({}),
@@ -39,8 +49,14 @@ export const registrationActions = {
   },
   // The lista de espera of a full table (`use_waitlist`, checked by the web Worker).
   waitlist: {
-    schema: z.object({}),
-    apply: (db: AnyDb, actor: Actor | null, slug: string) => joinWaitlist(db, actor, slug),
+    schema: z.object({ note }),
+    apply: (
+      db: AnyDb,
+      actor: Actor | null,
+      slug: string,
+      { note }: { note: string },
+      checkNote: NoteCheck,
+    ) => joinWaitlist(db, actor, slug, undefined, (tx) => checkNote(tx, slug, note)),
   },
   unwaitlist: {
     schema: z.object({}),

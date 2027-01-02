@@ -51,6 +51,7 @@ export async function runRegistrationAction<T extends Record<string, unknown>>(
     'commentPublic',
     'message',
     'sessionId',
+    'note',
   ]);
   if (!form.valid) return formMessage(form, { code: 'invalid' }, { status: 400 });
 

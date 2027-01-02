@@ -18,12 +18,15 @@
     action = '?/join',
     triggerClass = '',
     roster = false,
+    note = '',
     onfail,
   }: {
     action?: string;
     triggerClass?: string;
     /** A Campanha aberta: the player asks to join its roster, not for a seat. */
     roster?: boolean;
+    /** What the page shows of the table's note, posted with the request. */
+    note?: string;
     /** Runs when the server refused, after the error is shown as a toast. */
     onfail?: (message: FormMessage) => void;
   } = $props();
@@ -66,6 +69,7 @@
     {roster ? m.table_roster_join_request() : m.table_join_request()}
   {/snippet}
   <MAForm {action} onsubmit={form.submit} class="mt-4 grid gap-4">
+    <input type="hidden" name="note" value={note} />
     <FormField
       id="join-message"
       label={m.join_request_message()}

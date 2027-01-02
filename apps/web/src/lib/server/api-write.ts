@@ -7,6 +7,7 @@ import {
   Forbidden,
   Invalid,
   NotFound,
+  NoteChanged,
   RateLimited,
   TableConcluded,
   TableFull,
@@ -31,6 +32,7 @@ export function refusalOf(status: number, body: Record<string, unknown>): Error 
   if (status === 404 && body.error === 'not_found') return new NotFound();
   if (status === 409 && body.error === 'table_full') return new TableFull();
   if (status === 409 && body.error === 'already_registered') return new AlreadyRegistered();
+  if (status === 409 && body.error === 'note_changed') return new NoteChanged();
   if (status === 409 && body.error === 'too_early') return new TooEarly();
   if (status === 409 && body.error === 'already_rated') return new AlreadyRated();
   if (status === 409 && body.error === 'direct_messages_off') return new DirectMessagesOff();

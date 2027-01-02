@@ -13,6 +13,8 @@
     action: string;
     playerId?: string;
     next?: string;
+    /** What the page shows of the table's note, posted with a join. */
+    note?: string;
     class?: string;
     /** The button's text. With it, the form draws its own submit button, busy while it posts. */
     label?: string;
@@ -36,6 +38,7 @@
     action,
     playerId,
     next = '',
+    note,
     class: className = '',
     label,
     icon,
@@ -49,7 +52,7 @@
 
 <PostButton
   {action}
-  fields={{ playerId, next }}
+  fields={{ playerId, next, note }}
   schema={actionSchema}
   domain={action.includes('Photo') ? 'account' : 'table'}
   errorMessage={() => registrationError('invalid')}

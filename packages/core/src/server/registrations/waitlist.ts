@@ -36,7 +36,13 @@ async function lockTable(db: AnyDb, slug: string) {
  * table (`joinBlocker`): a table that opened a seat meanwhile answers `seats_left`, so the page offers
  * the seat itself.
  */
-export async function joinWaitlist(db: AnyDb, actor: Actor | null, slug: string, now = new Date()) {
+export async function joinWaitlist(
+  db: AnyDb,
+  actor: Actor | null,
+  slug: string,
+  now = new Date(),
+  check?: (tx: AnyDb) => Promise<void>,
+) {
   return db.transaction(async (tx) => {
     const t = tx as unknown as AnyDb;
     const table = await lockTable(t, slug);
@@ -60,6 +66,7 @@ export async function joinWaitlist(db: AnyDb, actor: Actor | null, slug: string,
     if (blocker === null) throw new Invalid('waitlist', 'seats_left');
     if (blocker !== 'full') throw new Forbidden('table:join');
     if (await isMinorAtAdultTable(t, table, actor!.id)) throw new AdultOnly();
+    await check?.(t);
 
     await t
       .insert(tableWaitlist)
