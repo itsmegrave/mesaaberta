@@ -1,6 +1,7 @@
 <script lang="ts">
   // "Pedir vaga" on a table that approves each player: a modal with an optional note, so the player
   // can introduce themselves to the GM. The server checks everything again.
+  import { untrack } from 'svelte';
   import { actionForm } from '#lib/forms/action-form.svelte.js';
   import { JOIN_MESSAGE_MAX, joinSchema } from '#lib/tables/registration.js';
   import { registrationError } from '#lib/tables/registration-errors.js';
@@ -32,6 +33,12 @@
   } = $props();
 
   let open = $state(false);
+  // The note as it was when the dialog opened: the page behind it may refresh while the person
+  // writes, and the api must then refuse what they have not seen.
+  let seen = $state('');
+  $effect(() => {
+    if (open) seen = untrack(() => note);
+  });
   const form = actionForm({
     initial: { message: '' },
     schema: joinSchema,
@@ -69,7 +76,7 @@
     {roster ? m.table_roster_join_request() : m.table_join_request()}
   {/snippet}
   <MAForm {action} onsubmit={form.submit} class="mt-4 grid gap-4">
-    <input type="hidden" name="note" value={note} />
+    <input type="hidden" name="note" value={seen} />
     <FormField
       id="join-message"
       label={m.join_request_message()}
