@@ -38,4 +38,18 @@ describe('JoinRequestDialog', () => {
 
     expect(page.getByRole('dialog').elements()).toHaveLength(0);
   });
+
+  it('asks on the note shown when it opened, not on one that changed behind it', async () => {
+    const { rerender } = await render(JoinRequestDialog, { note: 'antes' });
+    const sent = () => document.querySelector<HTMLInputElement>('input[name=note]')?.value;
+
+    await page.getByRole('button', { name: 'Pedir vaga' }).click();
+    await expect.poll(sent).toBe('antes');
+    await rerender({ note: 'depois' });
+    expect(sent()).toBe('antes');
+
+    await page.getByRole('button', { name: 'Cancelar' }).click();
+    await page.getByRole('button', { name: 'Pedir vaga' }).click();
+    await expect.poll(sent).toBe('depois');
+  });
 });

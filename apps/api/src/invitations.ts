@@ -18,6 +18,12 @@ import {
   setInvitationsEnabled,
   setGmInviteBlock,
 } from '@mesaaberta/core/server/invitations/service';
+import {
+  extensions,
+  withTableNotes,
+  type Extension,
+} from '@mesaaberta/core/server/extensions/index';
+import { apiFlags, type FlagsEnv } from './flags';
 import { userGuard, type UserVariables } from './user-guard';
 import { refusal } from './refusal';
 import { eq } from 'drizzle-orm';
@@ -26,8 +32,11 @@ const target = z.union([
   z.object({ playerId: z.uuid() }),
   z.object({ username: z.string().trim().min(1).max(64) }),
 ]);
-export function invitationRoutes(open: typeof createDb = openDb) {
-  const app = new Hono<{ Bindings: DatabaseEnv; Variables: UserVariables }>();
+export function invitationRoutes(
+  open: typeof createDb = openDb,
+  installed: readonly Extension[] = extensions,
+) {
+  const app = new Hono<{ Bindings: DatabaseEnv & FlagsEnv; Variables: UserVariables }>();
   app.use('/tables/:slug/invitations', userGuard(open));
   app.use('/invitations/*', userGuard(open));
   app.use('/account/invitations', userGuard(open));
@@ -43,7 +52,11 @@ export function invitationRoutes(open: typeof createDb = openDb) {
   app.get('/invitations/:id', async (c) => {
     if (!z.uuid().safeParse(c.req.param('id')).success) return c.json({ error: 'not_found' }, 404);
     try {
-      return c.json(await loadInvitation(c.get('db'), c.get('actor'), c.req.param('id')));
+      const db = c.get('db');
+      const invitation = await loadInvitation(db, c.get('actor'), c.req.param('id'));
+      // Accepting takes the seat, so the invitation says what the table's page says.
+      const [[table]] = await withTableNotes(db, [[invitation.table]], apiFlags(c.env), installed);
+      return c.json({ ...invitation, table });
     } catch (cause) {
       const refused = refusal(c, cause);
       if (refused) return refused;

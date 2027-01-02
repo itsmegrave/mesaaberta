@@ -70,6 +70,14 @@ export class AlreadyRegistered extends Error {
   }
 }
 
+/** What an extension says about the table changed since the player opened the page: they look at it again first. */
+export class NoteChanged extends Error {
+  constructor(message = 'the note changed') {
+    super(message);
+    this.name = 'NoteChanged';
+  }
+}
+
 /** The person did this too often lately. Not a permission problem: they may try again once `retryAfterSeconds` have passed. */
 export class RateLimited extends Error {
   constructor(

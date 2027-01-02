@@ -7,6 +7,8 @@
   import { getLocale } from '#lib/paraglide/runtime.js';
   import GmRating from './GmRating.svelte';
   import { linkedCardClass } from './MediaCard.svelte';
+  import TableNote from './TableNote.svelte';
+  import type { TableNote as Note } from '@mesaaberta/core/server/extensions/contract';
 
   /**
    * A table that just opened, in the "Novas mesas" carousel: a smaller TableCard that leads with how
@@ -30,6 +32,8 @@
       imageUrl?: string | null;
       modality?: 'online' | 'in_person';
       locationArea?: string | null;
+      /** What an extension says about the table. */
+      note?: Note;
     };
     /** The instant the list was read, so every card's "Aberta há…" counts from the same moment. */
     now: Date;
@@ -46,7 +50,7 @@
   );
 </script>
 
-<article class="{linkedCardClass} h-80 w-full">
+<article class="{linkedCardClass} min-h-80 w-full">
   <div class="relative h-28 shrink-0 overflow-hidden bg-primary-500">
     {#if table.imageUrl}
       <img
@@ -72,6 +76,8 @@
       <span class="text-xs font-medium"> · {cardDate.weekdayTime}</span>
     </span>
   </div>
+
+  {#if table.note}<TableNote note={table.note} variant="badge" />{/if}
 
   <time datetime={table.startsAt.toISOString()} class="sr-only">
     {formatSession(table.startsAt, timeZone, locale)}

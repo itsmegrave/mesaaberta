@@ -8,7 +8,7 @@ import { catalogOf, type CatalogItem } from '../catalog';
 import { isLocalDateTime, tableInputSchema, type TableInput } from '../../tables/schema';
 import { instantToLocal, localToInstant } from './schedule';
 import { assertTableSchedule, lockTableFamily, lockTableSchedule } from './schedule-guard';
-import { createTable } from './write';
+import { createTable, type OnTableSaved } from './write';
 import { placeSlugOf } from '../places/picker';
 
 async function sourceFor(db: AnyDb, actor: Actor | null, slug: string) {
@@ -97,6 +97,7 @@ type DuplicateOptions = {
   image?:
     { kind: 'inherit' } | { kind: 'remove' } | { kind: 'replace'; validatedImagePath: string };
   requestKey?: string;
+  onSaved?: OnTableSaved;
 };
 
 /** Re-read the authorized source under the schedule lock; content, event and chat commit together. */
@@ -110,6 +111,7 @@ export async function duplicateTable(
     draft = false,
     image = { kind: 'inherit' },
     requestKey,
+    onSaved,
   }: DuplicateOptions = {},
 ): Promise<{ slug: string; eventId: string; draft: boolean }> {
   authorize(actor, 'table:create');
@@ -174,6 +176,7 @@ export async function duplicateTable(
             : source.imagePath,
       duplicatedFromTableId: source.id,
       duplicationRequestKey: requestKey,
+      onSaved,
     });
   });
 }

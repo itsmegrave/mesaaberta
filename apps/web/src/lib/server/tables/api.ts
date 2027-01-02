@@ -1,5 +1,7 @@
 import type { placeOptions } from '@mesaaberta/core/server/places/picker';
 import type { loadTableForEdit } from '@mesaaberta/core/server/tables/write';
+import type { tableFieldsFor } from '@mesaaberta/core/server/extensions/index';
+import { tableFields } from '#lib/extensions/panels.js';
 import type { TableInput } from '@mesaaberta/core/tables/schema';
 import { readFromApi } from '../api-read';
 import { requireApi } from '../api-required';
@@ -48,3 +50,21 @@ export const resolveTableLocation = (
   input: TableInput,
   placeSlug: string,
 ) => readFromApi<TableInput>(locals, actorId, '/v1/reads/table-location', { input, placeSlug });
+
+/**
+ * The fields the installed extensions add to a table's form: for a new table, the one being edited
+ * (`table`) or the one it copies (`copy`). This build has no component for any: none are asked for.
+ */
+export const readExtensionFields = async (
+  locals: App.Locals,
+  actorId: string,
+  of: { table: string } | { copy: string } | null = null,
+) => {
+  if (!Object.keys(tableFields).length) return [];
+  const { cards } = await readFromApi<{ cards: Awaited<ReturnType<typeof tableFieldsFor>> }>(
+    locals,
+    actorId,
+    `/v1/reads/table-fields${of ? `?${new URLSearchParams(of)}` : ''}`,
+  );
+  return cards;
+};

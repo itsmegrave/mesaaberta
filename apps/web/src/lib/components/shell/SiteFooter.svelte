@@ -108,7 +108,10 @@
   const strong = 'link-underline text-surface-950-50';
 </script>
 
-<footer class="border-t border-surface-200-800 bg-panel pb-24 md:pb-0">
+<!-- On a phone it ends above the tab bar, and above the page's own bar when it has one (`--page-bar`). -->
+<footer
+  class="border-t border-surface-200-800 bg-panel pb-[calc(--spacing(24)+var(--page-bar,0px))] md:pb-0"
+>
   <div class="mx-auto w-full max-w-7xl px-5 md:px-8">
     <div
       class="grid grid-cols-1 gap-4 pt-6 pb-3 sm:grid-cols-2 md:grid-cols-12 md:gap-8 md:pt-8 md:pb-5"

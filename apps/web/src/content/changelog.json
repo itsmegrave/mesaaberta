@@ -1,5 +1,22 @@
 [
   {
+    "date": "2027-01-02",
+    "title": "Mesas pagas, com o valor à vista",
+    "summary": "Quem apoia a Mesa Aberta e cobra para mestrar agora mostra o valor na própria mesa.",
+    "changes": [
+      {
+        "kind": "new",
+        "title": "Selo “Paga” nas mesas",
+        "description": "Mesas que cobram mostram um selo dourado com o valor em todas as listas e, na página da mesa, logo acima do botão de entrar. Você sabe quanto custa antes de pedir uma vaga."
+      },
+      {
+        "kind": "new",
+        "title": "Cobrar pela mesa, para quem apoia",
+        "description": "Ao abrir ou editar uma mesa, quem apoia a Mesa Aberta pode marcar que ela é paga e dizer o valor por sessão, por mês ou pela mesa inteira. O pagamento é combinado direto entre quem mestra e quem joga: a Mesa Aberta não recebe nem guarda esse dinheiro."
+      }
+    ]
+  },
+  {
     "date": "2026-12-25",
     "title": "“Não aconteceu” não encerra mais a mesa",
     "summary": "Em Minhas mesas, dizer que uma sessão não aconteceu encerrava a mesa inteira, mesmo com outras sessões marcadas.",

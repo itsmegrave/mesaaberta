@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { refreshAll } from '$app/navigation';
   import { isBeginnerTable } from '@mesaaberta/core/tables/beginners';
   import MACheckbox from '#lib/components/ui/MACheckbox.svelte';
   import { copyText } from '#lib/clipboard.js';
@@ -34,6 +35,7 @@
   import MAAccordionItem from '#lib/components/ui/MAAccordionItem.svelte';
   import KebabMenu, { type KebabItem } from '#lib/components/ui/KebabMenu.svelte';
   import ConfirmDialog from '#lib/components/ui/ConfirmDialog.svelte';
+  import TableNote from '#lib/components/ui/TableNote.svelte';
   import SeatDots from '#lib/components/ui/SeatDots.svelte';
   import DraftNotice from './components/DraftNotice.svelte';
   import CalendarMenu from './components/CalendarMenu.svelte';
@@ -65,6 +67,27 @@
   const problem = $derived(
     failed ?? (form?.form && 'message' in form.form ? form.form.message : null) ?? null,
   );
+
+  /** A refused join: the page says why, and shows the table as it is now when its note changed. */
+  function refused(message: FormMessage) {
+    failed = message;
+    if (message.code === 'note_changed') void refreshAll();
+  }
+  // Once this person's place at the table changes, what an earlier try answered is over.
+  const place = $derived(`${data.myStatus} ${data.waitlist?.position}`);
+  $effect(() => {
+    void place;
+    failed = null;
+  });
+  const seenNote = $derived(data.table.note?.lines[0]?.text ?? '');
+
+  // The bar with the seats covers the end of the page on a phone: the footer leaves it that much room.
+  let barHeight = $state(0);
+  $effect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--page-bar', `${barHeight}px`);
+    return () => root.style.removeProperty('--page-bar');
+  });
 
   const table = $derived(data.table);
   const locale = getLocale();
@@ -423,6 +446,7 @@
       <!-- On a phone the seats and what this visitor can do stay in a bar above the tab bar, as on
            the layout; from md they are the end of this card. -->
       <div
+        bind:offsetHeight={barHeight}
         class="max-md:fixed max-md:inset-x-0 max-md:bottom-20 max-md:z-30 max-md:border-t max-md:border-surface-200-800 max-md:bg-panel max-md:px-4 max-md:pt-3 max-md:pb-4"
       >
         <div class="flex items-center justify-between gap-3 md:mt-5 md:items-baseline">
@@ -468,6 +492,8 @@
             {registrationError(problem.code, problem.retryAfter)}
           </p>
         {/if}
+
+        {#if table.note}<TableNote note={table.note} variant="block" class="mt-3 md:mt-5" />{/if}
 
         <!-- What this visitor can do about a seat. The server checks it again on every action. -->
         <div class="mt-3 md:mt-5">
@@ -563,7 +589,8 @@
               icon="game-icons:hourglass"
               buttonClass="btn h-11 w-full gap-2 rounded-lg preset-filled-primary-500 font-semibold"
               success={m.toast_waitlist_joined()}
-              onfail={(message) => (failed = message)}
+              note={seenNote}
+              onfail={refused}
             />
             <p class="mt-2 text-sm text-muted">
               {table.joinMode === 'approval'
@@ -573,14 +600,16 @@
           {:else if data.canJoin && table.joinMode === 'approval'}
             <JoinRequestDialog
               {roster}
-              onfail={(message) => (failed = message)}
+              note={seenNote}
+              onfail={refused}
               triggerClass="btn h-11 w-full gap-2 rounded-lg preset-filled-primary-500 font-semibold"
             />
             {#if roster}<p class="mt-2 text-sm text-muted">{m.table_roster_hint()}</p>{/if}
           {:else if data.canJoin}
             <ActionForm
               action="?/join"
-              onfail={(message) => (failed = message)}
+              note={seenNote}
+              onfail={refused}
               onsuccess={() =>
                 toast.success(roster ? m.toast_roster_joined() : m.toast_confirmed())}
               label={roster ? m.table_roster_join_now() : m.table_join_now()}

@@ -4,6 +4,7 @@
   import DialogActions from '#lib/components/ui/DialogActions.svelte';
   import DialogShell from '#lib/components/ui/DialogShell.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
+  import TableNote from '#lib/components/ui/TableNote.svelte';
   import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
   import InvitationAction from '#lib/components/InvitationAction.svelte';
   import { kindLabel } from '#lib/tables/format.js';
@@ -66,6 +67,7 @@
           </p>
         </div>
       </div>
+      {#if table.note}<TableNote note={table.note} variant="block" class="mt-4" />{/if}
       <div class="mt-5 flex flex-col gap-3 sm:flex-row">
         <InvitationAction action="?/accept" variant="primary" label={m.invitation_accept()} />
         <InvitationAction action="?/decline" label={m.invitation_decline()} />

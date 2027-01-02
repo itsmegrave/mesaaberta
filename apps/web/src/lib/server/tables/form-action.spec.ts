@@ -3,7 +3,7 @@ import { profiles } from '@mesaaberta/core/server/db/schema';
 import { createTestDb } from '../db/test-db';
 import { apiOver } from '../db/test-api';
 import { Forbidden, Invalid, RateLimited, TableConcluded } from '@mesaaberta/core/server/errors';
-import { handleTableForm } from './form-action';
+import { extrasOf, handleTableForm } from './form-action';
 import { createTable } from '@mesaaberta/core/server/tables/write';
 import type { TableInput } from '@mesaaberta/core/tables/schema';
 
@@ -101,6 +101,30 @@ describe('handleTableForm', () => {
       location: '/t/mesa-nova',
     });
     expect(s.save).toHaveBeenCalledOnce();
+  });
+
+  it("hands the extensions' fields to the save, and a refused one back under its own name", async () => {
+    const s = setup();
+    const save = vi.fn(async () => {
+      throw new Invalid('ext.words.word', 'too_big');
+    });
+    const sent = request({ 'ext.words.word': '99', 'ext.words.__proto__': 'x', ext: 'no' });
+
+    const result = await run(sent, { ...s, save } as never);
+
+    expect((save.mock.calls[0] as unknown[])[3]).toEqual({ words: { word: '99' } });
+    expect(result).toMatchObject({
+      status: 400,
+      data: { form: { errors: { 'ext.words.word': ['too_big'] }, data: { title: 'Mesa Nova' } } },
+    });
+  });
+
+  it('keeps a field named after an object built-in away from it', () => {
+    const data = new FormData();
+    data.set('ext.constructor.keys', 'x');
+    const keys = Object.keys;
+    expect(extrasOf(data)).toEqual({ constructor: { keys: 'x' } });
+    expect(Object.keys).toBe(keys);
   });
 
   it('sends an anonymous visitor to log in, and saves nothing', async () => {

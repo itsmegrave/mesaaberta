@@ -141,6 +141,9 @@ function columnsOf(input: TableInput) {
   };
 }
 
+/** What is saved beside a table, in its transaction and after its row; throwing undoes the save. */
+export type OnTableSaved = (tx: AnyDb, table: { tableId: string; gmId: string }) => Promise<void>;
+
 /**
  * Creates a table; the creator becomes its GM. The slug comes from the title. The unique index
  * has the last word: if another request takes the slug between the check and the insert, this
@@ -163,12 +166,14 @@ export async function createTable(
     draft = false,
     duplicatedFromTableId,
     duplicationRequestKey,
+    onSaved,
   }: {
     now?: Date;
     imagePath?: string | null;
     draft?: boolean;
     duplicatedFromTableId?: string;
     duplicationRequestKey?: string;
+    onSaved?: OnTableSaved;
   } = {},
 ): Promise<{ slug: string; eventId: string; draft: boolean }> {
   authorize(actor, 'table:create');
@@ -231,6 +236,7 @@ export async function createTable(
           inheritedFromTableId: duplicatedFromTableId,
         });
         await addTableMember(tx as unknown as AnyDb, created.id, actor!.id);
+        await onSaved?.(tx as unknown as AnyDb, { tableId: created.id, gmId: actor!.id });
 
         const eventId = await recordEvent(
           tx as unknown as AnyDb,
@@ -425,7 +431,7 @@ export async function updateTable(
   actor: Actor | null,
   slug: string,
   input: TableInput,
-  { imagePath }: { imagePath?: string } = {},
+  { imagePath, onSaved }: { imagePath?: string; onSaved?: OnTableSaved } = {},
 ): Promise<{ eventId: string | null; promoted: string[] }> {
   const table = await findForWrite(db, slug);
   authorizeEdit(actor, table);
@@ -494,6 +500,7 @@ export async function updateTable(
     ).some((field) => !sameValue(locked[field], columns[field]));
     await syncTableSessions(tx as unknown as AnyDb, [table.id], { reflow });
     await setTableCatalog(tx as unknown as AnyDb, table.id, catalogPicks(input, actor!.id));
+    await onSaved?.(tx as unknown as AnyDb, { tableId: table.id, gmId: table.gmId });
 
     const changes = tableChanges(
       {

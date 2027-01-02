@@ -13,6 +13,7 @@ import {
   playerActionSchema,
   sessionSignupSchema,
   tableActionSchema,
+  waitlistSchema,
 } from '#lib/tables/registration.js';
 import { sessionSignupEnabled } from '#lib/server/tables/sessions-enabled.js';
 import { runRegistrationAction } from '#lib/server/registrations/form-action.js';
@@ -108,7 +109,11 @@ export const actions: Actions = {
         : null;
     });
     return runRegistrationAction(event, joinSchema, {
-      api: (data) => ({ action: 'join', slug: event.params.slug, body: { message: data.message } }),
+      api: ({ message, note }) => ({
+        action: 'join',
+        slug: event.params.slug,
+        body: { message, note },
+      }),
     });
   },
   leave: (event) =>
@@ -117,9 +122,9 @@ export const actions: Actions = {
     }),
   // "Entrar na lista de espera" on a full table, and leaving the line (`use_waitlist`).
   waitlist: async (event) =>
-    runRegistrationAction(event, tableActionSchema, {
+    runRegistrationAction(event, waitlistSchema, {
       allow: await waitlistEnabled(event.locals, await event.locals.getProfile()),
-      api: () => ({ action: 'waitlist', slug: event.params.slug, body: {} }),
+      api: ({ note }) => ({ action: 'waitlist', slug: event.params.slug, body: { note } }),
     }),
   unwaitlist: (event) =>
     runRegistrationAction(event, tableActionSchema, {

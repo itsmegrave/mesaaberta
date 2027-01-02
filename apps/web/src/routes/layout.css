@@ -27,6 +27,13 @@ html {
   overscroll-behavior: none;
 }
 
+/* On a phone the tab bar, and a page's own bar over it, never hide the focused element. */
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: calc(5rem + var(--page-bar, 0px));
+  }
+}
+
 /* Skeleton applies the page background to <html>; matching it on <body> lets browser chrome use the rendered canvas. */
 body {
   background-color: light-dark(var(--color-root-bg-light), var(--color-root-bg-dark));

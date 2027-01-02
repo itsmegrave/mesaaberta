@@ -80,5 +80,6 @@
     safety={data.safety}
     ratingSymbol={data.ratingSymbol}
     openTables={data.openTables}
+    extensionFields={data.extensionFields}
   />
 </section>

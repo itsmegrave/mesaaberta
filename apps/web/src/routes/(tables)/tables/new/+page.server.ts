@@ -16,7 +16,7 @@ import { timezoneOf } from '#lib/server/time.js';
 import { handleTableForm } from '#lib/server/tables/form-action.js';
 import { NEW_TABLE_VALUES } from '#lib/tables/form-values.js';
 import { directoryEnabled } from '#lib/server/directories/flags.js';
-import { checkLimitViaApi, readPlaceOptions } from '#lib/server/tables/api.js';
+import { checkLimitViaApi, readExtensionFields, readPlaceOptions } from '#lib/server/tables/api.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -98,6 +98,11 @@ export const load: PageServerLoad = async (event) => {
     safety: await tableSafetyEnabled(locals, await locals.getProfile()),
     ratingSymbol: await contentRatingSymbolShown(locals, await locals.getProfile()),
     openTables: await openTablesEnabled(locals),
+    extensionFields: await readExtensionFields(
+      locals,
+      user.id,
+      source && { copy: source.sourceSlug },
+    ),
   };
 };
 
@@ -135,7 +140,7 @@ export const actions: Actions = {
 
     return handleTableForm(
       { ...event, formTimezone: source?.input.timezone },
-      async (input, imagePath, draft) => {
+      async (input, imagePath, draft, extras) => {
         const profile = await locals.getProfile();
         if (!profile) error(403, 'Forbidden');
         // The api Worker writes the table, or its copy.
@@ -144,11 +149,12 @@ export const actions: Actions = {
               locals,
               profile,
               `/v1/tables/${encodeURIComponent(sourceSlug)}/duplicate`,
-              { input, imagePath: imagePath ?? null, draft, requestKey },
+              { input, imagePath: imagePath ?? null, extras, draft, requestKey },
             )
           : await writeViaApi(locals, profile, '/v1/table-writes', {
               input,
               imagePath: imagePath ?? null,
+              extras,
               draft,
             });
         return { slug: String(written.body.slug), draft: written.body.draft === true };

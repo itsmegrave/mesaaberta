@@ -10,6 +10,8 @@ export function registrationError(code: string, retryAfter?: number): string {
       return m.table_error_full();
     case 'already_registered':
       return m.table_error_already();
+    case 'note_changed':
+      return m.table_error_note_changed();
     case 'adult_only':
       return m.table_error_adult_only();
     case 'forbidden':

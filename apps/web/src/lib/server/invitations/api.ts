@@ -1,4 +1,5 @@
 import type { Actor } from '@mesaaberta/core/server/auth/policy';
+import type { TableNote } from '@mesaaberta/core/server/extensions/contract';
 import { Forbidden } from '@mesaaberta/core/server/errors';
 import type {
   invitationPreferences as preferences,
@@ -44,7 +45,7 @@ export const listTableInvitations = (locals: App.Locals, actor: Actor | null, sl
     `/v1/tables/${encodeURIComponent(slug)}/invitations`,
   );
 export const loadInvitation = (locals: App.Locals, actor: Actor | null, id: string) =>
-  read<Awaited<ReturnType<typeof detail>>>(
+  read<Awaited<ReturnType<typeof detail>> & { table: { note?: TableNote } }>(
     locals,
     actor,
     `/v1/invitations/${encodeURIComponent(id)}`,

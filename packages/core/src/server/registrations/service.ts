@@ -77,13 +77,17 @@ const record = (
  * count is read under the table lock, so the last seat goes to exactly one of two racing players.
  * Throws `RateLimited` past `JOIN_LIMIT`, but only for a join that would otherwise have worked, so
  * a full table or a repeat join never uses the limit up. `message` is the player's optional
- * introduction to the GM, kept only with a request.
+ * introduction to the GM, kept only with a request. `check` may still refuse a join that would work.
  */
 export async function joinTable(
   db: AnyDb,
   actor: Actor | null,
   slug: string,
-  { now = new Date(), message = null }: { now?: Date; message?: string | null } = {},
+  {
+    now = new Date(),
+    message = null,
+    check,
+  }: { now?: Date; message?: string | null; check?: (tx: AnyDb) => Promise<void> } = {},
 ) {
   return db.transaction(async (tx) => {
     const table = await lockTable(tx, slug);
@@ -104,6 +108,7 @@ export async function joinTable(
     if (blocker === 'full') throw new TableFull();
     if (blocker) throw new Forbidden('table:join');
     if (await isMinorAtAdultTable(asDb(tx), table, actor!.id)) throw new AdultOnly();
+    await check?.(asDb(tx));
     await enforceRateLimit(asDb(tx), actor!.id, JOIN_LIMIT, now);
 
     const status = table.joinMode === 'auto' ? 'confirmed' : 'pending';

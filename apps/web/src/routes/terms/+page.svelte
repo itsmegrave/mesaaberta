@@ -64,6 +64,11 @@
       não modera as sessões e não responde pelo que acontece nelas.
     </li>
     <li>
+      Algumas mesas cobram para jogar, e a página da mesa avisa. O valor, a forma de pagamento e
+      qualquer devolução são combinados entre quem mestra e quem joga. A Mesa Aberta não recebe, não
+      guarda e não devolve esse dinheiro.
+    </li>
+    <li>
       Avaliações devem refletir a sua experiência real na mesa. Avaliações falsas ou ofensivas podem
       ser removidas.
     </li>

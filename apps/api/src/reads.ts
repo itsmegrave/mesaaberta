@@ -1,5 +1,14 @@
+import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
-import type { createDb, DatabaseEnv } from '@mesaaberta/core/server/db/client';
+import { gameTables } from '@mesaaberta/db/schema';
+import {
+  extensions,
+  tableFieldsFor,
+  withTableNotes,
+  type Extension,
+  type TableFieldsFor,
+} from '@mesaaberta/core/server/extensions/index';
+import type { AnyDb, createDb, DatabaseEnv } from '@mesaaberta/core/server/db/client';
 import { createDb as openDb } from '@mesaaberta/core/server/db/client';
 import { readCatalog } from '@mesaaberta/core/server/reads/catalog';
 import { publicReadNow } from '@mesaaberta/core/server/reads/now';
@@ -25,6 +34,7 @@ import { readGmDirectoryFilters } from '@mesaaberta/core/gms/directory-filters';
 import { listPlaces, readPlacePage } from '@mesaaberta/core/server/places/directory';
 import { readPlaceFilters } from '@mesaaberta/core/places/filters';
 import { can } from '@mesaaberta/core/server/auth/policy';
+import { apiFlags, type FlagsEnv } from './flags';
 import { refusal } from './refusal';
 import { userGuard, viewerGuard, type UserVariables, type ViewerVariables } from './user-guard';
 
@@ -36,25 +46,39 @@ type Open = typeof createDb;
  * Worker names, never a query parameter. `preview`, `tables` and `detail/:slug` are open to visitors
  * too (no actor header); `catalog`, `dashboard`, `edit-catalog/:slug` and `manage/:slug` need one.
  */
-export function readRoutes(open: Open = openDb) {
-  const app = new Hono<{ Bindings: DatabaseEnv; Variables: UserVariables }>();
-  const visitors = new Hono<{ Bindings: DatabaseEnv; Variables: ViewerVariables }>();
+export function readRoutes(open: Open = openDb, installed: readonly Extension[] = extensions) {
+  const app = new Hono<{ Bindings: DatabaseEnv & FlagsEnv; Variables: UserVariables }>();
+  const visitors = new Hono<{ Bindings: DatabaseEnv & FlagsEnv; Variables: ViewerVariables }>();
+
+  // Each table with what an installed extension says about it. A failed read fails the page's: a
+  // table must not look like it has no note when it has one.
+  const noted = <T extends { slug: string }>(
+    c: { env: FlagsEnv; get(key: 'db'): AnyDb },
+    ...lists: (readonly T[])[]
+  ) => withTableNotes(c.get('db'), lists, apiFlags(c.env), installed);
 
   visitors.use('*', viewerGuard(open));
 
-  visitors.get('/preview', async (c) => c.json(await readPreview(c.get('db'), publicReadNow())));
+  visitors.get('/preview', async (c) => {
+    const preview = await readPreview(c.get('db'), publicReadNow());
+    const [tables, newTables] = await noted(c, preview.tables, preview.newTables);
+    return c.json({ tables, newTables });
+  });
 
-  visitors.get('/tables', async (c) =>
-    c.json(
-      // The same validation web ran: what is not a filter is dropped, not refused.
-      await readTables(c.get('db'), await readTableFilters(new URL(c.req.url)), publicReadNow()),
-    ),
-  );
+  visitors.get('/tables', async (c) => {
+    // The same validation web ran: what is not a filter is dropped, not refused.
+    const filters = await readTableFilters(new URL(c.req.url));
+    const list = await readTables(c.get('db'), filters, publicReadNow());
+    const [tables] = await noted(c, list.tables);
+    return c.json({ ...list, tables });
+  });
 
   visitors.get('/detail/:slug', async (c) => {
     // An unknown, disabled or someone else's draft table is a 404: web then answers its own.
     const detail = await readDetail(c.get('db'), c.get('actor'), c.req.param('slug'), new Date());
-    return detail ? c.json(detail) : c.json({ error: 'not_found' }, 404);
+    if (!detail) return c.json({ error: 'not_found' }, 404);
+    const [[table]] = await noted(c, [detail.table]);
+    return c.json({ ...detail, table });
   });
 
   // A table's own id and its GM's, for the product events web sends about it (never shown on
@@ -83,7 +107,10 @@ export function readRoutes(open: Open = openDb) {
   // A merged system answers `{ redirectTo }`, the slug it was merged into.
   visitors.get('/systems/:slug', async (c) => {
     const found = await readSystemPage(c.get('db'), c.req.param('slug'), new Date());
-    return found ? c.json(found) : c.json({ error: 'not_found' }, 404);
+    if (!found) return c.json({ error: 'not_found' }, 404);
+    if ('redirectTo' in found) return c.json(found);
+    const [openTables] = await noted(c, found.openTables);
+    return c.json({ ...found, openTables });
   });
 
   // `badges=1` while `use_badges` is on for the viewer (web reads the flag).
@@ -114,7 +141,9 @@ export function readRoutes(open: Open = openDb) {
     const actor = c.get('actor');
     const viewer = actor ? { id: actor.id, isAdmin: can(actor, 'admin:access') } : null;
     const found = await readPlacePage(c.get('db'), c.req.param('slug'), viewer, new Date());
-    return found ? c.json(found) : c.json({ error: 'not_found' }, 404);
+    if (!found) return c.json({ error: 'not_found' }, 404);
+    const [tables] = await noted(c, found.tables);
+    return c.json({ ...found, tables });
   });
 
   app.route('/', visitors);
@@ -176,12 +205,52 @@ export function readRoutes(open: Open = openDb) {
     }
   });
 
+  // The fields the installed extensions add to a table's form: a new one, the one being edited
+  // (`?table=`, for whoever may edit it) or the one a new table copies (`?copy=`, only its GM).
+  app.get('/table-fields', async (c) => {
+    const [edited, copied] = [c.req.query('table'), c.req.query('copy')];
+    const slug = edited ?? copied;
+    const actor = c.get('actor');
+    const db = c.get('db');
+    let table: TableFieldsFor = { gmId: actor.id, tableId: null };
+    if (slug !== undefined) {
+      const [row] = await db
+        .select({
+          id: gameTables.id,
+          gmId: gameTables.gmId,
+          status: gameTables.status,
+          moderatedAt: gameTables.moderatedAt,
+        })
+        .from(gameTables)
+        .where(eq(gameTables.slug, slug));
+      if (!row) return c.json({ error: 'not_found' }, 404);
+      const allowed =
+        edited !== undefined
+          ? can(actor, 'table:edit', { gmId: row.gmId, tableStatus: row.status })
+          : can(actor, 'table:duplicate', row);
+      if (!allowed) return c.json({ error: 'forbidden' }, 403);
+      table =
+        edited !== undefined
+          ? { gmId: row.gmId, tableId: row.id }
+          : { gmId: actor.id, tableId: null, copyOf: row.id };
+    }
+    return c.json({ cards: await tableFieldsFor(db, table, apiFlags(c.env), installed) });
+  });
+
   // The signed-in Início. `follows=1` while following is on for the actor (web reads the flag).
   app.get('/home', async (c) => {
     const home = await readHome(c.get('db'), c.get('actorId'), publicReadNow(), {
       follows: c.req.query('follows') === '1',
     });
-    return home ? c.json(home) : c.json({ error: 'not_found' }, 404);
+    if (!home) return c.json({ error: 'not_found' }, 404);
+    const { rows } = home;
+    const [followed, systems, fresh] = await noted(
+      c,
+      rows.followed ?? [],
+      rows.systems,
+      rows.fresh,
+    );
+    return c.json({ ...home, rows: { followed: rows.followed && followed, systems, fresh } });
   });
 
   app.get('/dashboard', async (c) => {
