@@ -73,6 +73,12 @@
     failed = message;
     if (message.code === 'note_changed') void refreshAll();
   }
+  // Once this person's place at the table changes, what an earlier try answered is over.
+  const place = $derived(`${data.myStatus} ${data.waitlist?.position}`);
+  $effect(() => {
+    void place;
+    failed = null;
+  });
   const seenNote = $derived(data.table.note?.lines[0]?.text ?? '');
 
   // The bar with the seats covers the end of the page on a phone: the footer leaves it that much room.
