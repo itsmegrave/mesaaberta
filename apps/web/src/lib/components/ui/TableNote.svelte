@@ -18,7 +18,7 @@
 {#if variant === 'badge'}
   <p
     data-table-note
-    class="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 preset-filled-warning-500 px-4 py-1.5 text-sm leading-tight font-bold {className}"
+    class="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 bg-warning-500 px-4 py-1.5 text-sm leading-tight font-bold text-surface-950 {className}"
   >
     {#each note.badge as part, i (i)}
       <span class="inline-flex items-center gap-1.5">
