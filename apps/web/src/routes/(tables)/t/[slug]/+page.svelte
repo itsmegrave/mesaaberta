@@ -34,6 +34,7 @@
   import MAAccordionItem from '#lib/components/ui/MAAccordionItem.svelte';
   import KebabMenu, { type KebabItem } from '#lib/components/ui/KebabMenu.svelte';
   import ConfirmDialog from '#lib/components/ui/ConfirmDialog.svelte';
+  import TableNote from '#lib/components/ui/TableNote.svelte';
   import SeatDots from '#lib/components/ui/SeatDots.svelte';
   import DraftNotice from './components/DraftNotice.svelte';
   import CalendarMenu from './components/CalendarMenu.svelte';
@@ -468,6 +469,8 @@
             {registrationError(problem.code, problem.retryAfter)}
           </p>
         {/if}
+
+        {#if table.note}<TableNote note={table.note} variant="block" class="mt-3 md:mt-5" />{/if}
 
         <!-- What this visitor can do about a seat. The server checks it again on every action. -->
         <div class="mt-3 md:mt-5">

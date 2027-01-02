@@ -2,7 +2,15 @@ import type { AnyDb } from '../db/client';
 import type { Handler } from '../events/types';
 import type { Flags } from '../flags/flags';
 import { isFlagName } from '../flags/registry';
-import type { Extension, PersonDecorations, SettingsCard } from './contract';
+import { Invalid } from '../errors';
+import type {
+  Extension,
+  PersonDecorations,
+  SettingsCard,
+  TableFieldsCard,
+  TableFieldsFor,
+  TableNote,
+} from './contract';
 import { extensions as installed } from './installed';
 
 export type * from './contract';
@@ -91,4 +99,71 @@ export async function settingsCardsFor(
     if (card) cards.push({ ext: extension.id, card });
   }
   return cards;
+}
+
+/** The fields every installed extension adds to this table's form, in install order. */
+export async function tableFieldsFor(
+  db: AnyDb,
+  table: TableFieldsFor,
+  flags: Flags,
+  list: readonly Extension[] = extensions,
+): Promise<{ ext: string; card: TableFieldsCard }[]> {
+  const cards: { ext: string; card: TableFieldsCard }[] = [];
+  for (const extension of list) {
+    const card = await extension.tables?.fields(db, table, flags);
+    if (card) cards.push({ ext: extension.id, card });
+  }
+  return cards;
+}
+
+/** What a table's form sent for the extensions: each one's own fields, by extension id. */
+export type TableExtras = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
+/**
+ * Saves the extensions' fields of a table in the transaction that saves the table. A refusal names
+ * the field as the form does (`ext.<extension>.<field>`).
+ */
+export async function saveTableExtras(
+  tx: AnyDb,
+  table: { tableId: string; gmId: string },
+  extras: TableExtras,
+  flags: Flags,
+  list: readonly Extension[] = extensions,
+): Promise<void> {
+  for (const extension of list) {
+    if (!extension.tables || !Object.hasOwn(extras, extension.id)) continue;
+    try {
+      await extension.tables.save(tx, table, extras[extension.id], flags);
+    } catch (error) {
+      if (error instanceof Invalid)
+        throw new Invalid(`ext.${extension.id}.${error.field}`, error.message);
+      throw error;
+    }
+  }
+}
+
+/**
+ * These lists of tables with each one's note, when an extension has one for it: one read for all
+ * the lists, and none when no extension writes notes. The first extension in install order wins.
+ */
+export async function withTableNotes<T extends { slug: string }>(
+  db: AnyDb,
+  lists: readonly (readonly T[])[],
+  flags: Flags,
+  list: readonly Extension[] = extensions,
+): Promise<(T & { note?: TableNote })[][]> {
+  const slugs = [...new Set(lists.flatMap((tables) => tables.map((table) => table.slug)))];
+  const notes = new Map<string, TableNote>();
+  if (slugs.length) {
+    for (const extension of list) {
+      const found = (await extension.tables?.notesFor(db, slugs, flags)) ?? {};
+      for (const [slug, note] of Object.entries(found)) if (!notes.has(slug)) notes.set(slug, note);
+    }
+  }
+  return lists.map((tables) =>
+    tables.map((table) => {
+      const note = notes.get(table.slug);
+      return note ? { ...table, note } : table;
+    }),
+  );
 }

@@ -22,6 +22,27 @@ describe('TableCard', () => {
     expect(document.querySelectorAll('[data-chair]').length).toBe(6);
   });
 
+  it("shows an extension's note as a badge, and none without one", async () => {
+    const { rerender } = await render(TableCard, { table: base });
+    expect(document.querySelector('[data-table-note]')).toBeNull();
+
+    await rerender({
+      table: {
+        ...base,
+        note: {
+          badge: [
+            { icon: 'game-icons:two-coins', text: 'Com nota' },
+            { icon: 'not-an-icon', text: 'Sem ícone' },
+          ],
+          lines: [],
+        },
+      },
+    });
+    await expect.element(page.getByText('Com nota')).toBeVisible();
+    await expect.element(page.getByText('Sem ícone')).toBeVisible();
+    expect(document.querySelectorAll('[data-table-note] svg').length).toBe(1);
+  });
+
   it('draws the stage for a Campanha aberta', () => {
     render(TableCard, { table: { ...base, kind: 'open' as const } });
     expect(document.querySelector('svg[data-stage]')).not.toBeNull();

@@ -2,6 +2,7 @@ import type { Component } from 'svelte';
 import type { BadgePresentation } from './badge-types.js';
 import type { DecorationComponent } from './decoration-types.js';
 import type { SettingsComponent } from './settings-types.js';
+import type { TableFieldsComponent } from './table-fields-types.js';
 import type { WidgetComponent } from './widget-types.js';
 
 /**
@@ -53,3 +54,11 @@ export const decorations: Readonly<
  * perfil › Perfil público". None in the public build, so the page never asks for cards.
  */
 export const settings: Readonly<Record<string, () => Promise<{ default: SettingsComponent }>>> = {};
+
+/**
+ * The component of each group of fields an extension adds to a table's form
+ * (`TableFieldsCard.kind`). None in the public build, so the forms never ask for them.
+ */
+export const tableFields: Readonly<
+  Record<string, () => Promise<{ default: TableFieldsComponent }>>
+> = {};

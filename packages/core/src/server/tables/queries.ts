@@ -29,6 +29,7 @@ import { reservedSeatsSql } from '../invitations/seats';
 import { weeklyInterval } from './schedule';
 import { catalogOf } from '../catalog';
 import { gmRatings, type GmRating } from '../ratings/service';
+import type { TableNote } from '../extensions/contract';
 import { TABLE_DOWN_STATUSES } from '../../tables/status-values';
 
 /** Seats still free: the capacity minus the confirmed registrations. */
@@ -83,6 +84,8 @@ export type TableView = ReturnType<typeof shape> & {
   tags: { name: string; slug: string }[];
   /** The GM's score, the same everywhere it is shown. */
   gmRating: GmRating;
+  /** What an extension says about it; the api adds it to what the pages read. */
+  note?: TableNote;
 };
 
 const query = (db: AnyDb, where: SQL | undefined, now: Date, newestFirst = false) =>

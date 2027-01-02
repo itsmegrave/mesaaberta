@@ -11,7 +11,7 @@ import { Forbidden, NotFound, TableConcluded } from '@mesaaberta/core/server/err
 import { imageUrl, supabaseUrlOf } from '@mesaaberta/core/server/images';
 import { handleTableForm } from '#lib/server/tables/form-action.js';
 import { directoryEnabled } from '#lib/server/directories/flags.js';
-import { readPlaceOptions, readTableForEdit } from '#lib/server/tables/api.js';
+import { readExtensionFields, readPlaceOptions, readTableForEdit } from '#lib/server/tables/api.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -41,6 +41,7 @@ export const load: PageServerLoad = async (event) => {
       catalogRead,
       seatsTaken,
       openTables: await openTablesEnabled(locals),
+      extensionFields: await readExtensionFields(locals, user.id, { table: slug }),
       // The "Onde jogar" picker, while the places are on.
       places: (await directoryEnabled(locals, 'places'))
         ? await readPlaceOptions(locals, user.id)
@@ -64,9 +65,9 @@ export const actions: Actions = {
 
     return handleTableForm(
       event,
-      async (input, imagePath) => {
+      async (input, imagePath, _draft, extras) => {
         const path = `/v1/table-writes/${encodeURIComponent(params.slug)}/update`;
-        await writeViaApi(locals, user, path, { input, imagePath: imagePath ?? null });
+        await writeViaApi(locals, user, path, { input, imagePath: imagePath ?? null, extras });
         return { slug: params.slug };
       },
       undefined,

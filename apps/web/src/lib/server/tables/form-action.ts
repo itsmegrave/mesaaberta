@@ -30,6 +30,19 @@ type Event = {
   setHeaders?: (headers: Record<string, string>) => void;
 };
 
+/** The extensions' fields of the form: the controls named `ext.<extension>.<field>`. */
+export function extrasOf(data: FormData): Record<string, Record<string, string>> {
+  const extras: Record<string, Record<string, string>> = {};
+  for (const [name, value] of data) {
+    const [, ext, field] = /^ext\.([a-z][a-z0-9-]*)\.([a-z][A-Za-z0-9]*)$/.exec(name) ?? [];
+    if (!ext || typeof value !== 'string') continue;
+    // Own keys only: the names come from the browser, and `constructor` must not reach Object.
+    if (!Object.hasOwn(extras, ext)) extras[ext] = {};
+    extras[ext][field] = value;
+  }
+  return extras;
+}
+
 /**
  * What the create and the edit form actions share: check who is asking, validate the form, store
  * the image if there is one, then run `save`. Whatever `save` returns is where to go next.
@@ -46,6 +59,8 @@ export async function handleTableForm(
     imagePath: string | undefined,
     /** The GM pressed "save as draft" instead of the main button. */
     draft: boolean,
+    /** What the form sent for the installed extensions, by extension and field. */
+    extras: Record<string, Record<string, string>>,
   ) => Promise<{ slug: string; draft?: boolean }>,
   guard: (draft: boolean, data: FormData) => Promise<void> = async () => {},
   /** Where a saved table leads: its page, unless said otherwise (the edit form: its manage page). */
@@ -96,11 +111,17 @@ export async function handleTableForm(
     const user = await locals.getUser();
     if (!user) throw new Forbidden();
     const input = await resolveTableLocation(locals, user.id, toTableInput(form.data), placeSlug);
-    const saved = await save(input, imagePath, draft);
+    const saved = await save(input, imagePath, draft, extrasOf(data));
     slug = saved.slug;
     // A table whose system is a suggestion is saved as a draft whatever button was pressed.
     asDraft = saved.draft ?? draft;
   } catch (error) {
+    // An extension's own field: its component shows why, beside the control.
+    if (error instanceof Invalid && error.field.startsWith('ext.')) {
+      form.valid = false;
+      form.errors = { ...form.errors, [error.field]: [error.message] };
+      return fail(400, { form: responseForm(form) });
+    }
     if (error instanceof Invalid) return refuse(form, 400, error.message, error.field);
     if (error instanceof TableConcluded)
       return formMessage(form, { code: 'table_concluded' }, { status: 403 });

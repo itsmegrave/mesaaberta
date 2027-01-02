@@ -87,6 +87,7 @@ import GameQuillInkIcon from '@iconify-svelte/game-icons/quill-ink';
 import GameSpellBookIcon from '@iconify-svelte/game-icons/spell-book';
 import GameWizardStaffIcon from '@iconify-svelte/game-icons/wizard-staff';
 import GameShakingHandsIcon from '@iconify-svelte/game-icons/shaking-hands';
+import GameTwoCoinsIcon from '@iconify-svelte/game-icons/two-coins';
 import GameRoundTableIcon from '@iconify-svelte/game-icons/round-table';
 import GameSunriseIcon from '@iconify-svelte/game-icons/sunrise';
 import GameDramaMasksIcon from '@iconify-svelte/game-icons/drama-masks';
@@ -236,6 +237,7 @@ export const ICONS = {
   'game-icons:spell-book': GameSpellBookIcon,
   'game-icons:wizard-staff': GameWizardStaffIcon,
   'game-icons:shaking-hands': GameShakingHandsIcon,
+  'game-icons:two-coins': GameTwoCoinsIcon,
   'game-icons:round-table': GameRoundTableIcon,
   'game-icons:sunrise': GameSunriseIcon,
   'game-icons:drama-masks': GameDramaMasksIcon,

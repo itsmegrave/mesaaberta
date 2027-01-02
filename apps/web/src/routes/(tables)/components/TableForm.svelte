@@ -35,6 +35,8 @@
 
   type CatalogPick = { name: string; slug: string; pending?: true };
   import TableCard from '#lib/components/ui/TableCard.svelte';
+  import type { TableFieldsCard } from '@mesaaberta/core/server/extensions/contract';
+  import ExtensionFields from './ExtensionFields.svelte';
 
   type Props = {
     controller: ReturnType<typeof actionForm<TableFormValues>>;
@@ -67,6 +69,8 @@
     ratingSymbol?: boolean;
     /** The westmarch kind is offered (`use_open_tables`); a table that is one keeps it anyway. */
     openTables?: boolean;
+    /** Fields the installed extensions add, at the end of "Vagas e entrada". */
+    extensionFields?: { ext: string; card: TableFieldsCard }[];
   };
 
   let {
@@ -88,6 +92,7 @@
     safety = false,
     ratingSymbol = false,
     openTables = false,
+    extensionFields = [],
   }: Props = $props();
   // svelte-ignore state_referenced_locally
   const { draft } = controller;
@@ -653,6 +658,14 @@
       ]}
       bind:group={$draft.joinMode}
     />
+    {#each extensionFields as { ext, card } (ext)}
+      <ExtensionFields
+        {ext}
+        {card}
+        kind={$draft.kind}
+        error={(name) => (controller.errors[name] as string[] | undefined)?.[0]}
+      />
+    {/each}
   </FormSection>
 
   <FormSection id="image-section" step={4} title="Imagem">

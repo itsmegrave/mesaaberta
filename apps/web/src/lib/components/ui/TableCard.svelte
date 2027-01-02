@@ -14,6 +14,8 @@
   import ContentRatingSymbol from './ContentRatingSymbol.svelte';
   import { isBeginnerTable } from '@mesaaberta/core/tables/beginners';
   import { linkedCardClass } from './MediaCard.svelte';
+  import TableNote from './TableNote.svelte';
+  import type { TableNote as Note } from '@mesaaberta/core/server/extensions/contract';
 
   type PlatformItem = string | { name: string; slug?: string };
   type TagItem = string | { name: string; slug?: string };
@@ -49,6 +51,8 @@
     /** The age rating, drawn as its ClassInd symbol in the header's top-right corner. The server
      * leaves it out while `use_content_rating_symbol` is off. */
     contentRating?: string | null;
+    /** What an extension says about it, as a badge under the header. */
+    note?: Note;
   };
 
   /**
@@ -196,6 +200,8 @@
       {/if}
     </div>
   {/if}
+
+  {#if table.note}<TableNote note={table.note} variant="badge" />{/if}
 
   <!-- Full accessible date for screen readers -->
   {#if table.startsAt}

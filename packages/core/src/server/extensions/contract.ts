@@ -158,6 +158,55 @@ export interface SettingsSurface {
   ): Promise<SettingsAnswer>;
 }
 
+/** An icon and the words beside it. `icon` is a name `<Icon>` knows; another one draws nothing. */
+export type NotePart = { icon: string; text: string };
+
+/**
+ * Something an extension says about a table, drawn by the public card and table page. Plain text,
+ * never HTML. Public: anyone who sees the table sees it, so nothing private goes here.
+ */
+export type TableNote = {
+  /** The badge on the card, which stands out in every list. */
+  badge: readonly NotePart[];
+  /** The block above the join button on the table's page; the first line is its headline. */
+  lines: readonly NotePart[];
+};
+
+/**
+ * Fields an extension adds to the form that makes or edits a table. `kind` picks the component (the
+ * `tableFields` map of the web app's `panels.ts`), which is given `data`.
+ */
+export type TableFieldsCard = { kind: string; data: Record<string, unknown> };
+
+/**
+ * The table a form is for. `gmId`: who runs it (not the admin who may be editing). `tableId`: the
+ * saved table, or null for a new one. `copyOf`: the table a new one starts as a copy of.
+ */
+export type TableFieldsFor = { gmId: string; tableId: string | null; copyOf?: string };
+
+/** What an extension adds to tables: fields of its own on their form, and a note people see. */
+export interface TableSurface {
+  /** Its fields for this table's form, or null when it has none for it (the form shows nothing). */
+  fields(db: AnyDb, table: TableFieldsFor, flags: Flags): Promise<TableFieldsCard | null>;
+  /**
+   * Saves its fields with the table, inside that transaction and after the table's own row: throw
+   * `Invalid(field, code)` to refuse the whole save. Called only when the form sent its fields. They
+   * come from the browser, so what the person may set is checked here, whatever `fields` offered.
+   */
+  save(
+    tx: AnyDb,
+    table: { tableId: string; gmId: string },
+    fields: Readonly<Record<string, string>>,
+    flags: Flags,
+  ): Promise<void>;
+  /** The notes of these tables, by slug. A table with none is left out of the answer. */
+  notesFor(
+    db: AnyDb,
+    slugs: readonly string[],
+    flags: Flags,
+  ): Promise<Readonly<Record<string, TableNote>>>;
+}
+
 /**
  * A feature that plugs into Mesa Aberta from outside the public code: Instagram today, more later
  * (Trello #207, #208). An extension fills only the points it uses. The public code reads extensions
@@ -197,6 +246,8 @@ export interface Extension {
   readonly decorations?: DecorationSurface;
   /** Its card on the person's own "Editar perfil", such as a supporter's frame. */
   readonly settings?: SettingsSurface;
+  /** Its fields on a table's form, and the note it puts on a table. */
+  readonly tables?: TableSurface;
   /**
    * Badges of its own, such as a supporter badge (Trello #224). The badge handler checks one after
    * the public events its `triggers` name; for an event of its own, the extension's handler calls
